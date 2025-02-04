@@ -3,6 +3,7 @@
 import { nanoid } from "nanoid";
 import { redirect } from "next/navigation";
 import { sql } from "../lib/db";
+import { revalidatePath } from "next/cache";
 
 export async function createGame(minInterval: number, maxInterval: number) {
   const gameId = nanoid(6);
@@ -35,6 +36,7 @@ export async function joinGame(gameCode: string, playerName: string) {
     `,
       [playerId, gameCode, playerName],
     );
+    revalidatePath(`/game/${gameCode}`);
     redirect(`/game/${gameCode}`);
   } else {
     // Handle error (game not found)
@@ -91,12 +93,13 @@ export async function startGame(gameCode: string) {
     `
     UPDATE game 
     SET 
-      is_started = true,
+      is_started = true
     WHERE id = $1
     `,
     [gameCode],
   );
 
+  revalidatePath(`/game/${gameCode}`);
   return { success: true };
 }
 
