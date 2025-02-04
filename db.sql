@@ -1,0 +1,22 @@
+CREATE TABLE Game (
+  id SERIAL PRIMARY KEY,
+  code VARCHAR(6) UNIQUE NOT NULL,
+  min_time INTEGER NOT NULL,
+  max_time INTEGER NOT NULL,
+  is_started BOOLEAN DEFAULT FALSE,
+  time_until_next_draw INTEGER
+);
+
+CREATE TABLE Player (
+  id SERIAL PRIMARY KEY,
+  game_id INTEGER REFERENCES Game(id),
+  name VARCHAR(255) NOT NULL,
+  UNIQUE(game_id, name)
+);
+
+CREATE TABLE Event (
+  id SERIAL PRIMARY KEY,
+  game_id INTEGER REFERENCES Game(id),
+  player_id INTEGER REFERENCES Player(id),
+  timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+)
