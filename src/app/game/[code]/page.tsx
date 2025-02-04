@@ -1,13 +1,20 @@
-import GameComponent from "./GameComponent"
-import { getGameState } from "@/app/actions/game"
+import GameComponent from "./GameComponent";
+import GameLobby from "./GameLobby";
+import { getGameState } from "@/app/actions/game";
 
-export default async function GamePage({ params }: { params: { code: string } }) {
-  const gameState = await getGameState(params.code)
+export default async function GamePage({
+  params,
+}: {
+  params: { code: string };
+}) {
+  const gameState = await getGameState(params.code);
 
   if (!gameState) {
-    return <div>Game not found</div>
+    return <div>Game not found</div>;
   }
 
-  return <GameComponent initialState={gameState} />
+  if (gameState.is_started) {
+    return <GameComponent initialGameState={gameState} />;
+  }
+  return <GameLobby gameCode={params.code} gameState={gameState} />;
 }
-

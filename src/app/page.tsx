@@ -1,32 +1,32 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import { useRouter } from "next/navigation"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { createGame, joinGame } from "./actions/game"
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { createGame, joinGame } from "./actions/game";
 
 export default function HomePage() {
-  const router = useRouter()
-  const [minTime, setMinTime] = useState(5)
-  const [maxTime, setMaxTime] = useState(30)
-  const [playerName, setPlayerName] = useState("")
-  const [gameCode, setGameCode] = useState("")
+  const router = useRouter();
+  const [minTime, setMinTime] = useState(5);
+  const [maxTime, setMaxTime] = useState(30);
+  const [playerName, setPlayerName] = useState("");
+  const [gameCode, setGameCode] = useState("");
 
   const handleCreateGame = async () => {
-    const code = await createGame(minTime, maxTime)
-    router.push(`/game/${code}`)
-  }
+    const code = await createGame(minTime, maxTime);
+    router.push(`/game/${code}`);
+  };
 
   const handleJoinGame = async () => {
-    const joined = await joinGame(gameCode, playerName)
+    const joined = await joinGame(gameCode, playerName);
     if (joined) {
-      router.push(`/game/${gameCode}`)
+      router.push(`/game/${gameCode}`);
     } else {
-      alert("Failed to join game. Please check the game code and try again.")
+      alert("Failed to join game. Please check the game code and try again.");
     }
-  }
+  };
 
   return (
     <div className="container mx-auto p-4 max-w-md">
@@ -86,6 +86,5 @@ export default function HomePage() {
         </div>
       </div>
     </div>
-  )
+  );
 }
-
