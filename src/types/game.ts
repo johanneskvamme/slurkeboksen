@@ -12,11 +12,17 @@ export interface Game {
   time_until_next_draw?: number;
 }
 
-export interface GameState {
-  possible_players: Player[];
-  selected_player: Player;
-  power_ups: PowerUp[];
-}
+export type GameState =
+  | {
+      type: "WAITING_FOR_NEXT_DRAW";
+      possible_players: Player[];
+    }
+  | {
+      type: "DRAW";
+      possible_players: Player[];
+      selected_player: Player;
+      power_ups: PowerUp[];
+    };
 
 export type PowerUp =
   | {
