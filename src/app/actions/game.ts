@@ -108,36 +108,6 @@ export async function updateGameSettings(
   revalidatePath(`/game/${code}`);
 }
 
-export async function getGameState(gameCode: string) {
-  const supabase = await createClient();
-
-  const { data: game, error: gameError } = await supabase
-    .from("game")
-    .select("*")
-    .eq("id", gameCode)
-    .single();
-
-  if (gameError || !game) {
-    return null;
-  }
-
-  const { data: players, error: playersError } = await supabase
-    .from("player")
-    .select("id, name")
-    .eq("game_id", gameCode)
-    .order("created_at", { ascending: true });
-
-  if (playersError) throw playersError;
-
-  return {
-    code: game.id,
-    is_started: game.is_started,
-    min_interval: game.min_interval,
-    max_interval: game.max_interval,
-    players: players,
-  };
-}
-
 export async function leaveGame(gameCode: string, playerId: string) {
   const supabase = await createClient();
 
@@ -162,4 +132,30 @@ export async function createGameProgress(gameCode: string, playerId: string) {
 
   if (error) throw error;
   revalidatePath(`/game/${gameCode}`);
+}
+
+export async function getGameState(gameCode: string) {
+  const supabase = await createClient();
+
+  const { data: progressData } = await supabase
+    .from("event")
+    .select("*")
+    .eq("game_id", gameCode)
+    .eq("type", "GAME_PROGRESS")
+    .order("created_at", { ascending: false })
+    .limit(1);
+
+  const createdBefore = progressData ? progressData[0].timestamp : 0;
+  const { data: eventData } = await supabase
+    .from("event")
+    .select("*")
+    .eq("game_id", gameCode)
+    .gt("timestamp", createdBefore)
+    .order("timestamp", { ascending: true });
+
+  if (eventData) {
+    return eventData;
+  }
+
+  return null;
 }

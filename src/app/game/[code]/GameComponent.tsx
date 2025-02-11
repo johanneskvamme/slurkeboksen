@@ -2,10 +2,10 @@
 
 import GameLobby from "./GameLobby";
 import GameInProgress from "./GameInProgress";
-import { GameState } from "@/types/game";
+import { Game } from "@/types/game";
 
 interface GameComponentProps {
-  gameState: GameState;
+  gameState: Game;
 }
 
 export default async function GameComponent({ gameState }: GameComponentProps) {

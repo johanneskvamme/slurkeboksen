@@ -3,7 +3,7 @@ export interface Player {
   name: string;
 }
 
-export interface GameState {
+export interface Game {
   code: string;
   players: Player[];
   is_started: boolean;
@@ -11,3 +11,23 @@ export interface GameState {
   max_interval: number;
   time_until_next_draw?: number;
 }
+
+export interface GameState {
+  possible_players: Player[];
+  selected_player: Player;
+  power_ups: PowerUp[];
+}
+
+export type PowerUp =
+  | {
+      type: "SPLASH";
+      radius: number;
+    }
+  | {
+      type: "SKIP";
+      direction: "FORWARD" | "BACKWARD";
+    }
+  | {
+      type: "MULTIPLIER";
+      multiplier: number;
+    };

@@ -5,14 +5,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
-import { GameState, Player } from "@/types/game";
+import { Game, Player } from "@/types/game";
 import { updateGameSettings, startGame, leaveGame } from "@/app/actions/game";
 import { createClient } from "@/lib/supabase/client";
 import { useRouter } from "next/navigation";
 import { QRCodeSVG } from "qrcode.react";
 
 interface GameLobbyProps {
-  gameState: GameState;
+  gameState: Game;
   gameCode: string;
 }
 

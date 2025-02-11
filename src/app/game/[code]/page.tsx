@@ -1,6 +1,6 @@
 import GameComponent from "./GameComponent";
 import GameLobby from "./GameLobby";
-import { getGameState } from "@/app/actions/game";
+import { getGame } from "@/app/actions/game";
 
 export default async function GamePage({
   params,
@@ -8,7 +8,7 @@ export default async function GamePage({
   params: Promise<{ code: string }>;
 }) {
   const { code } = await params;
-  const gameState = await getGameState(code);
+  const gameState = await getGame(code);
 
   if (!gameState) {
     return <div>Game not found</div>;

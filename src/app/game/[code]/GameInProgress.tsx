@@ -7,11 +7,11 @@ import {
   CarouselContent,
   CarouselItem,
 } from "@/components/ui/carousel";
-import { GameState } from "@/types/game";
+import { Game } from "@/types/game";
 import { createClient } from "@/lib/supabase/client";
 
 interface GameInProgressProps {
-  gameState: GameState;
+  gameState: Game;
 }
 
 export default function GameInProgress({ gameState }: GameInProgressProps) {
