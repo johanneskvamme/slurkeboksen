@@ -2,68 +2,70 @@
 
 import { nanoid } from "nanoid";
 import { redirect } from "next/navigation";
-import { sql } from "../lib/db";
 import { revalidatePath } from "next/cache";
+import { createClient } from "@/lib/supabase/server";
 
 export async function createGame(minInterval: number, maxInterval: number) {
+  const supabase = await createClient();
   const gameId = nanoid(6);
 
-  await sql(
-    `
-    INSERT INTO game (id, min_interval, max_interval)
-    VALUES ($1, $2, $3)
-  `,
-    [gameId, minInterval, maxInterval],
-  );
+  const { error } = await supabase.from("game").insert({
+    id: gameId,
+    min_interval: minInterval,
+    max_interval: maxInterval,
+    is_started: false,
+  });
+
+  if (error) throw error;
   redirect(`/game/${gameId}`);
 }
 
 export async function joinGame(gameCode: string, playerName: string) {
-  // Check if game exists
-  const game = await sql(
-    `
-    SELECT id FROM game WHERE id = $1
-  `,
-    [gameCode],
-  );
+  const supabase = await createClient();
 
-  if (game.length > 0) {
+  // Check if game exists
+  const { data: game } = await supabase
+    .from("game")
+    .select("id")
+    .eq("id", gameCode)
+    .single();
+
+  if (game) {
     const playerId = nanoid();
-    await sql(
-      `
-      INSERT INTO player (id, game_id, name)
-      VALUES ($1, $2, $3)
-    `,
-      [playerId, gameCode, playerName],
-    );
+    const { error } = await supabase.from("player").insert({
+      id: playerId,
+      game_id: gameCode,
+      name: playerName,
+    });
+
+    if (error) throw error;
     revalidatePath(`/game/${gameCode}`);
     redirect(`/game/${gameCode}`);
   } else {
-    // Handle error (game not found)
     return { error: "Game not found" };
   }
 }
 
 export async function getGame(id: string) {
-  const [game] = await sql(
-    `
-    SELECT * FROM game WHERE id = $1
-  `,
-    [id],
-  );
+  const supabase = await createClient();
 
-  if (!game) {
+  const { data: game, error: gameError } = await supabase
+    .from("game")
+    .select("*")
+    .eq("id", id)
+    .single();
+
+  if (gameError || !game) {
     return null;
   }
 
-  const player = await sql(
-    `
-  SELECT id, name FROM player 
-  WHERE game_id = $1
-  ORDER BY created_at ASC
-  `,
-    [id],
-  );
+  const { data: player, error: playerError } = await supabase
+    .from("player")
+    .select("id, name")
+    .eq("game_id", id)
+    .order("created_at", { ascending: true });
+
+  if (playerError) throw playerError;
 
   return {
     id: game.id,
@@ -75,30 +77,26 @@ export async function getGame(id: string) {
     })),
   };
 }
-export async function startGame(gameCode: string) {
-  const [game] = await sql(
-    `
-    SELECT min_interval, max_interval 
-    FROM game 
-    WHERE id = $1
-    `,
-    [gameCode],
-  );
 
-  if (!game) {
+export async function startGame(gameCode: string) {
+  const supabase = await createClient();
+
+  const { data: game, error: fetchError } = await supabase
+    .from("game")
+    .select("min_interval, max_interval")
+    .eq("id", gameCode)
+    .single();
+
+  if (fetchError || !game) {
     return { error: "Game not found" };
   }
 
-  await sql(
-    `
-    UPDATE game 
-    SET 
-      is_started = true
-    WHERE id = $1
-    `,
-    [gameCode],
-  );
+  const { error } = await supabase
+    .from("game")
+    .update({ is_started: true })
+    .eq("id", gameCode);
 
+  if (error) throw error;
   revalidatePath(`/game/${gameCode}`);
   return { success: true };
 }
@@ -108,42 +106,59 @@ export async function updateGameSettings(
   minTime: number,
   maxTime: number,
 ) {
-  await sql`
-    UPDATE game 
-    SET min_interval = ${minTime}, max_interval = ${maxTime}
-    WHERE id = ${code}
-  `;
+  const supabase = await createClient();
+
+  const { error } = await supabase
+    .from("game")
+    .update({
+      min_interval: minTime,
+      max_interval: maxTime,
+    })
+    .eq("id", code);
+
+  if (error) throw error;
+  revalidatePath(`/game/${code}`);
 }
 
 export async function getGameState(gameCode: string) {
-  const [game] = await sql`
-    SELECT 
-      id,
-      min_interval,
-      max_interval,
-      is_started
-    FROM game
-    WHERE id = ${gameCode}
-  `;
+  const supabase = await createClient();
 
-  if (!game) {
+  const { data: game, error: gameError } = await supabase
+    .from("game")
+    .select("*")
+    .eq("id", gameCode)
+    .single();
+
+  if (gameError || !game) {
     return null;
   }
 
-  const players = await sql(
-    `
-    SELECT id, name
-    FROM player
-    WHERE game_id = $1
-  `,
-    [gameCode],
-  );
+  const { data: players, error: playersError } = await supabase
+    .from("player")
+    .select("id, name")
+    .eq("game_id", gameCode)
+    .order("created_at", { ascending: true });
+
+  if (playersError) throw playersError;
 
   return {
     code: game.id,
     is_started: game.is_started,
     min_interval: game.min_interval,
     max_interval: game.max_interval,
-    players: players.map((player) => player.name),
+    players: players,
   };
+}
+
+export async function leaveGame(gameCode: string, playerId: string) {
+  const supabase = await createClient();
+
+  const { error } = await supabase
+    .from("player")
+    .delete()
+    .eq("game_id", gameCode)
+    .eq("id", playerId);
+
+  if (error) throw error;
+  revalidatePath(`/game/${gameCode}`);
 }

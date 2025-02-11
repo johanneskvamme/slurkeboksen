@@ -32,12 +32,14 @@ export default async function GameComponent({ gameState }: GameComponentProps) {
 
           <Carousel className="w-full max-w-xs mx-auto">
             <CarouselContent>
-              {gameState.players.map((player: string) => (
-                <CarouselItem key={player} className="basis-full">
+              {gameState.players.map((player) => (
+                <CarouselItem key={player.id} className="basis-full">
                   <div className="p-1">
                     <Card>
                       <CardContent className="flex aspect-square items-center justify-center p-6">
-                        <span className="text-3xl font-semibold">{player}</span>
+                        <span className="text-3xl font-semibold">
+                          {player.name}
+                        </span>
                       </CardContent>
                     </Card>
                   </div>

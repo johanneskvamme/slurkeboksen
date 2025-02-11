@@ -1,18 +1,19 @@
-CREATE TABLE Game (
-  id SERIAL PRIMARY KEY,
-  code VARCHAR(6) UNIQUE NOT NULL,
-  min_time INTEGER NOT NULL,
-  max_time INTEGER NOT NULL,
+CREATE TABLE game (
+  id TEXT PRIMARY KEY,
+  min_interval INTEGER NOT NULL,
+  max_interval INTEGER NOT NULL,
   is_started BOOLEAN DEFAULT FALSE,
-  time_until_next_draw INTEGER
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT TIMEZONE('utc'::text, NOW())
 );
 
-CREATE TABLE Player (
-  id SERIAL PRIMARY KEY,
-  game_id INTEGER REFERENCES Game(id),
-  name VARCHAR(255) NOT NULL,
-  UNIQUE(game_id, name)
+CREATE TABLE player (
+  id TEXT PRIMARY KEY,
+  game_id TEXT REFERENCES game(id) ON DELETE CASCADE,
+  name TEXT NOT NULL,
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT TIMEZONE('utc'::text, NOW())
 );
+
+CREATE INDEX idx_player_game_id ON player(game_id);
 
 CREATE TABLE Event (
   id SERIAL PRIMARY KEY,

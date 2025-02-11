@@ -1,11 +1,14 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
-import { GameState } from "@/types/game";
-import { updateGameSettings, startGame } from "@/app/actions/game";
+import { GameState, Player } from "@/types/game";
+import { updateGameSettings, startGame, leaveGame } from "@/app/actions/game";
+import { createClient } from "@/lib/supabase/client";
+import { useRouter } from "next/navigation";
 
 interface GameLobbyProps {
   gameState: GameState;
@@ -13,6 +16,56 @@ interface GameLobbyProps {
 }
 
 export default function GameLobby({ gameState, gameCode }: GameLobbyProps) {
+  const [players, setPlayers] = useState<Player[]>(gameState.players);
+  const router = useRouter();
+
+  useEffect(() => {
+    const supabase = createClient();
+
+    const channel = supabase
+      .channel(`game_lobby_${gameCode}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "player",
+          filter: `game_id=eq.${gameCode}`,
+        },
+        async () => {
+          const { data } = await supabase
+            .from("player")
+            .select("id, name")
+            .eq("game_id", gameCode)
+            .order("created_at", { ascending: true });
+
+          if (data) {
+            console.log({ data });
+            setPlayers(data);
+          }
+        },
+      )
+      .on(
+        "postgres_changes",
+        {
+          event: "DELETE",
+          schema: "public",
+          table: "player",
+        },
+        async (payload) => {
+          const deletedId = payload.old.id as string;
+          setPlayers((current) =>
+            current.filter((player) => player.id !== deletedId),
+          );
+        },
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [gameCode]);
+
   const handleTimeChange = (type: "min" | "max", value: number) => {
     const newMinTime = type === "min" ? value : gameState.min_interval;
     const newMaxTime = type === "max" ? value : gameState.max_interval;
@@ -20,13 +73,25 @@ export default function GameLobby({ gameState, gameCode }: GameLobbyProps) {
     updateGameSettings(gameCode, newMinTime, newMaxTime);
   };
 
+  const handleLeave = async (playerId: string) => {
+    await leaveGame(gameCode, playerId);
+    router.push("/");
+  };
+
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-2 gap-4">
-        {gameState.players.map((player: string) => (
-          <Card key={player}>
-            <CardContent className="flex justify-center items-center p-4">
-              <span>{player}</span>
+        {players.map((player) => (
+          <Card key={player.id}>
+            <CardContent className="flex justify-between items-center p-4">
+              <span>{player.name}</span>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => handleLeave(player.id)}
+              >
+                Leave
+              </Button>
             </CardContent>
           </Card>
         ))}
@@ -58,7 +123,7 @@ export default function GameLobby({ gameState, gameCode }: GameLobbyProps) {
 
       <Button
         onClick={() => startGame(gameCode)}
-        disabled={gameState.players.length < 2}
+        disabled={players.length < 2}
         className="w-full"
       >
         Start Game
