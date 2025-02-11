@@ -23,27 +23,15 @@ export async function createGame(minInterval: number, maxInterval: number) {
 export async function joinGame(gameCode: string, playerName: string) {
   const supabase = await createClient();
 
-  // Check if game exists
-  const { data: game } = await supabase
-    .from("game")
-    .select("id")
-    .eq("id", gameCode)
-    .single();
+  const { error } = await supabase.from("player").insert({
+    id: nanoid(10),
+    name: playerName,
+    game_id: gameCode,
+  });
 
-  if (game) {
-    const playerId = nanoid();
-    const { error } = await supabase.from("player").insert({
-      id: playerId,
-      game_id: gameCode,
-      name: playerName,
-    });
+  if (error) throw error;
 
-    if (error) throw error;
-    revalidatePath(`/game/${gameCode}`);
-    redirect(`/game/${gameCode}`);
-  } else {
-    return { error: "Game not found" };
-  }
+  revalidatePath(`/game/${gameCode}`);
 }
 
 export async function getGame(id: string) {
@@ -158,6 +146,19 @@ export async function leaveGame(gameCode: string, playerId: string) {
     .delete()
     .eq("game_id", gameCode)
     .eq("id", playerId);
+
+  if (error) throw error;
+  revalidatePath(`/game/${gameCode}`);
+}
+
+export async function createGameProgress(gameCode: string, playerId: string) {
+  const supabase = await createClient();
+
+  const { error } = await supabase.from("event").insert({
+    game_id: gameCode,
+    player_id: playerId,
+    type: "GAME_PROGRESS",
+  });
 
   if (error) throw error;
   revalidatePath(`/game/${gameCode}`);

@@ -9,6 +9,7 @@ import { GameState, Player } from "@/types/game";
 import { updateGameSettings, startGame, leaveGame } from "@/app/actions/game";
 import { createClient } from "@/lib/supabase/client";
 import { useRouter } from "next/navigation";
+import { QRCodeSVG } from "qrcode.react";
 
 interface GameLobbyProps {
   gameState: GameState;
@@ -80,6 +81,17 @@ export default function GameLobby({ gameState, gameCode }: GameLobbyProps) {
 
   return (
     <div className="space-y-6">
+      <div className="flex justify-center mb-6">
+        <div className="text-center">
+          <QRCodeSVG
+            value={`${window.location.origin}/join/${gameCode}`}
+            size={200}
+            className="mx-auto mb-2"
+          />
+          <p className="text-sm text-muted-foreground">Scan to join the game</p>
+        </div>
+      </div>
+
       <div className="grid grid-cols-2 gap-4">
         {players.map((player) => (
           <Card key={player.id}>
