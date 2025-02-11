@@ -5,7 +5,7 @@ import JoinForm from "./JoinForm";
 export default async function JoinPage({
   params,
 }: {
-  params: { code: string };
+  params: Promise<{ code: string }>;
 }) {
   const supabase = await createClient();
   const { code } = await params;
