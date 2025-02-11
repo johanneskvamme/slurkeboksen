@@ -16,6 +16,7 @@ interface GameInProgressProps {
 
 export default function GameInProgress({ gameState }: GameInProgressProps) {
   const [countdown, setCountdown] = useState<NodeJS.Timeout | null>(null);
+  const [timeLeft, setTimeLeft] = useState<number | null>(null);
 
   const loadEvents = useCallback(async () => {
     const supabase = createClient();
@@ -42,17 +43,23 @@ export default function GameInProgress({ gameState }: GameInProgressProps) {
       }
     }
   }, [gameState.code]);
+
   const runGame = useCallback(async () => {
-    const events = await loadEvents();
+    await loadEvents();
   }, [loadEvents]);
 
   const startCountdown = useCallback(() => {
-    const countdown = setTimeout(() => {
-      runGame();
-      setCountdown(null);
-    }, 60000);
+    const countdown = setInterval(() => {
+      if (timeLeft === 0) {
+        runGame();
+        setTimeLeft(null);
+        clearInterval(countdown);
+      }
+      setTimeLeft((prev) => prev! - 1);
+    }, 1000);
+
     setCountdown(countdown);
-  }, [runGame]);
+  }, [runGame, timeLeft]);
 
   useEffect(() => {
     const supabase = createClient();
@@ -90,15 +97,6 @@ export default function GameInProgress({ gameState }: GameInProgressProps) {
         {timeLeft && (
           <>
             <div className="text-4xl font-bold">{timeLeft}s</div>
-            {lastProgress && (
-              <div className="mt-2 text-lg">
-                Selected:{" "}
-                {
-                  gameState.players.find((p) => p.id === lastProgress.player_id)
-                    ?.name
-                }
-              </div>
-            )}
           </>
         )}
       </div>
@@ -120,20 +118,6 @@ export default function GameInProgress({ gameState }: GameInProgressProps) {
           ))}
         </CarouselContent>
       </Carousel>
-
-      {events.length > 0 && (
-        <div className="mt-8">
-          <h3 className="text-xl font-semibold mb-4">Recent Events:</h3>
-          <ul className="space-y-2">
-            {events.map((event) => (
-              <li key={event.id} className="text-sm">
-                {gameState.players.find((p) => p.id === event.player_id)?.name}{" "}
-                at {new Date(event.created_at).toLocaleTimeString()}
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
     </div>
   );
 }
