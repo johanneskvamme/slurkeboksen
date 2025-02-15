@@ -1,10 +1,24 @@
+"use client";
+
+import { useEffect } from "react";
+
 type RouletteProps = {
   names: string[];
+  winner: string;
 };
 
-const Roulette = ({ names }: RouletteProps) => {
+const Roulette = ({ names, winner }: RouletteProps) => {
   const steps = 360 / names.length;
   const width = Math.floor(3000 / names.length);
+  const winnerDegrees = names.indexOf(winner) * -steps;
+
+  useEffect(() => {
+    document.documentElement.style.setProperty(
+      "--winner-degrees",
+      `${winnerDegrees}deg`
+    );
+  }, [winner, winnerDegrees]);
+
   return (
     <div
       style={{
@@ -16,7 +30,7 @@ const Roulette = ({ names }: RouletteProps) => {
       <div
         style={{
           transformStyle: "preserve-3d",
-          animation: "rotate360 60s infinite linear",
+          animation: "rotate360 5s linear, stopAtWinner 5s 5s forwards",
         }}
         className="absolute w-full h-full"
       >

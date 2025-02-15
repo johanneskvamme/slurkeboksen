@@ -65,12 +65,16 @@ export default {
       },
       keyframes: {
         rotate360: {
-          from: { transform: "rotateY(360deg)" },
+          from: { transform: "rotateY(0deg)" },
           to: { transform: "rotateY(-360deg)" },
+        },
+        stopAtWinner: {
+          to: { transform: "rotateY(var(--winner-degrees))" },
         },
       },
       animation: {
-        rotate360: "rotate360 20s forwards ease-out",
+        rotate360: "rotate360 20s linear",
+        "stop-at-winner": "stopAtWinner 20s 20s forwards ease-out",
       },
     },
   },
