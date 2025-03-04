@@ -14,6 +14,9 @@ export interface Game {
 
 export type GameState =
   | {
+      type: "IDLE";
+    }
+  | {
       type: "WAITING_FOR_NEXT_DRAW";
       possible_players: Player[];
     }

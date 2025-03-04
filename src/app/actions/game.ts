@@ -23,7 +23,7 @@ export async function createGame(minInterval: number, maxInterval: number) {
 
 export async function joinGame(
   gameCode: string,
-  playerName: string,
+  playerName: string
 ): Promise<boolean> {
   const supabase = await createClient();
 
@@ -136,7 +136,7 @@ function calculateDrawTime(minInterval: number, maxInterval: number) {
 export async function updateGameSettings(
   code: string,
   minTime: number,
-  maxTime: number,
+  maxTime: number
 ) {
   const supabase = await createClient();
 
@@ -250,7 +250,7 @@ export async function getGameState(gameCode: string): Promise<GameState> {
   // Normalize probabilities to sum to 1
   const totalProbability = Object.values(playerCounts).reduce(
     (sum, p) => sum + p.probability,
-    0,
+    0
   );
 
   const normalizedPlayers = Object.values(playerCounts).map((p) => ({
@@ -260,7 +260,7 @@ export async function getGameState(gameCode: string): Promise<GameState> {
 
   // Shuffle and select based on probability
   const shuffledPlayers = normalizedPlayers.sort(
-    () => Math.random() - Math.random(),
+    () => Math.random() - Math.random()
   );
   const random = Math.random();
   let sum = 0;

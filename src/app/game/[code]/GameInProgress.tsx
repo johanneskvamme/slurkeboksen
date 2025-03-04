@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import {
   Carousel,
@@ -20,10 +20,10 @@ export default function GameInProgress({
   initialState,
 }: GameInProgressProps) {
   const [currentState, setCurrentState] = useState<GameState | null>(
-    initialState,
+    initialState
   );
   const [preDrawTimeout, setPreDrawTimeout] = useState<NodeJS.Timeout | null>(
-    null,
+    null
   );
   const [drawTimeout, setDrawTimeout] = useState<NodeJS.Timeout | null>(null);
 
@@ -43,7 +43,7 @@ export default function GameInProgress({
             setCurrentState(state);
           }
           setPreDrawTimeout(null);
-        }, timeUntilDraw - 25000),
+        }, timeUntilDraw - 25000)
       );
 
       setDrawTimeout(
@@ -58,7 +58,7 @@ export default function GameInProgress({
             }
           };
           checkForDraw();
-        }, timeUntilDraw),
+        }, timeUntilDraw)
       );
     }
   }
