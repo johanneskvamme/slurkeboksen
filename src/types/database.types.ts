@@ -11,28 +11,25 @@ export type Database = {
     Tables: {
       event: {
         Row: {
-          event_data: Json | null;
           game_id: string | null;
           id: number;
           player_id: string | null;
           timestamp: string | null;
-          type: string | null;
+          event_data: Json | null;
         };
         Insert: {
-          event_data?: Json | null;
           game_id?: string | null;
           id?: number;
           player_id?: string | null;
           timestamp?: string | null;
-          type?: string | null;
+          event_data?: Json | null;
         };
         Update: {
-          event_data?: Json | null;
           game_id?: string | null;
           id?: number;
           player_id?: string | null;
           timestamp?: string | null;
-          type?: string | null;
+          event_data?: Json | null;
         };
         Relationships: [
           {
