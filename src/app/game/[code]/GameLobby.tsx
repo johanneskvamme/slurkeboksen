@@ -30,6 +30,18 @@ export default function GameLobby({ gameState, gameCode }: GameLobbyProps) {
         {
           event: "INSERT",
           schema: "public",
+          table: "event",
+          filter: `game_id=eq.${gameCode} AND type=eq.GAME_STARTED`,
+        },
+        () => {
+          router.refresh();
+        },
+      )
+      .on(
+        "postgres_changes",
+        {
+          event: "INSERT",
+          schema: "public",
           table: "player",
           filter: `game_id=eq.${gameCode}`,
         },
@@ -65,7 +77,7 @@ export default function GameLobby({ gameState, gameCode }: GameLobbyProps) {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [gameCode]);
+  }, [gameCode, router]);
 
   const handleTimeChange = (type: "min" | "max", value: number) => {
     const newMinTime = type === "min" ? value : gameState.min_interval;

@@ -39,6 +39,15 @@ export async function joinGame(
   return true;
 }
 
+function isEventWithDrawTime(data: unknown): data is { draw_time: string } {
+  return (
+    typeof data === "object" &&
+    data !== null &&
+    "draw_time" in data &&
+    typeof (data as { draw_time: unknown }).draw_time === "string"
+  );
+}
+
 export async function getGame(id: string): Promise<Game | null> {
   const supabase = await createClient();
 
@@ -60,12 +69,27 @@ export async function getGame(id: string): Promise<Game | null> {
 
   if (playerError) throw playerError;
 
+  // Get the most recent draw time from events
+  const { data: latestEvent } = await supabase
+    .from("event")
+    .select("*")
+    .eq("game_id", id)
+    .in("type", ["GAME_STARTED", "GAME_PROGRESS"])
+    .order("timestamp", { ascending: false })
+    .limit(1);
+
+  const eventData = latestEvent?.[0]?.event_data;
+  const drawTime = isEventWithDrawTime(eventData)
+    ? new Date(eventData.draw_time).getTime()
+    : undefined;
+
   return {
     code: game.id,
     min_interval: game.min_interval,
     max_interval: game.max_interval,
     is_started: game.is_started ?? false,
     players: players,
+    next_draw_timestamp: game.is_started ? drawTime : undefined,
   };
 }
 
@@ -88,8 +112,25 @@ export async function startGame(gameCode: string) {
     .eq("id", gameCode);
 
   if (error) throw error;
+
+  const { error: eventError } = await supabase.from("event").insert({
+    game_id: gameCode,
+    type: "GAME_STARTED",
+    event_data: {
+      draw_time: calculateDrawTime(game.min_interval, game.max_interval),
+    },
+  });
+
+  if (eventError) throw eventError;
+
   revalidatePath(`/game/${gameCode}`);
   return { success: true };
+}
+
+function calculateDrawTime(minInterval: number, maxInterval: number) {
+  const random = Math.random();
+  const drawTime = minInterval + (maxInterval - minInterval) * random;
+  return new Date(Date.now() + drawTime * 1000).toISOString();
 }
 
 export async function updateGameSettings(
@@ -140,13 +181,50 @@ export async function createGameProgress(gameCode: string, playerId: string) {
 export async function getGameState(gameCode: string): Promise<GameState> {
   const supabase = await createClient();
 
-  // Get all players in the game
+  // Get game settings
+  const { data: game, error: gameError } = await supabase
+    .from("game")
+    .select("min_interval, max_interval")
+    .eq("id", gameCode)
+    .single();
+
+  if (gameError || !game) {
+    throw new Error("Game not found");
+  }
+
   const { data: players } = await supabase
     .from("player")
     .select("id, name")
     .eq("game_id", gameCode);
 
-  // Get all GAME_PROGRESS events
+  const { data: latestEvent } = await supabase
+    .from("event")
+    .select("*")
+    .eq("game_id", gameCode)
+    .in("type", ["GAME_STARTED", "GAME_PROGRESS"])
+    .order("timestamp", { ascending: false })
+    .limit(1);
+
+  const eventData = latestEvent?.[0]?.event_data;
+  const drawTime = isEventWithDrawTime(eventData)
+    ? new Date(eventData.draw_time).getTime()
+    : undefined;
+
+  const drawTimeInfo = drawTime
+    ? {
+        drawTime,
+        timeUntilDraw: drawTime - Date.now(),
+      }
+    : null;
+
+  if (
+    drawTimeInfo?.timeUntilDraw !== undefined &&
+    drawTimeInfo.timeUntilDraw > 30000
+  ) {
+    return { type: "IDLE" };
+  }
+
+  // Get all progress events for player selection
   const { data: progressEvents } = await supabase
     .from("event")
     .select("*")
@@ -184,13 +262,34 @@ export async function getGameState(gameCode: string): Promise<GameState> {
   const shuffledPlayers = normalizedPlayers.sort(
     () => Math.random() - Math.random(),
   );
-
   const random = Math.random();
   let sum = 0;
-  shuffledPlayers.find((p) => {
+  const selected = shuffledPlayers.find((p) => {
     sum += p.probability;
     return random <= sum;
   });
+
+  if (
+    drawTimeInfo?.timeUntilDraw !== undefined &&
+    drawTimeInfo.timeUntilDraw <= 0 &&
+    selected
+  ) {
+    await supabase.from("event").insert({
+      game_id: gameCode,
+      player_id: selected.player.id,
+      type: "GAME_PROGRESS",
+      event_data: {
+        draw_time: calculateDrawTime(game.min_interval, game.max_interval),
+      },
+    });
+
+    return {
+      type: "DRAW",
+      possible_players: players ?? [],
+      selected_player: selected.player,
+      power_ups: [],
+    };
+  }
 
   return {
     type: "WAITING_FOR_NEXT_DRAW",
