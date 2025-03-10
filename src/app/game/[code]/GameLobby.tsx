@@ -10,6 +10,7 @@ import { updateGameSettings, startGame, leaveGame } from "@/app/actions/game";
 import { createClient } from "@/lib/supabase/client";
 import { useRouter } from "next/navigation";
 import { QRCodeSVG } from "qrcode.react";
+import Link from "next/link";
 
 interface GameLobbyProps {
   gameState: Game;
@@ -35,7 +36,7 @@ export default function GameLobby({ gameState, gameCode }: GameLobbyProps) {
         },
         () => {
           router.refresh();
-        },
+        }
       )
       .on(
         "postgres_changes",
@@ -56,7 +57,7 @@ export default function GameLobby({ gameState, gameCode }: GameLobbyProps) {
             console.log({ data });
             setPlayers(data);
           }
-        },
+        }
       )
       .on(
         "postgres_changes",
@@ -68,9 +69,9 @@ export default function GameLobby({ gameState, gameCode }: GameLobbyProps) {
         async (payload) => {
           const deletedId = payload.old.id as string;
           setPlayers((current) =>
-            current.filter((player) => player.id !== deletedId),
+            current.filter((player) => player.id !== deletedId)
           );
-        },
+        }
       )
       .subscribe();
 
@@ -101,6 +102,10 @@ export default function GameLobby({ gameState, gameCode }: GameLobbyProps) {
             className="mx-auto mb-2"
           />
           <p className="text-sm text-muted-foreground">Scan to join the game</p>
+          or{" "}
+          <Link target="_blank" href={`/join/${gameCode}`}>
+            join the game
+          </Link>
         </div>
       </div>
 

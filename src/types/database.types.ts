@@ -16,6 +16,7 @@ export type Database = {
           player_id: string | null;
           timestamp: string | null;
           event_data: Json | null;
+          type: string | null;
         };
         Insert: {
           game_id?: string | null;
@@ -23,6 +24,7 @@ export type Database = {
           player_id?: string | null;
           timestamp?: string | null;
           event_data?: Json | null;
+          type?: string | null;
         };
         Update: {
           game_id?: string | null;
@@ -30,6 +32,7 @@ export type Database = {
           player_id?: string | null;
           timestamp?: string | null;
           event_data?: Json | null;
+          type?: string | null;
         };
         Relationships: [
           {
@@ -45,7 +48,7 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: "player";
             referencedColumns: ["id"];
-          },
+          }
         ];
       };
       game: {
@@ -98,8 +101,32 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: "game";
             referencedColumns: ["id"];
-          },
+          }
         ];
+      };
+      scheduled_events: {
+        Row: {
+          id: number;
+          created_at: string;
+          ready_at: string;
+          processed_at: string | null;
+          event_data: Json;
+        };
+        Insert: {
+          id?: number;
+          created_at?: string;
+          ready_at: string;
+          processed_at?: string | null;
+          event_data: Json;
+        };
+        Update: {
+          id?: number;
+          created_at?: string;
+          ready_at?: string;
+          processed_at?: string | null;
+          event_data?: Json;
+        };
+        Relationships: [];
       };
     };
     Views: {
@@ -126,7 +153,7 @@ export type Tables<
   TableName extends PublicTableNameOrOptions extends { schema: keyof Database }
     ? keyof (Database[PublicTableNameOrOptions["schema"]]["Tables"] &
         Database[PublicTableNameOrOptions["schema"]]["Views"])
-    : never = never,
+    : never = never
 > = PublicTableNameOrOptions extends { schema: keyof Database }
   ? (Database[PublicTableNameOrOptions["schema"]]["Tables"] &
       Database[PublicTableNameOrOptions["schema"]]["Views"])[TableName] extends {
@@ -150,7 +177,7 @@ export type TablesInsert<
     | { schema: keyof Database },
   TableName extends PublicTableNameOrOptions extends { schema: keyof Database }
     ? keyof Database[PublicTableNameOrOptions["schema"]]["Tables"]
-    : never = never,
+    : never = never
 > = PublicTableNameOrOptions extends { schema: keyof Database }
   ? Database[PublicTableNameOrOptions["schema"]]["Tables"][TableName] extends {
       Insert: infer I;
@@ -171,7 +198,7 @@ export type TablesUpdate<
     | { schema: keyof Database },
   TableName extends PublicTableNameOrOptions extends { schema: keyof Database }
     ? keyof Database[PublicTableNameOrOptions["schema"]]["Tables"]
-    : never = never,
+    : never = never
 > = PublicTableNameOrOptions extends { schema: keyof Database }
   ? Database[PublicTableNameOrOptions["schema"]]["Tables"][TableName] extends {
       Update: infer U;
@@ -192,7 +219,7 @@ export type Enums<
     | { schema: keyof Database },
   EnumName extends PublicEnumNameOrOptions extends { schema: keyof Database }
     ? keyof Database[PublicEnumNameOrOptions["schema"]]["Enums"]
-    : never = never,
+    : never = never
 > = PublicEnumNameOrOptions extends { schema: keyof Database }
   ? Database[PublicEnumNameOrOptions["schema"]]["Enums"][EnumName]
   : PublicEnumNameOrOptions extends keyof PublicSchema["Enums"]
@@ -207,7 +234,7 @@ export type CompositeTypes<
     schema: keyof Database;
   }
     ? keyof Database[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
-    : never = never,
+    : never = never
 > = PublicCompositeTypeNameOrOptions extends { schema: keyof Database }
   ? Database[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
   : PublicCompositeTypeNameOrOptions extends keyof PublicSchema["CompositeTypes"]

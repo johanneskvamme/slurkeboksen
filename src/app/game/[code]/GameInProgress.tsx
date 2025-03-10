@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import {
   Carousel,
@@ -8,7 +8,8 @@ import {
   CarouselItem,
 } from "@/components/ui/carousel";
 import { Game, GameState } from "@/types/game";
-import { getGameState } from "@/app/actions/game";
+import { createClient } from "@/lib/supabase/client";
+import { getGameState } from "../../actions/game";
 
 interface GameInProgressProps {
   gameState: Game;
@@ -22,46 +23,32 @@ export default function GameInProgress({
   const [currentState, setCurrentState] = useState<GameState | null>(
     initialState
   );
-  const [preDrawTimeout, setPreDrawTimeout] = useState<NodeJS.Timeout | null>(
-    null
-  );
-  const [drawTimeout, setDrawTimeout] = useState<NodeJS.Timeout | null>(null);
 
-  if (
-    gameState.next_draw_timestamp &&
-    !preDrawTimeout &&
-    !drawTimeout &&
-    !currentState
-  ) {
-    const timeUntilDraw = gameState.next_draw_timestamp - Date.now();
+  useEffect(() => {
+    const supabase = createClient();
 
-    if (timeUntilDraw > 0) {
-      setPreDrawTimeout(
-        setTimeout(async () => {
-          const state = await getGameState(gameState.code);
-          if (state.type === "WAITING_FOR_NEXT_DRAW") {
-            setCurrentState(state);
-          }
-          setPreDrawTimeout(null);
-        }, timeUntilDraw - 25000)
-      );
+    const channel = supabase
+      .channel(`game_in_progress_${gameState.code}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "event",
+          filter: `game_id=eq.${gameState.code} AND type=eq.DRAW`,
+        },
+        async () => {
+          const newGameState = await getGameState(gameState.code);
+          setCurrentState(newGameState);
+          console.log("newGameState", newGameState);
+        }
+      )
+      .subscribe();
 
-      setDrawTimeout(
-        setTimeout(async () => {
-          const checkForDraw = async (): Promise<void> => {
-            const state = await getGameState(gameState.code);
-            if (state.type === "DRAW") {
-              setCurrentState(state);
-              setDrawTimeout(null);
-            } else {
-              setDrawTimeout(setTimeout(checkForDraw, 1000));
-            }
-          };
-          checkForDraw();
-        }, timeUntilDraw)
-      );
-    }
-  }
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [gameState.code]);
 
   return (
     <div className="space-y-6">

@@ -51,6 +51,9 @@ function isEventWithDrawTime(data: unknown): data is { draw_time: string } {
 export async function getGame(id: string): Promise<Game | null> {
   const supabase = await createClient();
 
+  // @ts-expect-error your mom
+  console.log(await supabase.rpc("get_current_user"));
+
   const { data: game, error: gameError } = await supabase
     .from("game")
     .select("*")
@@ -113,15 +116,32 @@ export async function startGame(gameCode: string) {
 
   if (error) throw error;
 
+  // Calculate draw time
+  const drawTime = calculateDrawTime(game.min_interval, game.max_interval);
+
+  // Create GAME_STARTED event
   const { error: eventError } = await supabase.from("event").insert({
     game_id: gameCode,
     type: "GAME_STARTED",
     event_data: {
-      draw_time: calculateDrawTime(game.min_interval, game.max_interval),
+      draw_time: drawTime.iso,
     },
   });
 
   if (eventError) throw eventError;
+
+  // Schedule the first draw event
+  const { error: scheduleError } = await supabase
+    .from("scheduled_events")
+    .insert({
+      ready_at: drawTime.iso,
+      event_data: {
+        game_id: gameCode,
+        event_type: "DRAW",
+      },
+    });
+
+  if (scheduleError) throw scheduleError;
 
   revalidatePath(`/game/${gameCode}`);
   return { success: true };
@@ -130,7 +150,13 @@ export async function startGame(gameCode: string) {
 function calculateDrawTime(minInterval: number, maxInterval: number) {
   const random = Math.random();
   const drawTime = minInterval + (maxInterval - minInterval) * random;
-  return new Date(Date.now() + drawTime * 1000).toISOString();
+  const futureDate = new Date(Date.now() + drawTime * 1000);
+  return {
+    iso: futureDate.toISOString(),
+    cron: `${futureDate.getMinutes()} ${futureDate.getHours()} ${futureDate.getDate()} ${
+      futureDate.getMonth() + 1
+    } *`,
+  };
 }
 
 export async function updateGameSettings(
@@ -201,26 +227,10 @@ export async function getGameState(gameCode: string): Promise<GameState> {
     .from("event")
     .select("*")
     .eq("game_id", gameCode)
-    .in("type", ["GAME_STARTED", "GAME_PROGRESS"])
     .order("timestamp", { ascending: false })
     .limit(1);
 
-  const eventData = latestEvent?.[0]?.event_data;
-  const drawTime = isEventWithDrawTime(eventData)
-    ? new Date(eventData.draw_time).getTime()
-    : undefined;
-
-  const drawTimeInfo = drawTime
-    ? {
-        drawTime,
-        timeUntilDraw: drawTime - Date.now(),
-      }
-    : null;
-
-  if (
-    drawTimeInfo?.timeUntilDraw !== undefined &&
-    drawTimeInfo.timeUntilDraw > 30000
-  ) {
+  if (latestEvent?.[0]?.type !== "DRAW") {
     return { type: "IDLE" };
   }
 
@@ -267,32 +277,12 @@ export async function getGameState(gameCode: string): Promise<GameState> {
   const selected = shuffledPlayers.find((p) => {
     sum += p.probability;
     return random <= sum;
-  });
-
-  if (
-    drawTimeInfo?.timeUntilDraw !== undefined &&
-    drawTimeInfo.timeUntilDraw <= 0 &&
-    selected
-  ) {
-    await supabase.from("event").insert({
-      game_id: gameCode,
-      player_id: selected.player.id,
-      type: "GAME_PROGRESS",
-      event_data: {
-        draw_time: calculateDrawTime(game.min_interval, game.max_interval),
-      },
-    });
-
-    return {
-      type: "DRAW",
-      possible_players: players ?? [],
-      selected_player: selected.player,
-      power_ups: [],
-    };
-  }
+  })!;
 
   return {
-    type: "WAITING_FOR_NEXT_DRAW",
+    type: "DRAW",
     possible_players: players ?? [],
+    selected_player: selected.player,
+    power_ups: [],
   };
 }
