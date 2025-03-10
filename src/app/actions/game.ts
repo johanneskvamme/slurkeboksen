@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { Game, GameState, Player } from "@/types/game";
+import { SupabaseClient } from "@supabase/supabase-js";
 
 export async function createGame(minInterval: number, maxInterval: number) {
   const supabase = await createClient();
@@ -23,7 +24,7 @@ export async function createGame(minInterval: number, maxInterval: number) {
 
 export async function joinGame(
   gameCode: string,
-  playerName: string
+  playerName: string,
 ): Promise<boolean> {
   const supabase = await createClient();
 
@@ -162,7 +163,7 @@ function calculateDrawTime(minInterval: number, maxInterval: number) {
 export async function updateGameSettings(
   code: string,
   minTime: number,
-  maxTime: number
+  maxTime: number,
 ) {
   const supabase = await createClient();
 
@@ -204,10 +205,22 @@ export async function createGameProgress(gameCode: string, playerId: string) {
   revalidatePath(`/game/${gameCode}`);
 }
 
-export async function getGameState(gameCode: string): Promise<GameState> {
-  const supabase = await createClient();
+interface GameEventData {
+  draw_time?: string;
+  game_id?: string;
+  event_type?: string;
+}
 
-  // Get game settings
+interface GameEvent {
+  id: string;
+  game_id: string;
+  player_id?: string;
+  type: string;
+  event_data?: GameEventData;
+  timestamp: string;
+}
+
+async function fetchGameSettings(supabase: SupabaseClient, gameCode: string) {
   const { data: game, error: gameError } = await supabase
     .from("game")
     .select("min_interval, max_interval")
@@ -218,11 +231,25 @@ export async function getGameState(gameCode: string): Promise<GameState> {
     throw new Error("Game not found");
   }
 
+  return game;
+}
+
+export async function fetchPlayers(
+  supabase: SupabaseClient,
+  gameCode: string,
+): Promise<Player[]> {
   const { data: players } = await supabase
     .from("player")
     .select("id, name")
     .eq("game_id", gameCode);
 
+  return players ?? [];
+}
+
+async function fetchLatestEvent(
+  supabase: SupabaseClient,
+  gameCode: string,
+): Promise<GameEvent | undefined> {
   const { data: latestEvent } = await supabase
     .from("event")
     .select("*")
@@ -230,59 +257,98 @@ export async function getGameState(gameCode: string): Promise<GameState> {
     .order("timestamp", { ascending: false })
     .limit(1);
 
-  if (latestEvent?.[0]?.type !== "DRAW") {
-    return { type: "IDLE" };
-  }
+  return latestEvent?.[0];
+}
 
-  // Get all progress events for player selection
+export async function fetchProgressEvents(
+  supabase: SupabaseClient,
+  gameCode: string,
+): Promise<GameEvent[]> {
   const { data: progressEvents } = await supabase
     .from("event")
     .select("*")
     .eq("game_id", gameCode)
-    .eq("type", "GAME_PROGRESS");
+    .eq("type", "DRAW");
 
-  // Count progress events per player
-  const playerCounts =
-    players?.reduce((acc, player) => {
-      const count =
-        progressEvents?.filter((e) => e.player_id === player.id).length ?? 0;
-      return {
-        ...acc,
-        [player.id]: {
-          player,
-          count,
-          probability: Math.log(count + 1.5) * -1 + 2,
-        },
-      };
-    }, {} as Record<string, { player: Player; count: number; probability: number }>) ??
-    {};
+  return progressEvents ?? [];
+}
 
-  // Normalize probabilities to sum to 1
-  const totalProbability = Object.values(playerCounts).reduce(
+function calculatePlayerProbabilities(
+  players: Player[],
+  progressEvents: GameEvent[],
+) {
+  return players.reduce((acc, player) => {
+    const count =
+      progressEvents.filter((e) => e.player_id === player.id).length ?? 0;
+    return {
+      ...acc,
+      [player.id]: {
+        player,
+        count,
+        probability: Math.log(count + 1.5) * -1 + 2,
+      },
+    };
+  }, {} as Record<string, { player: Player; count: number; probability: number }>);
+}
+
+function normalizePlayerProbabilities(
+  playerProbabilities: Record<
+    string,
+    { player: Player; count: number; probability: number }
+  >,
+) {
+  const totalProbability = Object.values(playerProbabilities).reduce(
     (sum, p) => sum + p.probability,
-    0
+    0,
   );
 
-  const normalizedPlayers = Object.values(playerCounts).map((p) => ({
+  return Object.values(playerProbabilities).map((p) => ({
     ...p,
     probability: p.probability / totalProbability,
   }));
+}
 
-  // Shuffle and select based on probability
+function selectPlayerBasedOnProbability(
+  normalizedPlayers: Array<{
+    player: Player;
+    count: number;
+    probability: number;
+  }>,
+) {
   const shuffledPlayers = normalizedPlayers.sort(
-    () => Math.random() - Math.random()
+    () => Math.random() - Math.random(),
   );
   const random = Math.random();
   let sum = 0;
-  const selected = shuffledPlayers.find((p) => {
+
+  return shuffledPlayers.find((p) => {
     sum += p.probability;
     return random <= sum;
   })!;
+}
+
+export async function getGameState(gameCode: string): Promise<GameState> {
+  const supabase = await createClient();
+
+  // Fetch all required data
+  await fetchGameSettings(supabase, gameCode); // Validate game exists
+  const players = await fetchPlayers(supabase, gameCode);
+  const latestEvent = await fetchLatestEvent(supabase, gameCode);
+
+  if (latestEvent?.type !== "DRAW") {
+    return { type: "IDLE" };
+  }
+
+  const player = players.find((p) => p.id === latestEvent.player_id);
+
+  if (!player) {
+    throw new Error("Player not found");
+  }
 
   return {
     type: "DRAW",
-    possible_players: players ?? [],
-    selected_player: selected.player,
+    possible_players: players,
+    selected_player: player,
     power_ups: [],
   };
 }

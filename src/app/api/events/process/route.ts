@@ -2,27 +2,32 @@ import { createClient } from "@/lib/supabase/server";
 import { NextResponse } from "next/server";
 import { SupabaseClient } from "@supabase/supabase-js";
 import { Database } from "@/types/database.types";
+import { Player } from "@/types/game";
+import { fetchProgressEvents } from "@/app/actions/game";
+import { fetchPlayers } from "@/app/actions/game";
+
+type ProcessResult = {
+  success: boolean;
+  id: number;
+  game_id?: string;
+  circuit_breaker?: string;
+  reason?: string;
+};
+
+type ScheduledEvent = Database["public"]["Tables"]["scheduled_events"]["Row"];
+type GameRow = {
+  id: string;
+  min_interval: number;
+  max_interval: number;
+  created_at: string | null;
+  is_started: boolean | null;
+};
 
 // Process events from scheduled_events table
 export async function POST() {
   try {
     const supabase = await createClient();
-
-    // Get unprocessed events from the database
-    const { data: pendingEvents, error: fetchError } = await supabase
-      .from("scheduled_events")
-      .select("*")
-      .is("processed_at", null)
-      .lte("ready_at", new Date().toISOString())
-      .limit(50);
-
-    if (fetchError) {
-      console.error("Error fetching pending events:", fetchError);
-      return NextResponse.json(
-        { error: "Failed to fetch pending events" },
-        { status: 500 }
-      );
-    }
+    const pendingEvents = await fetchPendingEvents(supabase);
 
     if (!pendingEvents || pendingEvents.length === 0) {
       return NextResponse.json({
@@ -34,9 +39,8 @@ export async function POST() {
 
     console.log(`Processing ${pendingEvents.length} events`);
 
-    // Process the events in parallel and collect results
     const results = await Promise.all(
-      pendingEvents.map(processEvent(supabase))
+      pendingEvents.map(createEventProcessor(supabase)),
     );
 
     return NextResponse.json({
@@ -50,123 +54,69 @@ export async function POST() {
     console.error("Error processing events:", error);
     return NextResponse.json(
       { error: "Internal server error" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
 
-// Factory function that returns an event processor function
-function processEvent(supabase: SupabaseClient<Database>) {
-  return async (
-    event: Database["public"]["Tables"]["scheduled_events"]["Row"]
-  ) => {
+async function fetchPendingEvents(supabase: SupabaseClient<Database>) {
+  const { data, error } = await supabase
+    .from("scheduled_events")
+    .select("*")
+    .is("processed_at", null)
+    .lte("ready_at", new Date().toISOString())
+    .limit(50);
+
+  if (error) {
+    console.error("Error fetching pending events:", error);
+    throw new Error("Failed to fetch pending events");
+  }
+
+  return data;
+}
+
+function createEventProcessor(supabase: SupabaseClient<Database>) {
+  return async (event: ScheduledEvent): Promise<ProcessResult> => {
     try {
-      // Extract event data
-      const eventData = event.event_data as {
-        game_id: string;
-        event_type: string;
-      };
-
-      // Check if this event has game_id
-      if (!eventData.game_id) {
-        console.error("Event missing game_id:", event);
-
-        // Mark invalid event as processed to avoid reprocessing
+      const validationResult = validateEventData(event);
+      if (!validationResult.isValid) {
         await markEventAsProcessed(supabase, event.id);
-
-        return { success: false, id: event.id, reason: "missing_game_id" };
-      }
-
-      // Create DRAW event in the event table
-      const { error: eventError } = await supabase.from("event").insert({
-        game_id: eventData.game_id,
-        player_id: null, // No player for draw events
-        type: "DRAW",
-        event_data: null, // No additional data for now
-      });
-
-      if (eventError) {
-        console.error("Error creating draw event:", eventError);
         return {
           success: false,
           id: event.id,
-          reason: "event_creation_failed",
+          reason: validationResult.reason,
         };
       }
 
-      // Get game data including creation time
-      const { data: game, error: gameError } = await supabase
-        .from("game")
-        .select("min_interval, max_interval, created_at")
-        .eq("id", eventData.game_id)
-        .single();
+      const gameId = (event.event_data as { game_id: string }).game_id;
+      const game = await fetchGameData(supabase, gameId);
 
-      if (gameError || !game) {
-        console.error("Error fetching game:", gameError);
-
-        // Mark as processed but don't schedule next event
+      if (!game) {
         await markEventAsProcessed(supabase, event.id);
-
         return {
           success: true,
           id: event.id,
-          game_id: eventData.game_id,
+          game_id: gameId,
           circuit_breaker: "game_not_found",
         };
       }
 
-      // Circuit breaker: Check if game is older than 12 hours
-      const gameCreatedAt = new Date(game.created_at || Date.now());
-      const twelveHoursAgo = new Date(Date.now() - 12 * 60 * 60 * 1000);
-
-      if (gameCreatedAt < twelveHoursAgo) {
-        console.log(
-          `Circuit breaker: Game ${eventData.game_id} is older than 12 hours, stopping event chain`
-        );
-
-        // Mark as processed but don't schedule next event
+      const circuitBreakerResult = checkCircuitBreaker(game);
+      if (circuitBreakerResult.shouldBreak) {
         await markEventAsProcessed(supabase, event.id);
-
         return {
           success: true,
           id: event.id,
-          game_id: eventData.game_id,
-          circuit_breaker: "game_too_old",
+          game_id: gameId,
+          circuit_breaker: circuitBreakerResult.reason,
         };
       }
 
-      // Schedule next draw event
-      const { error: scheduleError } = await supabase
-        .from("scheduled_events")
-        .insert({
-          ready_at: calculateDrawTime(game.min_interval, game.max_interval).iso,
-          event_data: {
-            game_id: eventData.game_id,
-            event_type: "DRAW",
-          },
-        });
+      await processDrawEvent(supabase, gameId);
+      await scheduleNextDraw(supabase, game);
+      await markEventAsProcessed(supabase, event.id);
 
-      if (scheduleError) {
-        console.error("Error scheduling next draw:", scheduleError);
-        // Continue processing - scheduling next draw isn't critical for current event
-      }
-
-      // Mark this event as processed
-      const { error: updateError } = await markEventAsProcessed(
-        supabase,
-        event.id
-      );
-
-      if (updateError) {
-        console.error("Error marking event as processed:", updateError);
-        return {
-          success: false,
-          id: event.id,
-          reason: "marking_processed_failed",
-        };
-      }
-
-      return { success: true, id: event.id, game_id: eventData.game_id };
+      return { success: true, id: event.id, game_id: gameId };
     } catch (error) {
       console.error(`Error processing event ${event.id}:`, error);
       return { success: false, id: event.id, reason: "exception" };
@@ -174,10 +124,167 @@ function processEvent(supabase: SupabaseClient<Database>) {
   };
 }
 
-// Helper function to mark an event as processed
+function validateEventData(event: ScheduledEvent) {
+  const eventData = event.event_data as {
+    game_id?: string;
+    event_type?: string;
+  };
+
+  if (!eventData?.game_id) {
+    console.error("Event missing game_id:", event);
+    return { isValid: false, reason: "missing_game_id" };
+  }
+
+  return { isValid: true };
+}
+
+async function fetchGameData(
+  supabase: SupabaseClient<Database>,
+  gameId: string,
+): Promise<GameRow | null> {
+  const { data: game, error } = await supabase
+    .from("game")
+    .select("id, min_interval, max_interval, created_at, is_started")
+    .eq("id", gameId)
+    .single();
+
+  if (error) {
+    console.error("Error fetching game:", error);
+    return null;
+  }
+
+  return game;
+}
+
+function checkCircuitBreaker(game: GameRow) {
+  const gameCreatedAt = new Date(game.created_at || Date.now());
+  const twelveHoursAgo = new Date(Date.now() - 12 * 60 * 60 * 1000);
+
+  if (gameCreatedAt < twelveHoursAgo) {
+    console.log(
+      "Circuit breaker: Game is older than 12 hours, stopping event chain",
+    );
+    return { shouldBreak: true, reason: "game_too_old" };
+  }
+
+  return { shouldBreak: false };
+}
+
+interface GameEventData {
+  draw_time?: string;
+  game_id?: string;
+  event_type?: string;
+}
+interface GameEvent {
+  id: string;
+  game_id: string;
+  player_id?: string;
+  type: string;
+  event_data?: GameEventData;
+  timestamp: string;
+}
+async function processDrawEvent(
+  supabase: SupabaseClient<Database>,
+  gameId: string,
+) {
+  const players = await fetchPlayers(supabase, gameId);
+  const progressEvents = await fetchProgressEvents(supabase, gameId);
+  const playerProbabilities = calculatePlayerProbabilities(
+    players,
+    progressEvents,
+  );
+  const normalizedPlayers = normalizePlayerProbabilities(playerProbabilities);
+  const selected = selectPlayerBasedOnProbability(normalizedPlayers);
+
+  const { error } = await supabase.from("event").insert({
+    game_id: gameId,
+    player_id: selected.player.id,
+    type: "DRAW",
+    event_data: null,
+  });
+
+  if (error) {
+    console.error("Error creating draw event:", error);
+    throw new Error("Failed to create draw event");
+  }
+}
+
+function calculatePlayerProbabilities(
+  players: Player[],
+  progressEvents: GameEvent[],
+) {
+  return players.reduce((acc, player) => {
+    const count =
+      progressEvents.filter((e) => e.player_id === player.id).length ?? 0;
+    return {
+      ...acc,
+      [player.id]: {
+        player,
+        count,
+        probability: 1 / (count + 1),
+      },
+    };
+  }, {} as Record<string, { player: Player; count: number; probability: number }>);
+}
+
+function normalizePlayerProbabilities(
+  playerProbabilities: Record<
+    string,
+    { player: Player; count: number; probability: number }
+  >,
+) {
+  const totalProbability = Object.values(playerProbabilities).reduce(
+    (sum, p) => sum + p.probability,
+    0,
+  );
+
+  return Object.values(playerProbabilities).map((p) => ({
+    ...p,
+    probability: p.probability / totalProbability,
+  }));
+}
+
+function selectPlayerBasedOnProbability(
+  normalizedPlayers: Array<{
+    player: Player;
+    count: number;
+    probability: number;
+  }>,
+) {
+  const shuffledPlayers = normalizedPlayers.sort(
+    () => Math.random() - Math.random(),
+  );
+  const random = Math.random();
+  let sum = 0;
+
+  return shuffledPlayers.find((p) => {
+    sum += p.probability;
+    return random <= sum;
+  })!;
+}
+async function scheduleNextDraw(
+  supabase: SupabaseClient<Database>,
+  game: GameRow,
+) {
+  const drawTime = calculateDrawTime(game.min_interval, game.max_interval);
+
+  const { error } = await supabase.from("scheduled_events").insert({
+    ready_at: drawTime.iso,
+    event_data: {
+      game_id: game.id,
+      event_type: "DRAW",
+    },
+  });
+
+  if (error) {
+    console.error("Error scheduling next draw:", error);
+    // Non-critical error, don't throw
+  }
+}
+
 async function markEventAsProcessed(
   supabase: SupabaseClient<Database>,
-  eventId: number
+  eventId: number,
 ) {
   return await supabase
     .from("scheduled_events")
@@ -185,7 +292,6 @@ async function markEventAsProcessed(
     .eq("id", eventId);
 }
 
-// Helper function to calculate next draw time
 function calculateDrawTime(minInterval: number, maxInterval: number) {
   const random = Math.random();
   const drawTime = minInterval + (maxInterval - minInterval) * random;
