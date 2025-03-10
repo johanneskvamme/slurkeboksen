@@ -10,6 +10,7 @@ import {
 import { Game, GameState } from "@/types/game";
 import { createClient } from "@/lib/supabase/client";
 import { getGameState } from "../../actions/game";
+import Roulette from "@/components/Roulette";
 
 interface GameInProgressProps {
   gameState: Game;
@@ -26,6 +27,7 @@ export default function GameInProgress({
 
   useEffect(() => {
     const supabase = createClient();
+    console.log("gameState", gameState.code);
 
     const channel = supabase
       .channel(`game_in_progress_${gameState.code}`)
@@ -35,7 +37,7 @@ export default function GameInProgress({
           event: "INSERT",
           schema: "public",
           table: "event",
-          filter: `game_id=eq.${gameState.code} AND type=eq.DRAW`,
+          filter: `game_id=eq.${gameState.code}`,
         },
         async () => {
           const newGameState = await getGameState(gameState.code);
@@ -50,40 +52,13 @@ export default function GameInProgress({
     };
   }, [gameState.code]);
 
+  if (currentState?.type === "IDLE") {
+    return null;
+  }
   return (
-    <div className="space-y-6">
-      {currentState?.type === "DRAW" ? (
-        <div className="text-center">
-          <h2 className="text-2xl font-semibold mb-2">Selected Player:</h2>
-          <div className="text-4xl font-bold">
-            {currentState.selected_player.name}
-          </div>
-        </div>
-      ) : (
-        <div className="text-center">
-          <h2 className="text-2xl font-semibold mb-2">
-            Waiting for next draw...
-          </h2>
-        </div>
-      )}
-
-      <Carousel className="w-full max-w-xs mx-auto">
-        <CarouselContent>
-          {gameState.players.map((player) => (
-            <CarouselItem key={player.id} className="basis-full">
-              <div className="p-1">
-                <Card>
-                  <CardContent className="flex aspect-square items-center justify-center p-6">
-                    <span className="text-3xl font-semibold">
-                      {player.name}
-                    </span>
-                  </CardContent>
-                </Card>
-              </div>
-            </CarouselItem>
-          ))}
-        </CarouselContent>
-      </Carousel>
-    </div>
+    <Roulette
+      names={gameState.players.map((player) => player.name)}
+      winner={currentState?.selected_player.name}
+    />
   );
 }

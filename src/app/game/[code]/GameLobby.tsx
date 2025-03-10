@@ -36,7 +36,7 @@ export default function GameLobby({ gameState, gameCode }: GameLobbyProps) {
         },
         () => {
           router.refresh();
-        }
+        },
       )
       .on(
         "postgres_changes",
@@ -57,7 +57,7 @@ export default function GameLobby({ gameState, gameCode }: GameLobbyProps) {
             console.log({ data });
             setPlayers(data);
           }
-        }
+        },
       )
       .on(
         "postgres_changes",
@@ -69,9 +69,9 @@ export default function GameLobby({ gameState, gameCode }: GameLobbyProps) {
         async (payload) => {
           const deletedId = payload.old.id as string;
           setPlayers((current) =>
-            current.filter((player) => player.id !== deletedId)
+            current.filter((player) => player.id !== deletedId),
           );
-        }
+        },
       )
       .subscribe();
 
