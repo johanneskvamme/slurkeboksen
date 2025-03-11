@@ -24,7 +24,7 @@ export async function createGame(minInterval: number, maxInterval: number) {
 
 export async function joinGame(
   gameCode: string,
-  playerName: string,
+  playerName: string
 ): Promise<boolean> {
   const supabase = await createClient();
 
@@ -163,7 +163,7 @@ function calculateDrawTime(minInterval: number, maxInterval: number) {
 export async function updateGameSettings(
   code: string,
   minTime: number,
-  maxTime: number,
+  maxTime: number
 ) {
   const supabase = await createClient();
 
@@ -236,7 +236,7 @@ async function fetchGameSettings(supabase: SupabaseClient, gameCode: string) {
 
 export async function fetchPlayers(
   supabase: SupabaseClient,
-  gameCode: string,
+  gameCode: string
 ): Promise<Player[]> {
   const { data: players } = await supabase
     .from("player")
@@ -248,7 +248,7 @@ export async function fetchPlayers(
 
 async function fetchLatestEvent(
   supabase: SupabaseClient,
-  gameCode: string,
+  gameCode: string
 ): Promise<GameEvent | undefined> {
   const { data: latestEvent } = await supabase
     .from("event")
@@ -262,7 +262,7 @@ async function fetchLatestEvent(
 
 export async function fetchProgressEvents(
   supabase: SupabaseClient,
-  gameCode: string,
+  gameCode: string
 ): Promise<GameEvent[]> {
   const { data: progressEvents } = await supabase
     .from("event")
@@ -271,60 +271,6 @@ export async function fetchProgressEvents(
     .eq("type", "DRAW");
 
   return progressEvents ?? [];
-}
-
-function calculatePlayerProbabilities(
-  players: Player[],
-  progressEvents: GameEvent[],
-) {
-  return players.reduce((acc, player) => {
-    const count =
-      progressEvents.filter((e) => e.player_id === player.id).length ?? 0;
-    return {
-      ...acc,
-      [player.id]: {
-        player,
-        count,
-        probability: Math.log(count + 1.5) * -1 + 2,
-      },
-    };
-  }, {} as Record<string, { player: Player; count: number; probability: number }>);
-}
-
-function normalizePlayerProbabilities(
-  playerProbabilities: Record<
-    string,
-    { player: Player; count: number; probability: number }
-  >,
-) {
-  const totalProbability = Object.values(playerProbabilities).reduce(
-    (sum, p) => sum + p.probability,
-    0,
-  );
-
-  return Object.values(playerProbabilities).map((p) => ({
-    ...p,
-    probability: p.probability / totalProbability,
-  }));
-}
-
-function selectPlayerBasedOnProbability(
-  normalizedPlayers: Array<{
-    player: Player;
-    count: number;
-    probability: number;
-  }>,
-) {
-  const shuffledPlayers = normalizedPlayers.sort(
-    () => Math.random() - Math.random(),
-  );
-  const random = Math.random();
-  let sum = 0;
-
-  return shuffledPlayers.find((p) => {
-    sum += p.probability;
-    return random <= sum;
-  })!;
 }
 
 export async function getGameState(gameCode: string): Promise<GameState> {

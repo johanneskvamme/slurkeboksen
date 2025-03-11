@@ -1,12 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Card, CardContent } from "@/components/ui/card";
-import {
-  Carousel,
-  CarouselContent,
-  CarouselItem,
-} from "@/components/ui/carousel";
 import { Game, GameState } from "@/types/game";
 import { createClient } from "@/lib/supabase/client";
 import { getGameState } from "../../actions/game";
@@ -22,7 +16,7 @@ export default function GameInProgress({
   initialState,
 }: GameInProgressProps) {
   const [currentState, setCurrentState] = useState<GameState | null>(
-    initialState,
+    initialState
   );
 
   useEffect(() => {
@@ -43,7 +37,7 @@ export default function GameInProgress({
           const newGameState = await getGameState(gameState.code);
           setCurrentState(newGameState);
           console.log("newGameState", newGameState);
-        },
+        }
       )
       .subscribe();
 
