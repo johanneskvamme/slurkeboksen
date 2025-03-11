@@ -46,7 +46,11 @@ export default function GameInProgress({
     };
   }, [gameState.code]);
 
-  if (currentState?.type === "IDLE") {
+  if (
+    !currentState ||
+    currentState?.type === "IDLE" ||
+    currentState?.type === "WAITING_FOR_NEXT_DRAW"
+  ) {
     return null;
   }
   return (
