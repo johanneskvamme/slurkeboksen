@@ -1,3 +1,4 @@
+import { CastContext } from "@/types/chromecast";
 import { useState, useEffect } from "react";
 
 // Define types for the Cast SDK
@@ -5,42 +6,15 @@ declare global {
   interface Window {
     cast?: {
       framework: {
+        CastContext: {
+          getInstance: () => CastContext;
+        };
         CastReceiverContext: {
           getInstance: () => CastReceiverContext;
         };
       };
     };
   }
-}
-
-interface CastReceiverContext {
-  start: (options?: CastReceiverOptions) => void;
-  addCustomMessageListener: (
-    namespace: string,
-    listener: (event: CustomMessageEvent) => void,
-  ) => void;
-  sendCustomMessage: (
-    namespace: string,
-    senderId: string,
-    message: unknown,
-  ) => void;
-  addEventListener: (
-    eventType: string,
-    listener: (event: Record<string, unknown>) => void,
-  ) => void;
-}
-
-interface CastReceiverOptions {
-  disableIdleTimeout?: boolean;
-  skipSubscribeID?: boolean;
-  customNamespaces?: Record<string, string>;
-}
-
-interface CustomMessageEvent {
-  type: string;
-  data: unknown;
-  senderId: string;
-  namespace: string;
 }
 
 interface GameIdMessage {

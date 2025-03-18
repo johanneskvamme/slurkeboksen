@@ -19,7 +19,12 @@ interface GameLobbyProps {
 
 export default function GameLobby({ gameState, gameCode }: GameLobbyProps) {
   const [players, setPlayers] = useState<Player[]>(gameState.players);
+  const [origin, setOrigin] = useState<string | null>(null);
   const router = useRouter();
+
+  useEffect(() => {
+    setOrigin(window.location.origin);
+  }, []);
 
   useEffect(() => {
     const supabase = createClient();
@@ -96,16 +101,22 @@ export default function GameLobby({ gameState, gameCode }: GameLobbyProps) {
     <div className="space-y-6">
       <div className="flex justify-center mb-6">
         <div className="text-center">
-          <QRCodeSVG
-            value={`${window.location.origin}/join/${gameCode}`}
-            size={200}
-            className="mx-auto mb-2"
-          />
-          <p className="text-sm text-muted-foreground">Scan to join the game</p>
-          or{" "}
-          <Link target="_blank" href={`/join/${gameCode}`}>
-            join the game
-          </Link>
+          {origin && (
+            <>
+              <QRCodeSVG
+                value={`${origin}/join/${gameCode}`}
+                size={200}
+                className="mx-auto mb-2"
+              />
+              <p className="text-sm text-muted-foreground">
+                Scan to join the game
+              </p>
+              or{" "}
+              <Link target="_blank" href={`/join/${gameCode}`}>
+                join the game
+              </Link>
+            </>
+          )}
         </div>
       </div>
 

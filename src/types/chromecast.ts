@@ -21,6 +21,44 @@ export interface CastContext {
   endCurrentSession: (stopCasting?: boolean) => void;
 }
 
+export interface CastReceiverMessage {
+  data: unknown;
+  senderId: string;
+  namespace: string;
+}
+
+export interface CastReceiverOptions {
+  disableIdleTimeout?: boolean;
+  skipSubscribeID?: boolean;
+  customNamespaces?: Record<string, string>;
+}
+
+export interface CastReceiverContext {
+  start: (options?: CastReceiverOptions) => void;
+  addCustomMessageListener: (
+    namespace: string,
+    listener: (event: CastReceiverMessage) => void,
+  ) => void;
+  removeCustomMessageListener: (
+    namespace: string,
+    listener: (event: CastReceiverMessage) => void,
+  ) => void;
+  addEventListener: (
+    type: string,
+    handler: (event: Record<string, unknown>) => void,
+  ) => void;
+  removeEventListener: (
+    type: string,
+    handler: (event: Record<string, unknown>) => void,
+  ) => void;
+  sendCustomMessage: (
+    namespace: string,
+    senderId: string | undefined,
+    data: unknown,
+  ) => void;
+  stop: () => void;
+}
+
 export interface CastSessionEvent {
   sessionState: string;
   session: CastSession;
@@ -63,9 +101,6 @@ declare global {
           onError: (error: Error) => void,
         ) => void;
         SessionRequest: new (appId: string) => CastSessionRequest;
-        CastContext: {
-          getInstance: () => CastContext;
-        };
         ReceiverAvailability: {
           AVAILABLE: string;
         };
@@ -73,6 +108,16 @@ declare global {
           ORIGIN_SCOPED: string;
         };
         VERSION: string[];
+      };
+    };
+    cast?: {
+      framework: {
+        CastContext: {
+          getInstance: () => CastContext;
+        };
+        CastReceiverContext: {
+          getInstance: () => CastReceiverContext;
+        };
       };
     };
   }

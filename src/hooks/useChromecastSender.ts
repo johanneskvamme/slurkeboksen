@@ -7,7 +7,7 @@ import { CastSession, CastSessionEvent } from "@/types/chromecast";
 const CUSTOM_NAMESPACE = "urn:x-cast:com.slurkeboksen.game";
 
 // Default Chromecast application ID
-const DEFAULT_APP_ID = "CC1AD845"; // Default receiver app ID
+const DEFAULT_APP_ID = "EE5EE3A3"; // Default receiver app ID
 
 interface UseChromecastSenderProps {
   appId?: string;
@@ -146,7 +146,8 @@ export function useChromecastSender({
     if (!sdkInitialized || !window.chrome || !window.chrome.cast) return;
 
     try {
-      const context = window.chrome.cast.CastContext.getInstance();
+      const context = window.cast?.framework.CastContext.getInstance();
+      if (!context) return;
 
       // Configure default options
       context.setOptions({
@@ -220,11 +221,6 @@ export function useChromecastSender({
     toggleCast,
     sendMessage,
   };
-}
-
-// Utility function to indicate that the script has loaded
-export function handleScriptLoad(): void {
-  console.log("Cast sender SDK loaded");
 }
 
 // Utility function to handle script loading errors

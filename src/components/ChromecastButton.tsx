@@ -47,13 +47,13 @@ export const ChromecastButton: FC<ChromecastButtonProps> = ({
     }
   }, [isCasting, gameId, sendMessage]);
 
+  console.log({ isCastAvailable, sdkInitialized });
   return (
     <>
       <Script
         src="https://www.gstatic.com/cv/js/sender/v1/cast_sender.js?loadCastFramework=1"
         strategy="lazyOnload"
         onLoad={() => {
-          handleScriptLoad();
           setScriptLoaded(true);
         }}
         onError={() => {
