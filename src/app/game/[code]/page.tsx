@@ -1,6 +1,7 @@
 import GameComponent from "./GameComponent";
 import GameLobby from "./GameLobby";
 import { getGame } from "@/app/actions/game";
+import { GameWrapper } from "./GameWrapper";
 
 export default async function GamePage({
   params,
@@ -14,8 +15,13 @@ export default async function GamePage({
     return <div>Game not found</div>;
   }
 
-  if (gameState.is_started) {
-    return <GameComponent gameState={gameState} />;
-  }
-  return <GameLobby gameCode={code} gameState={gameState} />;
+  return (
+    <GameWrapper gameState={gameState}>
+      {gameState.is_started ? (
+        <GameComponent gameState={gameState} />
+      ) : (
+        <GameLobby gameCode={code} gameState={gameState} />
+      )}
+    </GameWrapper>
+  );
 }
