@@ -3,7 +3,6 @@
   transform-style: preserve-3d;
   backface-visibility: hidden;
   background-color: transparent;
-  animation: cardColor 25s cubic-bezier(0.4, 0, 0.2, 1);
   animation-fill-mode: forwards;
 }
 
@@ -16,16 +15,6 @@
 @container roulette-card-container (width > 130px) {
   .roulette-card {
     background-color: red;
-  }
-}
-
-@keyframes cardColor {
-  0%,
-  100% {
-    background-color: transparent;
-  }
-  50% {
-    background-color: hsl(var(--muted-foreground) / 0.2);
   }
 }
 

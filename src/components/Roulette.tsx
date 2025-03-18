@@ -7,14 +7,34 @@ import "./roulette.css";
 type RouletteProps = {
   names: string[];
   winner: string;
+  animationSeconds: number;
+  randomNumber1: number;
+  randomNumber2: number;
+  randomNumber3: number;
+  randomNumber4: number;
 };
 
-const Roulette = ({ names, winner }: RouletteProps) => {
+const Roulette = ({
+  names,
+  winner,
+  animationSeconds,
+  randomNumber1,
+  randomNumber2,
+  randomNumber3,
+  randomNumber4,
+}: RouletteProps) => {
   const steps = 360 / names.length;
   const width = Math.floor(3000 / names.length);
   const winnerDegrees = names.indexOf(winner) * -steps;
   const [animationEnded, setAnimationEnded] = useState(false);
-  const animationSeconds = 5;
+
+  console.log({
+    randomNumber1,
+    randomNumber2,
+    randomNumber3,
+    randomNumber4,
+    animationSeconds,
+  });
 
   useEffect(() => {
     document.documentElement.style.setProperty(
@@ -40,9 +60,11 @@ const Roulette = ({ names, winner }: RouletteProps) => {
         <div
           style={{
             transformStyle: "preserve-3d",
-            animation: `rotate360 ${animationSeconds}s cubic-bezier(0.4, 0, 0.2, 1), stopAtWinner ${animationSeconds}s forwards`,
+            animation: `rotate360 ${animationSeconds}s cubic-bezier(${randomNumber1}, ${randomNumber2}, 0.5, ${randomNumber4}), stopAtWinner ${
+              animationSeconds / 2
+            }s ${animationSeconds % 2 === 0 ? "forwards" : "backwards"}`,
           }}
-          className="absolute w-full h-full rotating-container"
+          className="absolute w-full h-full"
           onAnimationEnd={(e) => {
             if (e.animationName === "stopAtWinner") {
               setAnimationEnded(true);

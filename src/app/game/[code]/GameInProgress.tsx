@@ -21,7 +21,6 @@ export default function GameInProgress({
 
   useEffect(() => {
     const supabase = createClient();
-    console.log("gameState", gameState.code);
 
     const channel = supabase
       .channel(`game_in_progress_${gameState.code}`)
@@ -57,6 +56,11 @@ export default function GameInProgress({
     <Roulette
       names={gameState.players.map((player) => player.name)}
       winner={currentState?.selected_player.name}
+      randomNumber1={Math.random()}
+      randomNumber2={Math.floor(Math.random() * 10) + 1}
+      randomNumber3={Math.floor(Math.random() * 10)}
+      randomNumber4={Math.floor(Math.random() * 10)}
+      animationSeconds={Math.floor(Math.random() * 10) + 10}
     />
   );
 }
