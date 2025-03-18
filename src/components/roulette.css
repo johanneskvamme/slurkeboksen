@@ -1,15 +1,15 @@
 .roulette-card {
   transition: background-color 0.3s ease;
-  transform-style: preserve-3d;
   backface-visibility: hidden;
-  background-color: transparent;
+  opacity: 0.95;
   animation-fill-mode: forwards;
 }
 
-.roulette-card-container {
-  container-type: size;
-  container-name: roulette-card-container;
+.roulette-animation {
   transform-style: preserve-3d;
+  animation: rotate360 var(--animation-duration)
+      cubic-bezier(var(--random1), var(--random2), 0.5, var(--random3)),
+    stopAtWinner calc(var(--animation-duration) / 2) var(--direction);
 }
 
 @container roulette-card-container (width > 130px) {

@@ -16,7 +16,7 @@ export default function GameInProgress({
   initialState,
 }: GameInProgressProps) {
   const [currentState, setCurrentState] = useState<GameState | null>(
-    initialState,
+    initialState
   );
 
   useEffect(() => {
@@ -36,7 +36,7 @@ export default function GameInProgress({
           const newGameState = await getGameState(gameState.code);
           setCurrentState(newGameState);
           console.log("newGameState", newGameState);
-        },
+        }
       )
       .subscribe();
 
@@ -56,11 +56,6 @@ export default function GameInProgress({
     <Roulette
       names={gameState.players.map((player) => player.name)}
       winner={currentState?.selected_player.name}
-      randomNumber1={Math.random()}
-      randomNumber2={Math.floor(Math.random() * 10) + 1}
-      randomNumber3={Math.floor(Math.random() * 10)}
-      randomNumber4={Math.floor(Math.random() * 10)}
-      animationSeconds={Math.floor(Math.random() * 10) + 10}
     />
   );
 }

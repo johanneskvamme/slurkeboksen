@@ -1,47 +1,20 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
+import { useRouletteAnimation } from "@/hooks/useRouletteAnimation";
 import "./roulette.css";
 
 type RouletteProps = {
   names: string[];
   winner: string;
-  animationSeconds: number;
-  randomNumber1: number;
-  randomNumber2: number;
-  randomNumber3: number;
-  randomNumber4: number;
 };
 
-const Roulette = ({
-  names,
-  winner,
-  animationSeconds,
-  randomNumber1,
-  randomNumber2,
-  randomNumber3,
-  randomNumber4,
-}: RouletteProps) => {
-  const steps = 360 / names.length;
-  const width = Math.floor(3000 / names.length);
-  const winnerDegrees = names.indexOf(winner) * -steps;
-  const [animationEnded, setAnimationEnded] = useState(false);
-
-  console.log({
-    randomNumber1,
-    randomNumber2,
-    randomNumber3,
-    randomNumber4,
-    animationSeconds,
+const Roulette = ({ names, winner }: RouletteProps) => {
+  const width = Math.max(Math.floor(3000 / names.length), 100);
+  const { animationEnded, setAnimationEnded, steps } = useRouletteAnimation({
+    names,
+    winner,
   });
-
-  useEffect(() => {
-    document.documentElement.style.setProperty(
-      "--winner-degrees",
-      `${winnerDegrees}deg`
-    );
-  }, [winner, winnerDegrees]);
 
   return (
     <div>
@@ -58,13 +31,7 @@ const Roulette = ({
         className={`relative mx-auto mt-[100px]`}
       >
         <div
-          style={{
-            transformStyle: "preserve-3d",
-            animation: `rotate360 ${animationSeconds}s cubic-bezier(${randomNumber1}, ${randomNumber2}, 0.5, ${randomNumber4}), stopAtWinner ${
-              animationSeconds / 2
-            }s ${animationSeconds % 2 === 0 ? "forwards" : "backwards"}`,
-          }}
-          className="absolute w-full h-full"
+          className="absolute w-full h-full roulette-animation"
           onAnimationEnd={(e) => {
             if (e.animationName === "stopAtWinner") {
               setAnimationEnded(true);
@@ -91,4 +58,5 @@ const Roulette = ({
     </div>
   );
 };
+
 export default Roulette;
