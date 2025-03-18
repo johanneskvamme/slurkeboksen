@@ -193,7 +193,7 @@ export function useChromecastSender({
 
     if (isCasting && castSession) {
       // End the current session
-      window.chrome.cast.CastContext.getInstance().endCurrentSession(true);
+      window.cast?.framework.CastContext.getInstance().endCurrentSession(true);
       setCastSession(null);
       setIsCasting(false);
       if (onSessionChange) {
@@ -202,7 +202,7 @@ export function useChromecastSender({
     } else if (sdkInitialized) {
       // Start a new session
       try {
-        window.chrome.cast.CastContext.getInstance().requestSession();
+        window.cast?.framework.CastContext.getInstance().requestSession();
       } catch (e) {
         console.error("Error requesting cast session:", e);
         setError("Failed to start casting");

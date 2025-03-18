@@ -4,7 +4,6 @@ import { FC, useEffect } from "react";
 import Script from "next/script";
 import {
   useChromecastSender,
-  handleScriptLoad,
   handleScriptError,
 } from "@/hooks/useChromecastSender";
 

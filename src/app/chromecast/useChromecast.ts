@@ -1,21 +1,4 @@
-import { CastContext } from "@/types/chromecast";
 import { useState, useEffect } from "react";
-
-// Define types for the Cast SDK
-declare global {
-  interface Window {
-    cast?: {
-      framework: {
-        CastContext: {
-          getInstance: () => CastContext;
-        };
-        CastReceiverContext: {
-          getInstance: () => CastReceiverContext;
-        };
-      };
-    };
-  }
-}
 
 interface GameIdMessage {
   type: string;
