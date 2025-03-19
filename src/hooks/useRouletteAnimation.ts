@@ -24,7 +24,7 @@ export function useRouletteAnimation({
   useEffect(() => {
     console.log("ping");
     const root = document.documentElement;
-    root.style.setProperty("--winner-degrees", `${winnerDegrees}deg`);
+    root.style.setProperty("--winner-degrees", `${winnerDegrees}`);
     root.style.setProperty(
       "--animation-duration",
       `${randomValuesRef.current.animationSeconds}s`

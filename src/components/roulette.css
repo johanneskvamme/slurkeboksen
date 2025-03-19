@@ -23,12 +23,12 @@
     transform: rotateY(0deg);
   }
   to {
-    transform: rotateY(360deg);
+    transform: rotateY(calc((360 * (var(--random1) + 1)) * 1deg));
   }
 }
 
 @keyframes stopAtWinner {
   to {
-    transform: rotateY(var(--winner-degrees));
+    transform: rotateY(calc(var(--winner-degrees)) * 1deg);
   }
 }
