@@ -100,6 +100,7 @@ export function useChromecastSender({
 
   // Function to initialize the Cast API
   const initializeCastApi = useCallback(() => {
+    console.log("Checking for Cast API initialization");
     if (
       !window.chrome ||
       !window.chrome.cast ||
@@ -130,8 +131,14 @@ export function useChromecastSender({
   // Initialize the Cast API when the script is loaded
   useEffect(() => {
     if (scriptLoaded) {
+      console.log("Script loaded");
       // Wait for the Cast framework to become available
-      if (!window.__gcastAvailable) {
+      if (
+        !window.__gcastAvailable &&
+        window.chrome &&
+        window.chrome.cast &&
+        !window.chrome.cast.isAvailable
+      ) {
         window.__gcastAvailable = () => {
           initializeCastApi();
         };

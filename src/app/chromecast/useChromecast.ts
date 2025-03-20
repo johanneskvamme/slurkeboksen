@@ -116,7 +116,6 @@ export const useChromecast = () => {
       // Start the receiver with our custom namespace
       context.start({
         disableIdleTimeout: true, // Prevent timeout when idle
-        skipSubscribeID: true,
         customNamespaces: {
           [CUSTOM_NAMESPACE]: "JSON", // Use JSON format for our namespace
         },
