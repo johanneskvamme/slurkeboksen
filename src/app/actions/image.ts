@@ -2,6 +2,9 @@
 
 import { createClient } from "@/lib/supabase/server";
 
+// The bucket name used for player images
+const BUCKET_NAME = "slurkeboksen-images";
+
 /**
  * Uploads a player image to Supabase Storage
  * @param gameId The game ID
@@ -25,7 +28,7 @@ export async function uploadPlayerImage(
     const filePath = `${gameId}/${playerId}.jpg`;
     // Upload the image
     const { error } = await supabase.storage
-      .from("slurkeboksen-images")
+      .from(BUCKET_NAME)
       .upload(filePath, buffer, {
         contentType: "image/jpeg",
         upsert: true, // Overwrite if exists
@@ -39,7 +42,7 @@ export async function uploadPlayerImage(
     // Get the public URL
     const {
       data: { publicUrl },
-    } = supabase.storage.from("slurkeboksen-images").getPublicUrl(filePath);
+    } = supabase.storage.from(BUCKET_NAME).getPublicUrl(filePath);
 
     return publicUrl;
   } catch (error) {
@@ -58,9 +61,8 @@ export async function getPlayerImageUrl(
 ): Promise<string> {
   // This doesn't need server authentication since it's just constructing a URL
   // We can directly generate the URL with known structure
-  const bucketName = "slurkeboksen-images";
   const filePath = `${gameId}/${playerId}.jpg`;
 
   // This matches Supabase's URL structure for public buckets
-  return `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/${bucketName}/${filePath}`;
+  return `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/${BUCKET_NAME}/${filePath}`;
 }

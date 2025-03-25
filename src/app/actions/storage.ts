@@ -3,7 +3,7 @@
 import { createClient } from "@/lib/supabase/server";
 
 /**
- * Ensures the player_images bucket exists with the right permissions
+ * Ensures the slurkeboksen-images bucket exists with the right permissions
  * This should be called once during application initialization
  */
 export async function ensurePlayerImagesBucketExists(): Promise<void> {
@@ -28,11 +28,14 @@ export async function ensurePlayerImagesBucketExists(): Promise<void> {
       );
 
       if (createError) {
-        console.error("Error creating player_images bucket:", createError);
+        console.error(
+          "Error creating slurkeboksen-images bucket:",
+          createError,
+        );
         return;
       }
 
-      console.log("Created player_images bucket successfully");
+      console.log("Created slurkeboksen-images bucket successfully");
 
       // Set bucket to public
       await supabase.storage.updateBucket("slurkeboksen-images", {
