@@ -1,11 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { motion } from "framer-motion";
 import { Card, CardContent } from "@/components/ui/card";
+import { Player } from "@/types/game";
+import { PlayerAvatar } from "./PlayerAvatar";
 
 type RouletteProps = {
-  names: string[];
+  names: Player[];
   winner: string;
 };
 
@@ -16,7 +18,7 @@ const Roulette = ({ names, winner }: RouletteProps) => {
   const stepAngle = 360 / names.length;
 
   // Calculate the winner's position
-  const winnerIndex = names.indexOf(winner);
+  const winnerIndex = names.findIndex((player) => player.id === winner);
 
   // Animation parameters
   const spinDuration = Math.random() * 5 + 5; // 8-13 seconds
@@ -30,6 +32,7 @@ const Roulette = ({ names, winner }: RouletteProps) => {
 
   // Calculate appropriate carousel radius based on number of items
   const radius = Math.max(300, names.length * 40); // Minimum 300px, or more for many items
+  console.log({ names });
 
   return (
     <div className="flex flex-col items-center justify-center min-h-[600px] relative py-8">
@@ -69,7 +72,7 @@ const Roulette = ({ names, winner }: RouletteProps) => {
                 setShowWinner(true);
               }}
             >
-              {names.map((name, index) => {
+              {names.map((player, index) => {
                 // Calculate angle for this card
                 const angle = index * stepAngle;
 
@@ -96,9 +99,17 @@ const Roulette = ({ names, winner }: RouletteProps) => {
                       }`}
                     >
                       <CardContent className="flex items-center justify-center h-full p-6">
-                        <p className="text-xl font-medium text-center break-words">
-                          {name}
-                        </p>
+                        {player.image_url ? (
+                          <PlayerAvatar
+                            imageUrl={player.image_url}
+                            playerName={player.name}
+                            size="xxl"
+                          />
+                        ) : (
+                          <p className="text-xl font-medium text-center break-words">
+                            {player.name}
+                          </p>
+                        )}
                       </CardContent>
                     </Card>
                   </motion.div>

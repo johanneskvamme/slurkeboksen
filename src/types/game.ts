@@ -1,6 +1,7 @@
 export interface Player {
   id: string;
   name: string;
+  image_url: string | null;
 }
 
 export interface Game {

@@ -24,7 +24,7 @@ export async function createGame(minInterval: number, maxInterval: number) {
 
 export async function joinGame(
   gameCode: string,
-  playerName: string
+  playerName: string,
 ): Promise<boolean> {
   const supabase = await createClient();
 
@@ -67,7 +67,7 @@ export async function getGame(id: string): Promise<Game | null> {
 
   const { data: players, error: playerError } = await supabase
     .from("player")
-    .select("id, name")
+    .select("id, name, image_url")
     .eq("game_id", id)
     .order("created_at", { ascending: true });
 
@@ -163,7 +163,7 @@ function calculateDrawTime(minInterval: number, maxInterval: number) {
 export async function updateGameSettings(
   code: string,
   minTime: number,
-  maxTime: number
+  maxTime: number,
 ) {
   const supabase = await createClient();
 
@@ -236,11 +236,11 @@ async function fetchGameSettings(supabase: SupabaseClient, gameCode: string) {
 
 export async function fetchPlayers(
   supabase: SupabaseClient,
-  gameCode: string
+  gameCode: string,
 ): Promise<Player[]> {
   const { data: players } = await supabase
     .from("player")
-    .select("id, name")
+    .select("id, name, image_url")
     .eq("game_id", gameCode);
 
   return players ?? [];
@@ -248,7 +248,7 @@ export async function fetchPlayers(
 
 async function fetchLatestEvent(
   supabase: SupabaseClient,
-  gameCode: string
+  gameCode: string,
 ): Promise<GameEvent | undefined> {
   const { data: latestEvent } = await supabase
     .from("event")
@@ -262,7 +262,7 @@ async function fetchLatestEvent(
 
 export async function fetchProgressEvents(
   supabase: SupabaseClient,
-  gameCode: string
+  gameCode: string,
 ): Promise<GameEvent[]> {
   const { data: progressEvents } = await supabase
     .from("event")

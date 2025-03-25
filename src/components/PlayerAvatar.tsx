@@ -1,31 +1,27 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { getPlayerImageUrl } from "@/app/actions/image";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 
 interface PlayerAvatarProps {
-  gameId: string;
-  playerId: string;
+  imageUrl: string | null;
   playerName: string;
-  size?: "sm" | "md" | "lg";
+  size?: "sm" | "md" | "lg" | "xl" | "xxl";
   className?: string;
 }
 
 export function PlayerAvatar({
-  gameId,
-  playerId,
+  imageUrl,
   playerName,
   size = "md",
   className = "",
 }: PlayerAvatarProps) {
-  const [imageUrl, setImageUrl] = useState<string | null>(null);
-
   // Size mappings
   const sizeClasses = {
     sm: "h-8 w-8 text-xs",
     md: "h-12 w-12 text-sm",
     lg: "h-16 w-16 text-base",
+    xl: "h-20 w-20 text-lg",
+    xxl: "h-24 w-24 text-xl",
   };
 
   // Get background color based on player ID
@@ -44,22 +40,24 @@ export function PlayerAvatar({
 
     // Use player ID to select a consistent color
     const colorIndex =
-      playerId.split("").reduce((acc, char) => acc + char.charCodeAt(0), 0) %
+      playerName.split("").reduce((acc, char) => acc + char.charCodeAt(0), 0) %
       colors.length;
 
     return colors[colorIndex];
   };
-
-  useEffect(() => {
-    getPlayerImageUrl(gameId, playerId).then((url) => setImageUrl(url));
-  }, [gameId, playerId]);
 
   // Get first letter of name for fallback
   const initial = playerName?.charAt(0)?.toUpperCase() || "?";
 
   return (
     <Avatar className={`${sizeClasses[size]} ${className}`} title={playerName}>
-      <AvatarImage src={imageUrl || ""} alt={playerName} />
+      <AvatarImage
+        src={imageUrl + "?w=50&q=75" || ""}
+        alt={playerName}
+        className="object-cover"
+        width={50}
+        height={50}
+      />
       <AvatarFallback className={`${getBackgroundColor()} text-white`}>
         {initial}
       </AvatarFallback>

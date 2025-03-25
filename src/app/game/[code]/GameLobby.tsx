@@ -60,7 +60,7 @@ export default function GameLobby({ gameState, gameCode }: GameLobbyProps) {
         async () => {
           const { data } = await supabase
             .from("player")
-            .select("id, name")
+            .select("id, name, image_url")
             .eq("game_id", gameCode)
             .order("created_at", { ascending: true });
 
@@ -162,8 +162,7 @@ export default function GameLobby({ gameState, gameCode }: GameLobbyProps) {
               <CardContent className="flex justify-between items-center p-4">
                 <div className="flex items-center gap-3">
                   <PlayerAvatar
-                    gameId={gameCode}
-                    playerId={player.id}
+                    imageUrl={player.image_url}
                     playerName={player.name}
                   />
                   <span className="font-medium">{player.name}</span>

@@ -44,6 +44,13 @@ export async function uploadPlayerImage(
       data: { publicUrl },
     } = supabase.storage.from(BUCKET_NAME).getPublicUrl(filePath);
 
+    await supabase
+      .schema("public")
+      .from("player")
+      .update({ image_url: publicUrl })
+      .eq("id", playerId)
+      .select()
+      .single();
     return publicUrl;
   } catch (error) {
     console.error("Server error uploading image:", error);
