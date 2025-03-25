@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { Card, CardContent } from "@/components/ui/card";
 
 type RouletteProps = {
@@ -48,18 +48,23 @@ const Roulette = ({ names, winner }: RouletteProps) => {
         <div className="absolute inset-0 flex items-center justify-center">
           <div className="w-full h-full" style={{ perspective: "2000px" }}>
             <motion.div
+              exit={{ rotateY: finalRotation }}
               className="w-full h-full relative"
               style={{
                 transformStyle: "preserve-3d",
                 transformOrigin: "center center",
               }}
-              initial={{ rotateY: initialRotation }}
-              animate={{ rotateY: [initialRotation, finalRotation] }}
-              transition={{
-                duration: spinDuration,
-                ease: "easeOut",
-                times: [1],
-              }}
+              initial={!showWinner ? { rotateY: initialRotation } : {}}
+              animate={!showWinner ? { rotateY: finalRotation } : {}}
+              transition={
+                !showWinner
+                  ? {
+                      duration: spinDuration,
+                      ease: "easeOut",
+                      times: [0],
+                    }
+                  : undefined
+              }
               onAnimationComplete={() => {
                 setShowWinner(true);
               }}
