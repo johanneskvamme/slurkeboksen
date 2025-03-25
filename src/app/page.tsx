@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { createGame, joinGame } from "./actions/game";
+import { AlertCircle } from "lucide-react";
 
 export default function HomePage() {
   const router = useRouter();
@@ -13,18 +14,35 @@ export default function HomePage() {
   const [maxTime, setMaxTime] = useState(30);
   const [playerName, setPlayerName] = useState("");
   const [gameCode, setGameCode] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [joinAttempted, setJoinAttempted] = useState(false);
+  const [joinError, setJoinError] = useState<string | null>(null);
 
   const handleCreateGame = async () => {
+    setIsLoading(true);
     const code = await createGame(minTime, maxTime);
     router.push(`/game/${code}`);
+    setIsLoading(false);
   };
 
   const handleJoinGame = async () => {
-    const joined = await joinGame(gameCode, playerName);
+    setJoinAttempted(true);
+    setJoinError(null);
+
+    if (!gameCode || !playerName) {
+      return;
+    }
+
+    const joined = await joinGame(gameCode, playerName).catch((error) => {
+      console.error("Error joining game:", error);
+      return false;
+    });
     if (joined) {
       router.push(`/game/${gameCode}`);
     } else {
-      alert("Failed to join game. Please check the game code and try again.");
+      setJoinError(
+        "Failed to join game. Please check the game code and try again.",
+      );
     }
   };
 
@@ -55,7 +73,12 @@ export default function HomePage() {
               min={minTime}
             />
           </div>
-          <Button onClick={handleCreateGame} className="w-full mt-4">
+          <Button
+            onClick={handleCreateGame}
+            loading={isLoading}
+            loadingText="Creating..."
+            className="w-full mt-4"
+          >
             Create Game
           </Button>
         </div>
@@ -69,7 +92,16 @@ export default function HomePage() {
               value={playerName}
               onChange={(e) => setPlayerName(e.target.value)}
               placeholder="Enter your name"
+              required
+              className={
+                joinAttempted && !playerName
+                  ? "border-red-300 focus:border-red-500"
+                  : ""
+              }
             />
+            {joinAttempted && !playerName && (
+              <p className="text-red-500 text-sm mt-1">Name is required</p>
+            )}
           </div>
           <div className="space-y-2 mt-2">
             <Label htmlFor="gameCode">Game Code</Label>
@@ -78,11 +110,31 @@ export default function HomePage() {
               value={gameCode}
               onChange={(e) => setGameCode(e.target.value)}
               placeholder="Enter game code"
+              required
+              className={
+                joinAttempted && !gameCode
+                  ? "border-red-300 focus:border-red-500"
+                  : ""
+              }
             />
+            {joinAttempted && !gameCode && (
+              <p className="text-red-500 text-sm mt-1">Game code is required</p>
+            )}
           </div>
-          <Button onClick={handleJoinGame} className="w-full mt-4">
+          <Button
+            onClick={handleJoinGame}
+            className="w-full mt-4"
+            disabled={joinAttempted && (!playerName || !gameCode)}
+          >
             Join Game
           </Button>
+
+          {joinError && (
+            <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded mt-4 flex items-start">
+              <AlertCircle className="h-5 w-5 mr-2 flex-shrink-0 mt-0.5" />
+              <p>{joinError}</p>
+            </div>
+          )}
         </div>
       </div>
     </div>
