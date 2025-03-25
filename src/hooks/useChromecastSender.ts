@@ -79,11 +79,9 @@ export function useChromecastSender({
   // Handler for receiver availability
   const receiverListener = useCallback((availability: string) => {
     console.log("Receiver availability:", availability);
-    if (window.chrome && window.chrome.cast) {
-      setIsCastAvailable(
-        availability === window.chrome.cast.ReceiverAvailability.AVAILABLE,
-      );
-    }
+    setIsCastAvailable(
+      availability === window.chrome?.cast?.ReceiverAvailability.AVAILABLE,
+    );
   }, []);
 
   // Handler for successful API initialization
