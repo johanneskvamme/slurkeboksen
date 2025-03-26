@@ -16,13 +16,12 @@ const Roulette = ({ names, winner }: RouletteProps) => {
 
   // Calculate the angle for each card
   const stepAngle = 360 / names.length;
-
   // Calculate the winner's position
   const winnerIndex = names.findIndex((player) => player.id === winner);
 
   // Animation parameters
+  const spinRevolutions = Math.floor(Math.random() * 5) + 1; // 5-10 full rotations
   const spinDuration = Math.random() * 5 + 5; // 8-13 seconds
-  const spinRevolutions = Math.floor(Math.random() * 5) + 5; // 5-10 full rotations
   const initialRotation = 0;
 
   // Calculate the final rotation to have the winner at the front (0 degrees)
