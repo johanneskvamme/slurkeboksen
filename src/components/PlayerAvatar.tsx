@@ -61,7 +61,7 @@ export function PlayerAvatar({
   const initial = playerName?.charAt(0)?.toUpperCase() || "?";
 
   // Prepare URL with additional parameters for proper caching behavior
-  const processedUrl = imageUrl ? `${imageUrl}&w=100&q=75` : "";
+  const processedUrl = imageUrl ? `${imageUrl}?w=100&q=75` : "";
 
   return (
     <Avatar className={`${sizeClasses[size]} ${className}`} title={playerName}>
