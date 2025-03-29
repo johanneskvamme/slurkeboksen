@@ -7,6 +7,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { createGame } from "./actions/game";
 import { AlertCircle, Plus, ArrowRight } from "lucide-react";
+import Image from "next/image";
+import logo from "../assets/slurkeboksen_logo.png";
 
 export default function HomePage() {
   const router = useRouter();
@@ -33,7 +35,15 @@ export default function HomePage() {
 
   return (
     <div className="container mx-auto min-h-screen p-4">
-      <h1 className="mb-12 text-center text-4xl font-bold">Drinking Game</h1>
+      <div className="mb-16 flex justify-center">
+        <Image
+          src={logo}
+          alt="Slurkeboksen"
+          className="h-40 w-auto" // Increased from h-24 to h-40
+          priority
+          quality={100} // Ensures highest quality
+        />
+      </div>
 
       <div className="flex items-start justify-center gap-12">
         {/* Create Game Section */}
