@@ -46,23 +46,23 @@ export default function HomePage() {
         />
       </div>
 
-      <div className="flex items-start justify-center gap-12">
+      <div className="flex flex-wrap items-start justify-center gap-12">
         {/* Create Game Section */}
         <div className="w-80">
           <h2 className="mb-6 text-2xl font-semibold">Create a New Game</h2>
           <div className="space-y-4">
             <div className="space-y-2">
-            <div className="space-y-2">
-            <h4>Choose time interval (minutes):</h4>
-            <DualRangeSlider
-              label={(value) => <span>{value}</span>}
-              value={time}
-              onValueChange={setTime}
-              min={1}
-              max={30}
-              step={1}
-            />
-          </div>
+              <div className="space-y-2">
+                <h4>Choose time interval (minutes):</h4>
+                <DualRangeSlider
+                  label={(value) => <span>{value}</span>}
+                  value={time}
+                  onValueChange={setTime}
+                  min={1}
+                  max={30}
+                  step={1}
+                />
+              </div>
             </div>
             <Button
               onClick={handleCreateGame}
@@ -78,7 +78,8 @@ export default function HomePage() {
         </div>
 
         {/* Vertical Line */}
-        <div className="h-[300px] w-px bg-border" />
+        <div className="hidden h-[300px] w-px bg-border md:block" />
+        <div className="h-px w-[300px] bg-border md:hidden" />
 
         {/* Join Game Section */}
         <div className="w-80">
