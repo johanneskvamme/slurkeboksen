@@ -1,20 +1,17 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { leaveGame, startGame, updateGameSettings } from "@/app/actions/game";
+import { PlayerAvatar } from "@/components/PlayerAvatar";
+import { QRCode } from "@/components/QRCode";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Card, CardContent } from "@/components/ui/card";
-import { Game, Player } from "@/types/game";
-import { updateGameSettings, startGame, leaveGame } from "@/app/actions/game";
-import { uploadPlayerImage } from "@/app/actions/image";
 import { createClient } from "@/lib/supabase/client";
-import { useRouter } from "next/navigation";
-import { QRCode } from "@/components/QRCode";
+import { Game, Player } from "@/types/game";
 import Link from "next/link";
-import { CameraCapture } from "@/components/CameraCapture";
-import { PlayerAvatar } from "@/components/PlayerAvatar";
-import { Camera } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 
 interface GameLobbyProps {
   gameState: Game;
@@ -29,8 +26,6 @@ export default function GameLobby({
 }: GameLobbyProps) {
   const [players, setPlayers] = useState<Player[]>(gameState.players);
   const [origin, setOrigin] = useState<string | null>(null);
-  const [showCamera, setShowCamera] = useState<string | null>(null);
-  const [uploadingImage, setUploadingImage] = useState(false);
   const router = useRouter();
 
   useEffect(() => {
@@ -110,44 +105,6 @@ export default function GameLobby({
     }
   };
 
-  const handleTakePhoto = (playerId: string) => {
-    setShowCamera(playerId);
-  };
-
-  const handleCaptureImage = async (base64Image: string) => {
-    if (!showCamera) return;
-
-    setUploadingImage(true);
-    try {
-      // Use the server action to upload the image
-      const newImageUrl = await uploadPlayerImage(
-        gameCode,
-        showCamera,
-        base64Image,
-      );
-
-      if (newImageUrl) {
-        // Update the player in the local state with the new image URL
-        setPlayers((current) =>
-          current.map((player) =>
-            player.id === showCamera
-              ? { ...player, image_url: newImageUrl }
-              : player,
-          ),
-        );
-      }
-
-      setShowCamera(null);
-
-      // Force a refresh of the page to ensure everything is up-to-date
-      router.refresh();
-    } catch (error) {
-      console.error("Error uploading image:", error);
-    } finally {
-      setUploadingImage(false);
-    }
-  };
-
   return (
     <div className="space-y-6">
       <div className="mb-6 flex justify-center">
@@ -171,51 +128,30 @@ export default function GameLobby({
         </div>
       </div>
 
-      {showCamera ? (
-        <div className="my-8">
-          <h3 className="mb-4 text-lg font-medium">Take a Photo</h3>
-          <CameraCapture
-            onCapture={handleCaptureImage}
-            onCancel={() => setShowCamera(null)}
-          />
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          {players.map((player) => (
-            <Card key={player.id}>
-              <CardContent className="flex items-center justify-between p-4">
-                <div className="flex min-w-0 items-center gap-3">
-                  <PlayerAvatar
-                    imageUrl={player.image_url}
-                    playerName={player.name}
-                  />
-                  <span className="truncate font-medium">{player.name}</span>
-                </div>
-                <div className="flex shrink-0 gap-2">
-                  {currentUserId === player.id && (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => handleTakePhoto(player.id)}
-                      disabled={uploadingImage}
-                    >
-                      <Camera className="mr-1 size-4" />
-                      Photo
-                    </Button>
-                  )}
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => handleLeave(player.id)}
-                  >
-                    {currentUserId === player.id ? "Leave" : "Kick"}
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-      )}
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        {players.map((player) => (
+          <Card key={player.id}>
+            <CardContent className="flex items-center justify-between p-4">
+              <div className="flex min-w-0 items-center gap-3">
+                <PlayerAvatar
+                  imageUrl={player.image_url}
+                  playerName={player.name}
+                />
+                <span className="truncate font-medium">{player.name}</span>
+              </div>
+              <div className="flex shrink-0 gap-2">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => handleLeave(player.id)}
+                >
+                  {currentUserId === player.id ? "Leave" : "Kick"}
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
 
       <div className="space-y-2">
         <Label htmlFor="minTime">Minimum Time (seconds)</Label>

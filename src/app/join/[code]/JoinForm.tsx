@@ -6,6 +6,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { joinGame } from "@/app/actions/game";
 import { useRouter } from "next/navigation";
+import { CameraCapture } from "@/components/CameraCapture";
+import { PlayerAvatar } from "@/components/PlayerAvatar";
+import { Camera } from "lucide-react";
+import { uploadPlayerImage } from "@/app/actions/image";
 
 interface JoinFormProps {
   gameCode: string;
@@ -13,32 +17,80 @@ interface JoinFormProps {
 
 export default function JoinForm({ gameCode }: JoinFormProps) {
   const [name, setName] = useState("");
+  const [showCamera, setShowCamera] = useState(false);
+  const [imageUrl, setImageUrl] = useState<string | null>(null);
+  const [uploadingImage, setUploadingImage] = useState(false);
   const router = useRouter();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
     if (name.trim()) {
-      await joinGame(gameCode, name);
+      const playerId = await joinGame(gameCode, name);
+      localStorage.setItem("currentUserId", playerId);
+
+      // If there's a captured image, upload it
+      if (imageUrl) {
+        await uploadPlayerImage(gameCode, playerId, imageUrl);
+      }
+
       router.push(`/game/${gameCode}/player`);
     }
   };
 
+  const handleCaptureImage = async (base64Image: string) => {
+    setUploadingImage(true);
+    try {
+      setImageUrl(base64Image);
+      setShowCamera(false);
+    } catch (error) {
+      console.error("Error handling captured image:", error);
+    } finally {
+      setUploadingImage(false);
+    }
+  };
+
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
-      <div className="space-y-2">
-        <Label htmlFor="name">Your Name</Label>
-        <Input
-          id="name"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          placeholder="Enter your name"
-          required
-        />
-      </div>
-      <Button type="submit" className="w-full">
-        Join Game
-      </Button>
-    </form>
+    <div className="space-y-6">
+      {showCamera ? (
+        <div className="my-8">
+          <h3 className="mb-4 text-lg font-medium">Take a Photo</h3>
+          <CameraCapture
+            onCapture={handleCaptureImage}
+            onCancel={() => setShowCamera(false)}
+          />
+        </div>
+      ) : (
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="name">Your Name</Label>
+            <Input
+              id="name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Enter your name"
+              required
+            />
+          </div>
+
+          <div className="flex flex-col items-center gap-4">
+            <PlayerAvatar imageUrl={imageUrl} playerName={name} size="lg" />
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setShowCamera(true)}
+              disabled={uploadingImage}
+            >
+              <Camera className="mr-2 size-4" />
+              {imageUrl ? "Retake Photo" : "Take Photo"}
+            </Button>
+          </div>
+
+          <Button type="submit" className="w-full">
+            Join Game
+          </Button>
+        </form>
+      )}
+    </div>
   );
 }
