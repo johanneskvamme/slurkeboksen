@@ -45,13 +45,15 @@ export default function GameInProgress({
     };
   }, [gameState.code]);
 
-  if (
-    !currentState ||
+  if (!currentState) {
+    return null;
+  } else if (
     currentState?.type === "IDLE" ||
     currentState?.type === "WAITING_FOR_NEXT_DRAW"
   ) {
-    return null;
+    return <p>Laster neste slurk</p>;
   }
+
   return (
     <Roulette
       key={currentState?.selected_player.id}

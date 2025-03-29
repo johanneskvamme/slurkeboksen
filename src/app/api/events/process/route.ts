@@ -27,9 +27,13 @@ type GameRow = {
 export async function POST() {
   try {
     const supabase = await createClient();
-    const pendingEvents = await fetchPendingEvents(supabase);
+    const { data: pendingEvents, idleData } =
+      await fetchPendingEvents(supabase);
 
-    if (!pendingEvents || pendingEvents.length === 0) {
+    if (
+      (!pendingEvents || pendingEvents.length === 0) &&
+      (!idleData || idleData.length === 0)
+    ) {
       return NextResponse.json({
         success: true,
         message: "No events to process",
@@ -37,10 +41,12 @@ export async function POST() {
       });
     }
 
-    console.log(`Processing ${pendingEvents.length} events`);
-
     const results = await Promise.all(
       pendingEvents.map(createEventProcessor(supabase)),
+    );
+
+    const idleResults = await Promise.all(
+      idleData.map(createReturnToIdleEventProcessor(supabase)),
     );
 
     return NextResponse.json({
@@ -49,6 +55,9 @@ export async function POST() {
       failed: results.filter((r) => !r.success).length,
       circuit_breaker: results.filter((r) => r.circuit_breaker).length,
       total: results.length,
+      idle_processed: idleResults.filter((r) => r.success).length,
+      idle_failed: idleResults.filter((r) => !r.success).length,
+      idle_total: idleResults.length,
     });
   } catch (error) {
     console.error("Error processing events:", error);
@@ -63,16 +72,25 @@ async function fetchPendingEvents(supabase: SupabaseClient<Database>) {
   const { data, error } = await supabase
     .from("scheduled_events")
     .select("*")
+    .eq("event_type", "DRAW")
     .is("processed_at", null)
     .lte("ready_at", new Date().toISOString())
     .limit(50);
 
-  if (error) {
+  const { data: idleData, error: idleError } = await supabase
+    .from("scheduled_events")
+    .select("*")
+    .eq("event_type", "RETURN_TO_IDLE")
+    .is("processed_at", null)
+    .lte("ready_at", new Date().toISOString())
+    .limit(50);
+
+  if (error || idleError) {
     console.error("Error fetching pending events:", error);
     throw new Error("Failed to fetch pending events");
   }
 
-  return data;
+  return { data, idleData };
 }
 
 function createEventProcessor(supabase: SupabaseClient<Database>) {
@@ -114,6 +132,33 @@ function createEventProcessor(supabase: SupabaseClient<Database>) {
 
       await processDrawEvent(supabase, gameId);
       await scheduleNextDraw(supabase, game);
+      await markEventAsProcessed(supabase, event.id);
+
+      return { success: true, id: event.id, game_id: gameId };
+    } catch (error) {
+      console.error(`Error processing event ${event.id}:`, error);
+      return { success: false, id: event.id, reason: "exception" };
+    }
+  };
+}
+
+function createReturnToIdleEventProcessor(supabase: SupabaseClient<Database>) {
+  return async (event: ScheduledEvent): Promise<ProcessResult> => {
+    try {
+      const gameId = (event.event_data as { game_id: string }).game_id;
+      const game = await fetchGameData(supabase, gameId);
+
+      if (!game) {
+        await markEventAsProcessed(supabase, event.id);
+        return {
+          success: true,
+          id: event.id,
+          game_id: gameId,
+          circuit_breaker: "game_not_found",
+        };
+      }
+
+      await processReturnToIdleEvent(supabase, gameId);
       await markEventAsProcessed(supabase, event.id);
 
       return { success: true, id: event.id, game_id: gameId };
@@ -209,6 +254,21 @@ async function processDrawEvent(
   }
 }
 
+async function processReturnToIdleEvent(
+  supabase: SupabaseClient<Database>,
+  gameId: string,
+) {
+  const { error } = await supabase.from("event").insert({
+    game_id: gameId,
+    type: "RETURN_TO_IDLE",
+    event_data: null,
+  });
+
+  if (error) {
+    console.error("Error processing return to idle event:", error);
+  }
+}
+
 function calculatePlayerProbabilities(
   players: Player[],
   progressEvents: GameEvent[],
@@ -274,6 +334,8 @@ async function scheduleNextDraw(
 ) {
   const drawTime = calculateDrawTime(game.min_interval, game.max_interval);
 
+  await scheduleReturnToIdle(supabase, game, drawTime);
+
   const { error } = await supabase.from("scheduled_events").insert({
     ready_at: drawTime.iso,
     event_data: {
@@ -284,6 +346,27 @@ async function scheduleNextDraw(
 
   if (error) {
     console.error("Error scheduling next draw:", error);
+    // Non-critical error, don't throw
+  }
+}
+
+async function scheduleReturnToIdle(
+  supabase: SupabaseClient<Database>,
+  game: GameRow,
+  drawTime: { futureDate: Date; iso: string; cron: string },
+) {
+  const futureDate = new Date(drawTime.futureDate.getTime() + 1000 * 10);
+
+  const { error } = await supabase.from("scheduled_events").insert({
+    ready_at: futureDate.toISOString(),
+    event_data: {
+      game_id: game.id,
+      event_type: "RETURN_TO_IDLE",
+    },
+  });
+
+  if (error) {
+    console.error("Error scheduling return to idle:", error);
     // Non-critical error, don't throw
   }
 }
@@ -303,6 +386,7 @@ function calculateDrawTime(minInterval: number, maxInterval: number) {
   const drawTime = minInterval + (maxInterval - minInterval) * random;
   const futureDate = new Date(Date.now() + drawTime * 1000);
   return {
+    futureDate,
     iso: futureDate.toISOString(),
     cron: `${futureDate.getMinutes()} ${futureDate.getHours()} ${futureDate.getDate()} ${futureDate.getMonth() + 1} *`,
   };
