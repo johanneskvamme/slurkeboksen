@@ -4,6 +4,7 @@ import { GameActions } from "@/components/GameActions";
 import { Game } from "@/types/game";
 import { useRouter } from "next/navigation";
 import { FC } from "react";
+import { Button } from "@/components/ui/button"; // Make sure this import path is correct
 
 interface GameWrapperProps {
   children: React.ReactNode;
@@ -36,6 +37,13 @@ export const GameWrapper: FC<GameWrapperProps> = ({ children, gameState }) => {
               Debug Chromecast carousel locally
             </button>
           )}
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => router.push(`/game/${gameState.code}/admin`)}
+          >
+            Admin
+          </Button>
           <GameActions gameId={gameState.code} />
         </div>
       </div>

@@ -1,12 +1,10 @@
 "use client";
 
-import { leaveGame, startGame, updateGameSettings } from "@/app/actions/game";
+import { startGame } from "@/app/actions/game";
 import { PlayerAvatar } from "@/components/PlayerAvatar";
 import { QRCode } from "@/components/QRCode";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { createClient } from "@/lib/supabase/client";
 import { Game, Player } from "@/types/game";
 import Link from "next/link";
@@ -16,14 +14,9 @@ import { useEffect, useState } from "react";
 interface GameLobbyProps {
   gameState: Game;
   gameCode: string;
-  currentUserId: string | null;
 }
 
-export default function GameLobby({
-  gameState,
-  gameCode,
-  currentUserId,
-}: GameLobbyProps) {
+export default function GameLobby({ gameState, gameCode }: GameLobbyProps) {
   const [players, setPlayers] = useState<Player[]>(gameState.players);
   const [origin, setOrigin] = useState<string | null>(null);
   const router = useRouter();
@@ -91,20 +84,6 @@ export default function GameLobby({
     };
   }, [gameCode, router]);
 
-  const handleTimeChange = (type: "min" | "max", value: number) => {
-    const newMinTime = type === "min" ? value : gameState.min_interval;
-    const newMaxTime = type === "max" ? value : gameState.max_interval;
-
-    updateGameSettings(gameCode, newMinTime, newMaxTime);
-  };
-
-  const handleLeave = async (playerId: string) => {
-    await leaveGame(gameCode, playerId);
-    if (currentUserId === playerId) {
-      router.push("/");
-    }
-  };
-
   return (
     <div className="space-y-6">
       <div className="mb-6 flex justify-center">
@@ -139,42 +118,9 @@ export default function GameLobby({
                 />
                 <span className="truncate font-medium">{player.name}</span>
               </div>
-              <div className="flex shrink-0 gap-2">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => handleLeave(player.id)}
-                >
-                  {currentUserId === player.id ? "Leave" : "Kick"}
-                </Button>
-              </div>
             </CardContent>
           </Card>
         ))}
-      </div>
-
-      <div className="space-y-2">
-        <Label htmlFor="minTime">Minimum Time (seconds)</Label>
-        <Input
-          id="minTime"
-          type="number"
-          value={gameState.min_interval}
-          onChange={(e) => handleTimeChange("min", parseInt(e.target.value))}
-          min={1}
-          max={gameState.max_interval}
-        />
-      </div>
-
-      <div className="space-y-2">
-        <Label htmlFor="maxTime">Maximum Time (seconds)</Label>
-        <Input
-          id="maxTime"
-          type="number"
-          value={gameState.max_interval}
-          onChange={(e) => handleTimeChange("max", parseInt(e.target.value))}
-          min={gameState.min_interval}
-          max={300}
-        />
       </div>
 
       <Button
