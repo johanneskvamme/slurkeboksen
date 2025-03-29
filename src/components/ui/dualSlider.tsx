@@ -32,8 +32,6 @@ const DualRangeSlider = React.forwardRef<
               <span
                 className={cn(
                   'absolute flex w-full justify-center top-4',
-                //   labelPosition === 'top' && '-top-7',
-                //   labelPosition === 'bottom' && 'top-4',
                 )}
               >
                 {label(value)}
