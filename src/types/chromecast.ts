@@ -44,6 +44,7 @@ export interface CastContext {
   ): void;
   requestSession: () => void;
   endCurrentSession: (stopCasting?: boolean) => void;
+  getCurrentSession: () => CastSession | null;
 }
 
 export interface CastReceiverMessage {
