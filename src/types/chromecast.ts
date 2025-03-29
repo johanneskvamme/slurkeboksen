@@ -88,6 +88,7 @@ export interface CastReceiverContext {
 export interface CastOptions {
   receiverApplicationId: string;
   autoJoinPolicy: string;
+  resumeSavedSession?: boolean;
 }
 
 export interface CastApiConfig {

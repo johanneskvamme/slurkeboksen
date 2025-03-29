@@ -169,6 +169,7 @@ export function useChromecastSender({
       context.setOptions({
         receiverApplicationId: appId,
         autoJoinPolicy: window.chrome.cast.AutoJoinPolicy.ORIGIN_SCOPED,
+        resumeSavedSession: true,
       });
 
       // Check if there's an existing session
@@ -279,6 +280,7 @@ export function useChromecastSender({
         context.setOptions({
           receiverApplicationId: appId,
           autoJoinPolicy: window.chrome.cast.AutoJoinPolicy.ORIGIN_SCOPED,
+          resumeSavedSession: true,
         });
 
         console.log("Requesting cast session...");
