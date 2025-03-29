@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { createGame } from "./actions/game";
 import { AlertCircle, Plus, ArrowRight } from "lucide-react";
 import Image from "next/image";
-import logo from "../assets/slurkeboksen_logo.png";
+import logo from "/slurkeboksen_logo.png";
 
 export default function HomePage() {
   const router = useRouter();
