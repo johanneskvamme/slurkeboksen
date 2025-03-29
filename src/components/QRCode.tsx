@@ -1,0 +1,67 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import QRCodeStyling, { Options } from "qr-code-styling";
+
+interface QRCodeProps {
+  value: string;
+  size?: number;
+  className?: string;
+}
+
+export function QRCode({ value, size = 200, className }: QRCodeProps) {
+  const qrRef = useRef<HTMLDivElement>(null);
+  const qrCodeRef = useRef<QRCodeStyling | null>(null);
+
+  useEffect(() => {
+    if (!qrRef.current) return;
+
+    // Clear the container
+    if (qrRef.current) {
+      qrRef.current.innerHTML = "";
+    }
+
+    const options: Partial<Options> = {
+      shape: "circle",
+      type: "svg",
+      width: 200,
+      height: 200,
+      margin: 0,
+      data: value,
+      image: "/aslak.jpeg",
+
+      dotsOptions: {
+        type: "dots",
+        color: "#000000",
+      },
+      backgroundOptions: {
+        round: 1,
+        color: "#D5B882",
+      },
+      cornersSquareOptions: {
+        type: "rounded",
+      },
+      cornersDotOptions: {
+        type: "rounded",
+      },
+      imageOptions: {
+        crossOrigin: "anonymous",
+        margin: 0,
+      },
+    };
+
+    // Create new QR code
+    const qrCode = new QRCodeStyling(options);
+
+    qrCodeRef.current = qrCode;
+    qrCode.append(qrRef.current);
+
+    return () => {
+      if (qrRef.current) {
+        qrRef.current.innerHTML = "";
+      }
+    };
+  }, [value, size]);
+
+  return <div ref={qrRef} className={className} />;
+}
