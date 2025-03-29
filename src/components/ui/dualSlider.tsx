@@ -19,7 +19,7 @@ const DualRangeSlider = React.forwardRef<
   return (
     <SliderPrimitive.Root
       ref={ref}
-      className={cn('relative flex w-full touch-none select-none items-center pt-5 pb-10', className)}
+      className={cn('relative flex w-full touch-none select-none items-center pt-2 pb-5', className)}
       {...props}
     >
       <SliderPrimitive.Track className="relative h-2 w-full grow overflow-hidden rounded-full bg-secondary">
