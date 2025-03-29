@@ -46,7 +46,6 @@ export const ChromecastButton: FC<ChromecastButtonProps> = ({
     }
   }, [isCasting, gameId, sendMessage]);
 
-  console.log({ isCastAvailable, sdkInitialized });
   return (
     <>
       <Script
