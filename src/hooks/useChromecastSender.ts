@@ -171,6 +171,26 @@ export function useChromecastSender({
         autoJoinPolicy: window.chrome.cast.AutoJoinPolicy.ORIGIN_SCOPED,
       });
 
+      // Check if there's an existing session
+      try {
+        const existingSession = context.getCurrentSession();
+        console.log(
+          "Checking for existing cast session:",
+          existingSession ? "Found" : "None",
+        );
+
+        if (existingSession) {
+          console.log("Found existing cast session");
+          setCastSession(existingSession);
+          setIsCasting(true);
+          if (onSessionChange) {
+            onSessionChange(existingSession);
+          }
+        }
+      } catch (sessionError) {
+        console.error("Error checking for existing session:", sessionError);
+      }
+
       // Listen for cast state changes
       context.addEventListener(
         "sessionstatechanged",
