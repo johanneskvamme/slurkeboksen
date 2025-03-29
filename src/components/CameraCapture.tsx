@@ -70,7 +70,7 @@ export function CameraCapture({ onCapture, onCancel }: CameraCaptureProps) {
         streamRef.current = null;
       }
     };
-  }, [stream]);
+  }, [streamRef]);
 
   const initializeCrop = (width: number, height: number) => {
     const smallerDimension = Math.min(width, height);
