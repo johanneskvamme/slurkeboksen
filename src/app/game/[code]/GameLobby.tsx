@@ -181,23 +181,25 @@ export default function GameLobby({ gameState, gameCode }: GameLobbyProps) {
           {players.map((player) => (
             <Card key={player.id}>
               <CardContent className="flex items-center justify-between p-4">
-                <div className="flex items-center gap-3">
+                <div className="flex min-w-0 items-center gap-3">
                   <PlayerAvatar
                     imageUrl={player.image_url}
                     playerName={player.name}
                   />
-                  <span className="font-medium">{player.name}</span>
+                  <span className="truncate font-medium">{player.name}</span>
                 </div>
-                <div className="flex gap-2">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => handleTakePhoto(player.id)}
-                    disabled={uploadingImage}
-                  >
-                    <Camera className="mr-1 size-4" />
-                    Photo
-                  </Button>
+                <div className="flex shrink-0 gap-2">
+                  {currentUserId === `${player.id}-${gameCode}` && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => handleTakePhoto(player.id)}
+                      disabled={uploadingImage}
+                    >
+                      <Camera className="mr-1 size-4" />
+                      Photo
+                    </Button>
+                  )}
                   <Button
                     variant="ghost"
                     size="sm"
