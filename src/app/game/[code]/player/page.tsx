@@ -5,9 +5,9 @@ import { PlayerProfile } from "./PlayerProfile";
 export default async function PlayerPage({
   params,
 }: {
-  params: { code: string };
+  params: Promise<{ code: string }>;
 }) {
-  const gameCode = params.code;
+  const { code } = await params;
   const currentUserId = (await cookies()).get("currentUserId")?.value;
 
   if (!currentUserId) {
@@ -16,7 +16,7 @@ export default async function PlayerPage({
 
   const [player, drinkCount] = await Promise.all([
     getPlayer(currentUserId),
-    getPlayerDrinkCount(gameCode, currentUserId),
+    getPlayerDrinkCount(code, currentUserId),
   ]);
 
   if (!player) {
@@ -24,10 +24,6 @@ export default async function PlayerPage({
   }
 
   return (
-    <PlayerProfile
-      player={player}
-      gameCode={gameCode}
-      drinkCount={drinkCount}
-    />
+    <PlayerProfile player={player} gameCode={code} drinkCount={drinkCount} />
   );
 }
