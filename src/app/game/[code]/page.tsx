@@ -25,7 +25,7 @@ export default async function GamePage({
         <GameLobby
           gameCode={code}
           gameState={gameState}
-          currentUserId={currentUserId}
+          currentUserId={currentUserId ?? null}
         />
       )}
     </GameWrapper>
