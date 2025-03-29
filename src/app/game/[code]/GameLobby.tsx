@@ -15,6 +15,7 @@ import Link from "next/link";
 import { CameraCapture } from "@/components/CameraCapture";
 import { PlayerAvatar } from "@/components/PlayerAvatar";
 import { Camera } from "lucide-react";
+import { useLocalStorage } from "@/hooks/useLocalStorage";
 
 interface GameLobbyProps {
   gameState: Game;
@@ -26,6 +27,7 @@ export default function GameLobby({ gameState, gameCode }: GameLobbyProps) {
   const [origin, setOrigin] = useState<string | null>(null);
   const [showCamera, setShowCamera] = useState<string | null>(null);
   const [uploadingImage, setUploadingImage] = useState(false);
+  const [currentUserId] = useLocalStorage<string | null>("currentUserId", null);
   const router = useRouter();
 
   useEffect(() => {
@@ -47,7 +49,7 @@ export default function GameLobby({ gameState, gameCode }: GameLobbyProps) {
         },
         () => {
           router.refresh();
-        }
+        },
       )
       .on(
         "postgres_changes",
@@ -68,7 +70,7 @@ export default function GameLobby({ gameState, gameCode }: GameLobbyProps) {
             console.log({ data });
             setPlayers(data);
           }
-        }
+        },
       )
       .on(
         "postgres_changes",
@@ -80,9 +82,9 @@ export default function GameLobby({ gameState, gameCode }: GameLobbyProps) {
         async (payload) => {
           const deletedId = payload.old.id as string;
           setPlayers((current) =>
-            current.filter((player) => player.id !== deletedId)
+            current.filter((player) => player.id !== deletedId),
           );
-        }
+        },
       )
       .subscribe();
 
@@ -100,7 +102,7 @@ export default function GameLobby({ gameState, gameCode }: GameLobbyProps) {
 
   const handleLeave = async (playerId: string) => {
     await leaveGame(gameCode, playerId);
-    if (localStorage.getItem("currentUserId") === playerId) {
+    if (currentUserId === `${playerId}-${gameCode}`) {
       router.push("/");
     }
   };
@@ -118,7 +120,7 @@ export default function GameLobby({ gameState, gameCode }: GameLobbyProps) {
       const newImageUrl = await uploadPlayerImage(
         gameCode,
         showCamera,
-        base64Image
+        base64Image,
       );
 
       if (newImageUrl) {
@@ -127,8 +129,8 @@ export default function GameLobby({ gameState, gameCode }: GameLobbyProps) {
           current.map((player) =>
             player.id === showCamera
               ? { ...player, image_url: newImageUrl }
-              : player
-          )
+              : player,
+          ),
         );
       }
 
@@ -201,7 +203,7 @@ export default function GameLobby({ gameState, gameCode }: GameLobbyProps) {
                     size="sm"
                     onClick={() => handleLeave(player.id)}
                   >
-                    {localStorage.getItem("currentUserId") === player.id
+                    {currentUserId === `${player.id}-${gameCode}`
                       ? "Leave"
                       : "Kick"}
                   </Button>
