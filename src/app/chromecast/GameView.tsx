@@ -2,7 +2,7 @@ import { FC } from "react";
 import { Game, GameState } from "@/types/game";
 import GameInProgress from "../game/[code]/GameInProgress";
 import { WaitingForGameStart } from "./WaitingForGameStart";
-import { QRCodeSVG } from "qrcode.react";
+import { QRCode } from "@/components/QRCode";
 
 interface GameViewProps {
   gameData: Game;
@@ -22,10 +22,10 @@ export const ChromeCastGameView: FC<GameViewProps> = ({
           <p className="mt-2 text-gray-300">
             Players: {gameData.players.length}
           </p>
-          <QRCodeSVG
-            className="mt-4"
+          <QRCode
             value={`${origin}/join/${gameData.code}`}
-            size={180}
+            size={300}
+            className="mx-auto mb-4"
           />
         </div>
       </div>

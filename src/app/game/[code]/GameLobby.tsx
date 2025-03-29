@@ -10,7 +10,7 @@ import { updateGameSettings, startGame, leaveGame } from "@/app/actions/game";
 import { uploadPlayerImage } from "@/app/actions/image";
 import { createClient } from "@/lib/supabase/client";
 import { useRouter } from "next/navigation";
-import { QRCodeSVG } from "qrcode.react";
+import { QRCode } from "@/components/QRCode";
 import Link from "next/link";
 import { CameraCapture } from "@/components/CameraCapture";
 import { PlayerAvatar } from "@/components/PlayerAvatar";
@@ -154,7 +154,7 @@ export default function GameLobby({
         <div className="text-center">
           {origin && (
             <>
-              <QRCodeSVG
+              <QRCode
                 value={`${origin}/join/${gameCode}`}
                 size={200}
                 className="mx-auto mb-2"
