@@ -24,12 +24,13 @@ export async function createGame(minInterval: number, maxInterval: number) {
 
 export async function joinGame(
   gameCode: string,
-  playerName: string,
-): Promise<boolean> {
+  playerName: string
+): Promise<string> {
   const supabase = await createClient();
+  const playerId = nanoid(10);
 
   const { error } = await supabase.from("player").insert({
-    id: nanoid(10),
+    id: playerId,
     name: playerName,
     game_id: gameCode,
   });
@@ -37,7 +38,7 @@ export async function joinGame(
   if (error) throw error;
 
   revalidatePath(`/game/${gameCode}`);
-  return true;
+  return playerId;
 }
 
 function isEventWithDrawTime(data: unknown): data is { draw_time: string } {
@@ -161,7 +162,7 @@ function calculateDrawTime(minInterval: number, maxInterval: number) {
 export async function updateGameSettings(
   code: string,
   minTime: number,
-  maxTime: number,
+  maxTime: number
 ) {
   const supabase = await createClient();
 
@@ -234,7 +235,7 @@ async function fetchGameSettings(supabase: SupabaseClient, gameCode: string) {
 
 export async function fetchPlayers(
   supabase: SupabaseClient,
-  gameCode: string,
+  gameCode: string
 ): Promise<Player[]> {
   const { data: players } = await supabase
     .from("player")
@@ -246,7 +247,7 @@ export async function fetchPlayers(
 
 async function fetchLatestEvent(
   supabase: SupabaseClient,
-  gameCode: string,
+  gameCode: string
 ): Promise<GameEvent | undefined> {
   const { data: latestEvent } = await supabase
     .from("event")
@@ -260,7 +261,7 @@ async function fetchLatestEvent(
 
 export async function fetchProgressEvents(
   supabase: SupabaseClient,
-  gameCode: string,
+  gameCode: string
 ): Promise<GameEvent[]> {
   const { data: progressEvents } = await supabase
     .from("event")
