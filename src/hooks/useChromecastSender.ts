@@ -1,13 +1,25 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { CastSession, CastSessionEvent } from "@/types/chromecast";
+import {
+  CastSession,
+  CastSessionEvent,
+  CastStateEvent,
+} from "@/types/chromecast";
 
 // Custom namespace for messaging
 const CUSTOM_NAMESPACE = "urn:x-cast:com.slurkeboksen.game";
 
 // Default Chromecast application ID
 const DEFAULT_APP_ID = "EE5EE3A3"; // Default receiver app ID
+
+// Cast state constants
+const CAST_STATE = {
+  NO_DEVICES_AVAILABLE: "NO_DEVICES_AVAILABLE",
+  NOT_CONNECTED: "NOT_CONNECTED",
+  CONNECTING: "CONNECTING",
+  CONNECTED: "CONNECTED",
+};
 
 interface UseChromecastSenderProps {
   appId?: string;
@@ -186,35 +198,95 @@ export function useChromecastSender({
           }
         },
       );
+
+      // Listen for cast state changes
+      context.addEventListener("caststatechanged", (event: CastStateEvent) => {
+        console.log("Cast state changed:", event.castState);
+
+        switch (event.castState) {
+          case CAST_STATE.NO_DEVICES_AVAILABLE:
+            setIsCastAvailable(false);
+            break;
+          case CAST_STATE.NOT_CONNECTED:
+            setIsCastAvailable(true);
+            setIsCasting(false);
+            break;
+          case CAST_STATE.CONNECTED:
+            setIsCastAvailable(true);
+            setIsCasting(true);
+            break;
+          case CAST_STATE.CONNECTING:
+            setIsCastAvailable(true);
+            break;
+        }
+      });
     } catch (e) {
-      console.error("Error setting up session state listener:", e);
+      console.error("Error setting up state listeners:", e);
     }
   }, [sdkInitialized, isCastAvailable, appId, onSessionChange]);
 
   // Function to start or stop casting
   const toggleCast = useCallback(() => {
     if (!window.chrome || !window.chrome.cast) {
+      console.log("Chrome cast not available");
       return;
     }
 
     if (isCasting && castSession) {
-      // End the current session
-      window.cast?.framework.CastContext.getInstance().endCurrentSession(true);
-      setCastSession(null);
-      setIsCasting(false);
-      if (onSessionChange) {
-        onSessionChange(null);
+      try {
+        const context = window.cast?.framework.CastContext.getInstance();
+        if (context) {
+          context.endCurrentSession(true);
+          setCastSession(null);
+          setIsCasting(false);
+          if (onSessionChange) {
+            onSessionChange(null);
+          }
+        }
+      } catch (e) {
+        console.error("Error ending cast session:", e);
+        setError("Failed to stop casting");
       }
     } else if (sdkInitialized) {
-      // Start a new session
       try {
-        window.cast?.framework.CastContext.getInstance().requestSession();
+        const context = window.cast?.framework.CastContext.getInstance();
+        if (!context) {
+          console.error("Cast context not available");
+          setError("Cast context not available");
+          return;
+        }
+
+        context.setOptions({
+          receiverApplicationId: appId,
+          autoJoinPolicy: window.chrome.cast.AutoJoinPolicy.ORIGIN_SCOPED,
+        });
+
+        console.log("Requesting cast session...");
+        try {
+          context.requestSession();
+          console.log("Session requested successfully");
+        } catch (error: unknown) {
+          if (error instanceof Error) {
+            if (!error.message.includes("cancel")) {
+              console.error("Error requesting session:", error);
+              setError(`Failed to start casting: ${error.message}`);
+            } else {
+              console.log("Cast session request cancelled by user");
+            }
+          } else {
+            console.error("Unknown cast error type:", error);
+            setError("Failed to start casting due to an unknown error");
+          }
+        }
       } catch (e) {
         console.error("Error requesting cast session:", e);
         setError("Failed to start casting");
       }
+    } else {
+      console.log("SDK not initialized yet");
+      setError("Chromecast not fully initialized yet");
     }
-  }, [isCasting, castSession, sdkInitialized, onSessionChange]);
+  }, [isCasting, castSession, sdkInitialized, onSessionChange, appId]);
 
   return {
     scriptLoaded,
