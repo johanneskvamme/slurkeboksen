@@ -8,18 +8,18 @@ import { Label } from "@/components/ui/label";
 import { createGame } from "./actions/game";
 import { AlertCircle, Plus, ArrowRight } from "lucide-react";
 import Image from "next/image";
+import { DualRangeSlider } from "@/components/ui/dualSlider";
 
 export default function HomePage() {
   const router = useRouter();
-  const [minTime, setMinTime] = useState(5);
-  const [maxTime, setMaxTime] = useState(30);
+  const [time, setTime] = useState([1,30]);
   const [gameCode, setGameCode] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [joinError, setJoinError] = useState<string | null>(null);
 
   const handleCreateGame = async () => {
     setIsLoading(true);
-    const code = await createGame(minTime, maxTime);
+    const code = await createGame(time[0]*60, time[1]*60);
     router.push(`/game/${code}`);
     setIsLoading(false);
   };
@@ -52,24 +52,17 @@ export default function HomePage() {
           <h2 className="mb-6 text-2xl font-semibold">Create a New Game</h2>
           <div className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="minTime">Minimum Time (seconds)</Label>
-              <Input
-                id="minTime"
-                type="number"
-                value={minTime}
-                onChange={(e) => setMinTime(Number(e.target.value))}
-                min={1}
-              />
-            </div>
             <div className="space-y-2">
-              <Label htmlFor="maxTime">Maximum Time (seconds)</Label>
-              <Input
-                id="maxTime"
-                type="number"
-                value={maxTime}
-                onChange={(e) => setMaxTime(Number(e.target.value))}
-                min={minTime}
-              />
+            <h4>Choose time interval (minutes):</h4>
+            <DualRangeSlider
+              label={(value) => <span>{value}</span>}
+              value={time}
+              onValueChange={setTime}
+              min={1}
+              max={30}
+              step={1}
+            />
+          </div>
             </div>
             <Button
               onClick={handleCreateGame}
