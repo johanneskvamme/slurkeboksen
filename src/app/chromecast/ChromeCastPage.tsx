@@ -9,7 +9,7 @@ import { LoadingIndicator } from "./LoadingIndicator";
 import { ErrorMessage } from "./ErrorMessage";
 import { InitializingChromecast } from "./InitializingChromecast";
 import { WaitingForGame } from "./WaitingForGame";
-import { GameView } from "./GameView";
+import { ChromeCastGameView } from "./GameView";
 import { DebugPanel } from "./DebugPanel";
 
 export function Chromecast() {
@@ -119,7 +119,7 @@ export function Chromecast() {
       );
     }
 
-    return <GameView gameData={gameData} gameState={gameState} />;
+    return <ChromeCastGameView gameData={gameData} gameState={gameState} />;
   };
 
   return (

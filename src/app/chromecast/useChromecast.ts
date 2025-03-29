@@ -10,9 +10,27 @@ export const useChromecast = () => {
   const [isConnected, setIsConnected] = useState<boolean>(false);
   const [sdkLoaded, setSdkLoaded] = useState<boolean>(false);
 
-  // Check if SDK is available
+  const isDev = process.env.NODE_ENV === "development";
+
+  // Check for debug mode and gameId in query params
   useEffect(() => {
-    // Function to check if SDK is loaded
+    if (isDev && typeof window !== "undefined") {
+      const urlParams = new URLSearchParams(window.location.search);
+      const debugMode = urlParams.get("debug") === "true";
+      const queryGameId = urlParams.get("gameId");
+
+      if (debugMode && queryGameId) {
+        setGameId(queryGameId);
+        setIsConnected(true);
+        setSdkLoaded(true);
+        return; // Skip Chromecast initialization
+      }
+    }
+
+    // Rest of your Chromecast initialization logic...
+    // Only runs if not in debug mode
+
+    // Check if SDK is available
     const checkCastSDK = () => {
       if (
         typeof window !== "undefined" &&
@@ -41,18 +59,22 @@ export const useChromecast = () => {
     return () => {
       clearInterval(sdkCheckInterval);
     };
-  }, []);
+  }, [isDev]);
 
-  // Initialize receiver once SDK is loaded
+  // Only initialize Chromecast if not in debug mode
   useEffect(() => {
     if (!sdkLoaded) {
       console.log("Waiting for Cast SDK to load...");
       return;
     }
 
-    // Safety check for SSR
-    if (typeof window === "undefined") {
-      return;
+    // Check for debug mode
+    if (isDev && typeof window !== "undefined") {
+      const urlParams = new URLSearchParams(window.location.search);
+      const debugMode = urlParams.get("debug") === "true";
+      if (debugMode) {
+        return; // Skip Chromecast initialization
+      }
     }
 
     try {
@@ -128,7 +150,7 @@ export const useChromecast = () => {
     } catch (error) {
       console.error("Error setting up Chromecast receiver:", error);
     }
-  }, [sdkLoaded]);
+  }, [sdkLoaded, isDev]);
 
   return { gameId, isConnected, sdkLoaded };
 };
