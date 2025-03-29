@@ -6,7 +6,7 @@ const RoulettePage = () => {
     name: `Name ${i + 1}`,
     image_url: null,
   }));
-  return <Roulette names={names} winner="player-2" />;
+  return <Roulette names={names} winner={names[7]} />;
 };
 
 export default RoulettePage;
