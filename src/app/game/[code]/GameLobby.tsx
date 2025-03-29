@@ -102,7 +102,7 @@ export default function GameLobby({ gameState, gameCode }: GameLobbyProps) {
 
   const handleLeave = async (playerId: string) => {
     await leaveGame(gameCode, playerId);
-    if (currentUserId === playerId) {
+    if (currentUserId === `${playerId}-${gameCode}`) {
       router.push("/");
     }
   };
