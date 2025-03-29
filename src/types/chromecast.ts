@@ -11,12 +11,37 @@ export interface CastSession {
   removeUpdateListener: (listener: (isAlive: boolean) => void) => void;
 }
 
+// Base event interface for all cast events
+export interface CastEvent {
+  type: string;
+}
+
+// Event for session state changes
+export interface CastSessionEvent extends CastEvent {
+  sessionState: string;
+  session: CastSession;
+}
+
+// Event for cast state changes
+export interface CastStateEvent extends CastEvent {
+  castState: string;
+}
+
 export interface CastContext {
   setOptions: (options: CastOptions) => void;
-  addEventListener: (
-    eventType: string,
+  // Overloaded definitions for different event types
+  addEventListener(
+    eventType: "sessionstatechanged",
     listener: (event: CastSessionEvent) => void,
-  ) => void;
+  ): void;
+  addEventListener(
+    eventType: "caststatechanged",
+    listener: (event: CastStateEvent) => void,
+  ): void;
+  addEventListener(
+    eventType: string,
+    listener: (event: CastEvent) => void,
+  ): void;
   requestSession: () => void;
   endCurrentSession: (stopCasting?: boolean) => void;
 }
@@ -57,11 +82,6 @@ export interface CastReceiverContext {
     data: unknown,
   ) => void;
   stop: () => void;
-}
-
-export interface CastSessionEvent {
-  sessionState: string;
-  session: CastSession;
 }
 
 export interface CastOptions {
