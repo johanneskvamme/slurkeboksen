@@ -26,6 +26,7 @@ export async function uploadPlayerImage(
 
     // Create a unique file path
     const filePath = `${gameId}/${playerId}.jpg`;
+
     // Upload the image
     const { error } = await supabase.storage
       .from(BUCKET_NAME)
@@ -39,19 +40,24 @@ export async function uploadPlayerImage(
       return null;
     }
 
-    // Get the public URL
+    // Get the public URL with cache-busting timestamp
+    const timestamp = new Date().getTime();
     const {
       data: { publicUrl },
     } = supabase.storage.from(BUCKET_NAME).getPublicUrl(filePath);
 
+    const urlWithTimestamp = `${publicUrl}?t=${timestamp}`;
+
+    // Update the player record with the new URL
     await supabase
       .schema("public")
       .from("player")
-      .update({ image_url: publicUrl })
+      .update({ image_url: urlWithTimestamp })
       .eq("id", playerId)
       .select()
       .single();
-    return publicUrl;
+
+    return urlWithTimestamp;
   } catch (error) {
     console.error("Server error uploading image:", error);
     return null;
@@ -69,7 +75,8 @@ export async function getPlayerImageUrl(
   // This doesn't need server authentication since it's just constructing a URL
   // We can directly generate the URL with known structure
   const filePath = `${gameId}/${playerId}.jpg`;
+  const timestamp = new Date().getTime();
 
   // This matches Supabase's URL structure for public buckets
-  return `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/${BUCKET_NAME}/${filePath}`;
+  return `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/${BUCKET_NAME}/${filePath}?t=${timestamp}`;
 }

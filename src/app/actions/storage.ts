@@ -2,8 +2,11 @@
 
 import { createClient } from "@/lib/supabase/server";
 
+// Use the same bucket name constant as in image.ts
+const BUCKET_NAME = "slurkeboksen-images";
+
 /**
- * Ensures the slurkeboksen-images bucket exists with the right permissions
+ * Ensures the player images bucket exists with the right permissions
  * This should be called once during application initialization
  */
 export async function ensurePlayerImagesBucketExists(): Promise<void> {
@@ -12,14 +15,12 @@ export async function ensurePlayerImagesBucketExists(): Promise<void> {
   try {
     // Check if bucket exists
     const { data: buckets } = await supabase.storage.listBuckets();
-    const bucketExists = buckets?.some(
-      (bucket) => bucket.name === "slurkeboksen-images",
-    );
+    const bucketExists = buckets?.some((bucket) => bucket.name === BUCKET_NAME);
 
     if (!bucketExists) {
       // Create bucket if it doesn't exist
       const { error: createError } = await supabase.storage.createBucket(
-        "slurkeboksen-images",
+        BUCKET_NAME,
         {
           public: true, // Make images publicly accessible
           fileSizeLimit: 1024 * 1024, // 1MB limit
@@ -28,17 +29,14 @@ export async function ensurePlayerImagesBucketExists(): Promise<void> {
       );
 
       if (createError) {
-        console.error(
-          "Error creating slurkeboksen-images bucket:",
-          createError,
-        );
+        console.error(`Error creating ${BUCKET_NAME} bucket:`, createError);
         return;
       }
 
-      console.log("Created slurkeboksen-images bucket successfully");
+      console.log(`Created ${BUCKET_NAME} bucket successfully`);
 
       // Set bucket to public
-      await supabase.storage.updateBucket("slurkeboksen-images", {
+      await supabase.storage.updateBucket(BUCKET_NAME, {
         public: true,
       });
     }

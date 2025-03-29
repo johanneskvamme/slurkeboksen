@@ -93,6 +93,7 @@ export default function HomePage() {
               onChange={(e) => setPlayerName(e.target.value)}
               placeholder="Enter your name"
               required
+              maxLength={100}
               className={
                 joinAttempted && !playerName
                   ? "border-red-300 focus:border-red-500"

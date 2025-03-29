@@ -113,9 +113,26 @@ export default function GameLobby({ gameState, gameCode }: GameLobbyProps) {
     setUploadingImage(true);
     try {
       // Use the server action to upload the image
-      await uploadPlayerImage(gameCode, showCamera, base64Image);
+      const newImageUrl = await uploadPlayerImage(
+        gameCode,
+        showCamera,
+        base64Image,
+      );
+
+      if (newImageUrl) {
+        // Update the player in the local state with the new image URL
+        setPlayers((current) =>
+          current.map((player) =>
+            player.id === showCamera
+              ? { ...player, image_url: newImageUrl }
+              : player,
+          ),
+        );
+      }
+
       setShowCamera(null);
-      // Force a re-render to show the new image
+
+      // Force a refresh of the page to ensure everything is up-to-date
       router.refresh();
     } catch (error) {
       console.error("Error uploading image:", error);

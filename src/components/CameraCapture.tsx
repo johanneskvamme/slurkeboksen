@@ -2,8 +2,17 @@
 
 import { useRef, useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { Camera, RefreshCw, CheckCircle, Move } from "lucide-react";
-import NextImage from "next/image";
+import { Slider } from "@/components/ui/slider";
+import {
+  Camera,
+  RefreshCw,
+  CheckCircle,
+  Move,
+  ZoomIn,
+  ZoomOut,
+  Maximize,
+} from "lucide-react";
+import styles from "./CameraCapture.module.css";
 
 interface CameraCaptureProps {
   onCapture: (base64Image: string) => void;
@@ -14,15 +23,20 @@ export function CameraCapture({ onCapture, onCancel }: CameraCaptureProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const cropCanvasRef = useRef<HTMLCanvasElement>(null);
-  const [stream, setStream] = useState<MediaStream | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
   const [photo, setPhoto] = useState<string | null>(null);
   const [cameraError, setCameraError] = useState<string | null>(null);
   const [cropPosition, setCropPosition] = useState({ x: 0, y: 0 });
   const [isDragging, setIsDragging] = useState(false);
+  const [isImageDragging, setIsImageDragging] = useState(false);
   const [cropSize, setCropSize] = useState(0);
   const [originalSize, setOriginalSize] = useState({ width: 0, height: 0 });
+  const [zoomLevel, setZoomLevel] = useState(1);
+  const [imagePosition, setImagePosition] = useState({ x: 0, y: 0 });
+  const imageRef = useRef<HTMLImageElement | null>(null);
+  const lastMousePosRef = useRef({ x: 0, y: 0 });
 
-  // Initialize camera
+  // Init camera - må være useEffect fordi det er async med cleanup
   useEffect(() => {
     async function startCamera() {
       try {
@@ -35,7 +49,9 @@ export function CameraCapture({ onCapture, onCancel }: CameraCaptureProps) {
           audio: false,
         });
 
-        setStream(mediaStream);
+        // Keep a reference to the stream for cleanup
+        streamRef.current = mediaStream;
+
         if (videoRef.current) {
           videoRef.current.srcObject = mediaStream;
         }
@@ -47,42 +63,86 @@ export function CameraCapture({ onCapture, onCancel }: CameraCaptureProps) {
 
     startCamera();
 
-    // Cleanup function
+    // Cleanup function that uses the ref instead of state
     return () => {
-      if (stream) {
-        stream.getTracks().forEach((track) => track.stop());
+      if (streamRef.current) {
+        streamRef.current.getTracks().forEach((track) => track.stop());
+        streamRef.current = null;
       }
     };
   }, [stream]);
 
-  // Initialize crop position and size when photo is taken
-  useEffect(() => {
-    if (photo && originalSize.width > 0) {
-      const smallerDimension = Math.min(
-        originalSize.width,
-        originalSize.height,
-      );
-      const newCropSize = smallerDimension * 0.8; // 80% of the smaller dimension
+  const initializeCrop = (width: number, height: number) => {
+    const smallerDimension = Math.min(width, height);
+    const newCropSize = smallerDimension * 0.8;
+    setCropSize(newCropSize);
+    setCropPosition({
+      x: (width - newCropSize) / 2,
+      y: (height - newCropSize) / 2,
+    });
+    setZoomLevel(1);
+    setImagePosition({ x: 0, y: 0 });
+  };
 
-      setCropSize(newCropSize);
-      setCropPosition({
-        x: (originalSize.width - newCropSize) / 2,
-        y: (originalSize.height - newCropSize) / 2,
-      });
-    }
-  }, [photo, originalSize]);
+  const preloadImage = (photoUrl: string) => {
+    const img = new Image();
+    img.onload = () => {
+      imageRef.current = img;
+    };
+    img.src = photoUrl;
+    return photoUrl;
+  };
+
+  const updateCropPositionForZoom = () => {
+    if (!photo || originalSize.width === 0 || cropSize === 0) return;
+
+    const centerX = cropPosition.x + cropSize / 2;
+    const centerY = cropPosition.y + cropSize / 2;
+
+    setCropPosition({
+      x: Math.max(
+        0,
+        Math.min(originalSize.width - cropSize, centerX - cropSize / 2),
+      ),
+      y: Math.max(
+        0,
+        Math.min(originalSize.height - cropSize, centerY - cropSize / 2),
+      ),
+    });
+  };
+
+  // Calculate maximum pan limits based on zoom level
+  const getPanLimits = () => {
+    if (!originalSize.width || !originalSize.height)
+      return { maxX: 0, maxY: 0 };
+
+    // Calculate how much the image extends beyond its container when zoomed
+    const overflowX = (originalSize.width * (zoomLevel - 1)) / 2;
+    const overflowY = (originalSize.height * (zoomLevel - 1)) / 2;
+
+    return { maxX: overflowX, maxY: overflowY };
+  };
+
+  // Constrain image position within valid pan limits
+  const constrainImagePosition = (x: number, y: number) => {
+    const { maxX, maxY } = getPanLimits();
+
+    return {
+      x: Math.max(-maxX, Math.min(maxX, x)),
+      y: Math.max(-maxY, Math.min(maxY, y)),
+    };
+  };
 
   const takePhoto = () => {
     if (videoRef.current && canvasRef.current) {
       const video = videoRef.current;
       const canvas = canvasRef.current;
 
-      // Set canvas dimensions to match video
       canvas.width = video.videoWidth;
       canvas.height = video.videoHeight;
-      setOriginalSize({ width: video.videoWidth, height: video.videoHeight });
+      const newSize = { width: video.videoWidth, height: video.videoHeight };
+      setOriginalSize(newSize);
 
-      // Draw the video frame to the canvas
       const context = canvas.getContext("2d");
       if (context) {
         // Flip horizontally for selfie view
@@ -90,64 +150,233 @@ export function CameraCapture({ onCapture, onCancel }: CameraCaptureProps) {
         context.scale(-1, 1);
         context.drawImage(video, 0, 0, canvas.width, canvas.height);
 
-        // Get the image as base64 string
         const photoData = canvas.toDataURL("image/jpeg", 0.9);
-        setPhoto(photoData);
+
+        initializeCrop(newSize.width, newSize.height);
+        setPhoto(preloadImage(photoData));
       }
     }
   };
 
   const retakePhoto = () => {
     setPhoto(null);
+    setZoomLevel(1);
+    setImagePosition({ x: 0, y: 0 });
+    imageRef.current = null;
+
+    // Ensure video is visible and playing if we're switching back to camera view
+    if (videoRef.current && streamRef.current) {
+      videoRef.current.srcObject = streamRef.current;
+      videoRef.current.play().catch((err) => {
+        console.error("Error playing video:", err);
+        setCameraError("Could not restart camera. Please try again.");
+      });
+    }
   };
 
+  // Handle dragging the crop circle
   const handleMouseDown = (e: React.MouseEvent) => {
     if (!photo) return;
 
-    const rect = e.currentTarget.getBoundingClientRect();
-    const x = (e.clientX - rect.left) * (originalSize.width / rect.width);
-    const y = (e.clientY - rect.top) * (originalSize.height / rect.height);
+    // Prevent default browser behavior (like image dragging)
+    e.preventDefault();
 
-    // Check if click is within the circle
-    const centerX = cropPosition.x + cropSize / 2;
-    const centerY = cropPosition.y + cropSize / 2;
-    const distance = Math.sqrt(
-      Math.pow(x - centerX, 2) + Math.pow(y - centerY, 2),
-    );
+    // Get the clicked element and check its data attribute
+    const target = e.target as HTMLElement;
+    const dragArea = target
+      .closest("[data-draggable-area]")
+      ?.getAttribute("data-draggable-area");
 
-    if (distance <= cropSize / 2) {
+    if (dragArea === "crop") {
+      // Start dragging the crop circle
       setIsDragging(true);
+      // Add a class to the body to change cursor globally
+      document.body.classList.add(styles.dragging);
+    } else if (dragArea === "image" && zoomLevel > 1) {
+      // Start dragging the image (panning)
+      setIsImageDragging(true);
+      document.body.classList.add(styles.dragging);
+      lastMousePosRef.current = { x: e.clientX, y: e.clientY };
+    } else if (zoomLevel > 1) {
+      // Handle clicks on the container when zoomed
+      setIsImageDragging(true);
+      document.body.classList.add(styles.dragging);
+      lastMousePosRef.current = { x: e.clientX, y: e.clientY };
     }
   };
 
   const handleMouseMove = (e: React.MouseEvent) => {
-    if (!isDragging || !photo) return;
+    if (!photo) return;
 
-    const rect = e.currentTarget.getBoundingClientRect();
-    const x = (e.clientX - rect.left) * (originalSize.width / rect.width);
-    const y = (e.clientY - rect.top) * (originalSize.height / rect.height);
+    // Prevent default browser behavior
+    e.preventDefault();
 
-    // Limit movement to keep circle within bounds
-    const newX = Math.max(
-      0,
-      Math.min(originalSize.width - cropSize, x - cropSize / 2),
-    );
-    const newY = Math.max(
-      0,
-      Math.min(originalSize.height - cropSize, y - cropSize / 2),
-    );
+    if (isDragging) {
+      // Handle moving the crop circle
+      const rect = e.currentTarget.getBoundingClientRect();
+      const x = (e.clientX - rect.left) * (originalSize.width / rect.width);
+      const y = (e.clientY - rect.top) * (originalSize.height / rect.height);
 
-    setCropPosition({ x: newX, y: newY });
+      const newX = Math.max(
+        0,
+        Math.min(originalSize.width - cropSize, x - cropSize / 2),
+      );
+      const newY = Math.max(
+        0,
+        Math.min(originalSize.height - cropSize, y - cropSize / 2),
+      );
+
+      setCropPosition({ x: newX, y: newY });
+    } else if (isImageDragging && zoomLevel > 1) {
+      // Handle panning the image
+      const deltaX = e.clientX - lastMousePosRef.current.x;
+      const deltaY = e.clientY - lastMousePosRef.current.y;
+
+      // Calculate scale factor for movement relative to original image size
+      const containerRect = e.currentTarget.getBoundingClientRect();
+      const scaleX = originalSize.width / containerRect.width;
+      const scaleY = originalSize.height / containerRect.height;
+
+      // Calculate the actual movement in image coordinates
+      const scaledDeltaX = deltaX / zoomLevel / scaleX;
+      const scaledDeltaY = deltaY / zoomLevel / scaleY;
+
+      const newPosition = constrainImagePosition(
+        imagePosition.x + scaledDeltaX,
+        imagePosition.y + scaledDeltaY,
+      );
+
+      setImagePosition(newPosition);
+      lastMousePosRef.current = { x: e.clientX, y: e.clientY };
+    }
   };
 
-  const handleMouseUp = () => {
+  const handleMouseUp = (e: React.MouseEvent) => {
+    e.preventDefault();
     setIsDragging(false);
+    setIsImageDragging(false);
+    // Remove the dragging class
+    document.body.classList.remove(styles.dragging);
+  };
+
+  // Touch event handlers for mobile devices
+  const handleTouchStart = (e: React.TouchEvent) => {
+    if (!photo) return;
+
+    // Prevent default browser behavior
+    e.preventDefault();
+
+    const touch = e.touches[0];
+
+    // Get the touched element and check its data attribute
+    const target = e.target as HTMLElement;
+    const dragArea = target
+      .closest("[data-draggable-area]")
+      ?.getAttribute("data-draggable-area");
+
+    if (dragArea === "crop") {
+      // Start dragging the crop circle
+      setIsDragging(true);
+      document.body.classList.add(styles.dragging);
+    } else if (dragArea === "image" && zoomLevel > 1) {
+      // Start dragging the image (panning)
+      setIsImageDragging(true);
+      document.body.classList.add(styles.dragging);
+      lastMousePosRef.current = { x: touch.clientX, y: touch.clientY };
+    } else if (zoomLevel > 1) {
+      // Handle touches on the container when zoomed
+      setIsImageDragging(true);
+      document.body.classList.add(styles.dragging);
+      lastMousePosRef.current = { x: touch.clientX, y: touch.clientY };
+    }
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    if (!photo) return;
+
+    // Prevent default browser behavior
+    e.preventDefault();
+
+    const touch = e.touches[0];
+
+    if (isDragging) {
+      // Handle moving the crop circle
+      const rect = e.currentTarget.getBoundingClientRect();
+      const x = (touch.clientX - rect.left) * (originalSize.width / rect.width);
+      const y =
+        (touch.clientY - rect.top) * (originalSize.height / rect.height);
+
+      const newX = Math.max(
+        0,
+        Math.min(originalSize.width - cropSize, x - cropSize / 2),
+      );
+      const newY = Math.max(
+        0,
+        Math.min(originalSize.height - cropSize, y - cropSize / 2),
+      );
+
+      setCropPosition({ x: newX, y: newY });
+    } else if (isImageDragging && zoomLevel > 1) {
+      // Handle panning the image
+      const deltaX = touch.clientX - lastMousePosRef.current.x;
+      const deltaY = touch.clientY - lastMousePosRef.current.y;
+
+      // Calculate scale factor for movement relative to original image size
+      const containerRect = e.currentTarget.getBoundingClientRect();
+      const scaleX = originalSize.width / containerRect.width;
+      const scaleY = originalSize.height / containerRect.height;
+
+      // Calculate the actual movement in image coordinates
+      const scaledDeltaX = deltaX / zoomLevel / scaleX;
+      const scaledDeltaY = deltaY / zoomLevel / scaleY;
+
+      const newPosition = constrainImagePosition(
+        imagePosition.x + scaledDeltaX,
+        imagePosition.y + scaledDeltaY,
+      );
+
+      setImagePosition(newPosition);
+      lastMousePosRef.current = { x: touch.clientX, y: touch.clientY };
+    }
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    e.preventDefault();
+    setIsDragging(false);
+    setIsImageDragging(false);
+    // Remove the dragging class
+    document.body.classList.remove(styles.dragging);
+  };
+
+  const handleZoomChange = (value: number[]) => {
+    const newZoomLevel = value[0];
+
+    // When zooming out, gradually reset image position to center
+    if (newZoomLevel < zoomLevel) {
+      const factor = Math.max(0, (newZoomLevel - 1) / (zoomLevel - 1));
+      const newPosition = {
+        x: imagePosition.x * factor,
+        y: imagePosition.y * factor,
+      };
+      setImagePosition(newPosition);
+    } else {
+      // Make sure position is still in bounds with new zoom level
+      setImagePosition(
+        constrainImagePosition(imagePosition.x, imagePosition.y),
+      );
+    }
+
+    setZoomLevel(newZoomLevel);
+    updateCropPositionForZoom();
+  };
+
+  const resetImagePosition = () => {
+    setImagePosition({ x: 0, y: 0 });
   };
 
   const finalizeImage = () => {
-    if (!photo || !cropCanvasRef.current) return;
+    if (!photo || !cropCanvasRef.current || !imageRef.current) return;
 
-    // Create a new canvas for the circular crop
     const cropCanvas = cropCanvasRef.current;
     cropCanvas.width = cropSize;
     cropCanvas.height = cropSize;
@@ -155,34 +384,89 @@ export function CameraCapture({ onCapture, onCancel }: CameraCaptureProps) {
 
     if (!ctx) return;
 
-    // Load the original photo to get the cropped part
-    const img = new Image();
-    img.onload = () => {
-      // Draw circular crop
-      ctx.beginPath();
-      ctx.arc(cropSize / 2, cropSize / 2, cropSize / 2, 0, Math.PI * 2);
-      ctx.closePath();
-      ctx.clip();
+    // Create circular crop mask
+    ctx.beginPath();
+    ctx.arc(cropSize / 2, cropSize / 2, cropSize / 2, 0, Math.PI * 2);
+    ctx.closePath();
+    ctx.clip();
 
-      // Draw the selected portion of the image
-      ctx.drawImage(
-        img,
-        cropPosition.x,
-        cropPosition.y,
-        cropSize,
-        cropSize,
-        0,
-        0,
-        cropSize,
-        cropSize,
-      );
+    const centerX = cropPosition.x + cropSize / 2;
+    const centerY = cropPosition.y + cropSize / 2;
 
-      // Get the circular cropped image as base64
-      const croppedImageData = cropCanvas.toDataURL("image/jpeg", 0.9);
-      onCapture(croppedImageData);
-    };
-    img.src = photo;
+    // Apply image position offset when calculating the source area
+    const zoomedX =
+      centerX - cropSize / zoomLevel / 2 - imagePosition.x * zoomLevel;
+    const zoomedY =
+      centerY - cropSize / zoomLevel / 2 - imagePosition.y * zoomLevel;
+    const zoomedWidth = cropSize / zoomLevel;
+    const zoomedHeight = cropSize / zoomLevel;
+
+    ctx.drawImage(
+      imageRef.current,
+      zoomedX,
+      zoomedY,
+      zoomedWidth,
+      zoomedHeight,
+      0,
+      0,
+      cropSize,
+      cropSize,
+    );
+
+    const croppedImageData = cropCanvas.toDataURL("image/jpeg", 0.9);
+    onCapture(croppedImageData);
   };
+
+  // Handle drag prevention globally
+  const handleDragStart = (e: React.DragEvent) => {
+    e.preventDefault();
+    return false;
+  };
+
+  // This ensures the component initializes with drag prevention
+  useEffect(() => {
+    // If we're viewing the photo, prevent browser's native drag behavior
+    if (photo) {
+      const container = document.querySelector(".camera-capture-container");
+      if (container) {
+        // Use type casting for event handlers
+        const dragHandler = ((e: Event) => e.preventDefault()) as EventListener;
+        container.addEventListener("dragstart", dragHandler);
+
+        // Add non-passive touch event listeners to ensure preventDefault works
+        const touchStartHandler = ((e: Event) => {
+          const touchEvent = e as unknown as TouchEvent;
+          if (
+            touchEvent.target &&
+            (touchEvent.target as HTMLElement).tagName === "IMG"
+          ) {
+            touchEvent.preventDefault();
+          }
+        }) as EventListener;
+
+        const touchMoveHandler = ((e: Event) => {
+          const touchEvent = e as unknown as TouchEvent;
+          if (zoomLevel > 1) {
+            touchEvent.preventDefault();
+          }
+        }) as EventListener;
+
+        // Use non-passive event listeners for Safari/iOS
+        container.addEventListener("touchstart", touchStartHandler, {
+          passive: false,
+        });
+        container.addEventListener("touchmove", touchMoveHandler, {
+          passive: false,
+        });
+
+        return () => {
+          container.removeEventListener("dragstart", dragHandler);
+          container.removeEventListener("touchstart", touchStartHandler);
+          container.removeEventListener("touchmove", touchMoveHandler);
+        };
+      }
+    }
+  }, [photo, zoomLevel]);
 
   if (cameraError) {
     return (
@@ -208,19 +492,38 @@ export function CameraCapture({ onCapture, onCancel }: CameraCaptureProps) {
           />
         ) : (
           <div
-            className="relative size-full"
+            className={`relative w-full h-full camera-capture-container ${
+              styles.noDrag
+            } ${isImageDragging ? styles.dragging : ""}`}
             onMouseDown={handleMouseDown}
             onMouseMove={handleMouseMove}
             onMouseUp={handleMouseUp}
             onMouseLeave={handleMouseUp}
+            onTouchStart={handleTouchStart}
+            onTouchMove={handleTouchMove}
+            onTouchEnd={handleTouchEnd}
+            onDragStart={handleDragStart}
           >
-            <NextImage
-              src={photo}
-              alt="Captured"
-              className="size-full object-cover"
-            />
+            <div className="absolute inset-0 overflow-hidden">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={photo}
+                alt="Captured"
+                className={`w-full h-full object-cover ${
+                  zoomLevel > 1 ? styles.draggable : ""
+                }`}
+                data-draggable-area="image"
+                style={{
+                  transform: `scale(${zoomLevel}) translate(${imagePosition.x}px, ${imagePosition.y}px)`,
+                  transformOrigin: "center center",
+                  cursor: zoomLevel > 1 ? "move" : "default",
+                }}
+                draggable="false"
+              />
+            </div>
             <div
-              className="absolute cursor-move overflow-hidden rounded-full border-2 border-white"
+              className="absolute border-2 border-white rounded-full overflow-hidden cursor-move"
+              data-draggable-area="crop"
               style={{
                 left: `${(cropPosition.x / originalSize.width) * 100}%`,
                 top: `${(cropPosition.y / originalSize.height) * 100}%`,
@@ -232,9 +535,40 @@ export function CameraCapture({ onCapture, onCancel }: CameraCaptureProps) {
                 <Move className="text-white drop-shadow-lg" />
               </div>
             </div>
-            <p className="absolute inset-x-0 bottom-2 bg-black/50 py-1 text-center text-sm text-white">
-              Drag to position the circle where you want to crop
-            </p>
+            <div className="absolute bottom-2 left-0 right-0 flex flex-col items-center gap-2 px-4">
+              <p className="text-center text-white text-sm bg-black bg-opacity-50 py-1 px-2 rounded-md w-full">
+                {zoomLevel > 1
+                  ? "Drag image to pan, drag circle to position"
+                  : "Drag circle to position, use slider to zoom"}
+              </p>
+
+              <div className="flex items-center w-full max-w-xs bg-black bg-opacity-70 rounded-full px-3 py-2">
+                <ZoomOut className="text-white h-4 w-4 mr-2" />
+                <Slider
+                  value={[zoomLevel]}
+                  min={1}
+                  max={3}
+                  step={0.1}
+                  onValueChange={handleZoomChange}
+                  className="flex-1"
+                />
+                <ZoomIn className="text-white h-4 w-4 ml-2" />
+                <span className="text-white text-xs ml-2 w-8 text-center">
+                  {zoomLevel.toFixed(1)}x
+                </span>
+                {zoomLevel > 1 && (
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="ml-1 h-6 w-6 text-white hover:text-white/80"
+                    onClick={resetImagePosition}
+                    title="Center image"
+                  >
+                    <Maximize className="h-4 w-4" />
+                  </Button>
+                )}
+              </div>
+            </div>
           </div>
         )}
         <canvas ref={canvasRef} className="hidden" />

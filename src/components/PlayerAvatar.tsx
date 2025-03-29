@@ -1,6 +1,7 @@
 "use client";
 
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
+import { useState, useEffect } from "react";
 
 interface PlayerAvatarProps {
   imageUrl: string | null;
@@ -15,6 +16,16 @@ export function PlayerAvatar({
   size = "md",
   className = "",
 }: PlayerAvatarProps) {
+  // Generate a random key when imageUrl changes to force re-render
+  const [imageKey, setImageKey] = useState<string>("");
+
+  useEffect(() => {
+    if (imageUrl) {
+      // Set a new key when the image URL changes to force the component to reload
+      setImageKey(`img-${Date.now()}`);
+    }
+  }, [imageUrl]);
+
   // Size mappings
   const sizeClasses = {
     sm: "h-8 w-8 text-xs",
@@ -38,7 +49,7 @@ export function PlayerAvatar({
       "bg-orange-500",
     ];
 
-    // Use player ID to select a consistent color
+    // Use player name to select a consistent color
     const colorIndex =
       playerName.split("").reduce((acc, char) => acc + char.charCodeAt(0), 0) %
       colors.length;
@@ -49,15 +60,21 @@ export function PlayerAvatar({
   // Get first letter of name for fallback
   const initial = playerName?.charAt(0)?.toUpperCase() || "?";
 
+  // Prepare URL with additional parameters for proper caching behavior
+  const processedUrl = imageUrl ? `${imageUrl}&w=100&q=75` : "";
+
   return (
     <Avatar className={`${sizeClasses[size]} ${className}`} title={playerName}>
-      <AvatarImage
-        src={imageUrl + "?w=50&q=75" || ""}
-        alt={playerName}
-        className="object-cover"
-        width={50}
-        height={50}
-      />
+      {imageUrl && (
+        <AvatarImage
+          key={imageKey}
+          src={processedUrl}
+          alt={playerName}
+          className="object-cover"
+          width={100}
+          height={100}
+        />
+      )}
       <AvatarFallback className={`${getBackgroundColor()} text-white`}>
         {initial}
       </AvatarFallback>
