@@ -121,6 +121,11 @@ function createEventProcessor(supabase: SupabaseClient<Database>) {
 
       const circuitBreakerResult = checkCircuitBreaker(game);
       if (circuitBreakerResult.shouldBreak) {
+        console.log(
+          `Circuit breaker triggered for game ${gameId}: ${circuitBreakerResult.reason}`,
+        );
+        // Clean up all game data when circuit breaker is triggered
+        await cleanupGameData(supabase, gameId);
         await markEventAsProcessed(supabase, event.id);
         return {
           success: true,
@@ -169,6 +174,126 @@ function createReturnToIdleEventProcessor(supabase: SupabaseClient<Database>) {
   };
 }
 
+/**
+ * Cleans up all data related to a game when the circuit breaker is triggered.
+ * Deletes events, players, images, and the game itself in the correct order
+ * to maintain referential integrity.
+ */
+async function cleanupGameData(
+  supabase: SupabaseClient<Database>,
+  gameId: string,
+): Promise<void> {
+  console.log(`Cleaning up data for game ${gameId}...`);
+
+  try {
+    // 1. Delete all events for the game
+    const { error: eventError } = await supabase
+      .from("event")
+      .delete()
+      .eq("game_id", gameId);
+
+    if (eventError) {
+      console.error(`Error deleting events for game ${gameId}:`, eventError);
+      // Continue with cleanup despite error
+    } else {
+      console.log(`Deleted events for game ${gameId}`);
+    }
+
+    // 2. Fetch players to get their IDs first (needed for deleting images)
+    let players: Player[] = [];
+    try {
+      players = await fetchPlayers(supabase, gameId);
+    } catch (err) {
+      console.error(`Error fetching players for game ${gameId}:`, err);
+      // Continue with empty players array
+    }
+
+    const playerIds = players.map((player) => player.id);
+
+    // 3. Delete all associated images from storage
+    if (playerIds.length > 0) {
+      const deletePromises = playerIds.map(async (playerId) => {
+        try {
+          const { error: storageError } = await supabase.storage
+            .from("player_images")
+            .remove([`${gameId}/${playerId}.jpg`]);
+
+          if (storageError && storageError.message !== "Object not found") {
+            console.error(
+              `Error deleting image for player ${playerId}:`,
+              storageError,
+            );
+          }
+        } catch (err) {
+          console.error(
+            `Exception deleting image for player ${playerId}:`,
+            err,
+          );
+        }
+      });
+
+      // Wait for all image deletions to complete (or fail)
+      await Promise.allSettled(deletePromises);
+      console.log(
+        `Attempted to delete images for ${playerIds.length} players from game ${gameId}`,
+      );
+    }
+
+    // 4. Delete all players for the game
+    const { error: playerError } = await supabase
+      .from("player")
+      .delete()
+      .eq("game_id", gameId);
+
+    if (playerError) {
+      console.error(`Error deleting players for game ${gameId}:`, playerError);
+      // Continue with cleanup despite error
+    } else {
+      console.log(`Deleted ${playerIds.length} players for game ${gameId}`);
+    }
+
+    // 5. Delete any pending scheduled events for the game
+    try {
+      const { error: scheduledEventError } = await supabase
+        .from("scheduled_events")
+        .delete()
+        .eq("event_data->game_id", gameId)
+        .is("processed_at", null);
+
+      if (scheduledEventError) {
+        console.error(
+          `Error deleting scheduled events for game ${gameId}:`,
+          scheduledEventError,
+        );
+      } else {
+        console.log(`Deleted pending scheduled events for game ${gameId}`);
+      }
+    } catch (err) {
+      console.error(
+        `Exception deleting scheduled events for game ${gameId}:`,
+        err,
+      );
+    }
+
+    // 6. Finally, delete the game itself
+    const { error: gameError } = await supabase
+      .from("game")
+      .delete()
+      .eq("id", gameId);
+
+    if (gameError) {
+      console.error(`Error deleting game ${gameId}:`, gameError);
+    } else {
+      console.log(`Successfully deleted game ${gameId}`);
+    }
+
+    console.log(`Cleanup completed for game ${gameId}`);
+  } catch (error) {
+    console.error(`Error during cleanup of game ${gameId}:`, error);
+    // We don't throw here to avoid breaking the event processing flow
+  }
+}
+
 function validateEventData(event: ScheduledEvent) {
   const eventData = event.event_data as {
     game_id?: string;
@@ -209,6 +334,7 @@ function checkCircuitBreaker(game: GameRow) {
     console.log(
       "Circuit breaker: Game is older than 12 hours, stopping event chain",
     );
+
     return { shouldBreak: true, reason: "game_too_old" };
   }
 
