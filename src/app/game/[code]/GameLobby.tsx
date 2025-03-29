@@ -15,19 +15,22 @@ import Link from "next/link";
 import { CameraCapture } from "@/components/CameraCapture";
 import { PlayerAvatar } from "@/components/PlayerAvatar";
 import { Camera } from "lucide-react";
-import { useLocalStorage } from "@/hooks/useLocalStorage";
 
 interface GameLobbyProps {
   gameState: Game;
   gameCode: string;
+  currentUserId: string | null;
 }
 
-export default function GameLobby({ gameState, gameCode }: GameLobbyProps) {
+export default function GameLobby({
+  gameState,
+  gameCode,
+  currentUserId,
+}: GameLobbyProps) {
   const [players, setPlayers] = useState<Player[]>(gameState.players);
   const [origin, setOrigin] = useState<string | null>(null);
   const [showCamera, setShowCamera] = useState<string | null>(null);
   const [uploadingImage, setUploadingImage] = useState(false);
-  const [currentUserId] = useLocalStorage<string | null>("currentUserId", null);
   const router = useRouter();
 
   useEffect(() => {
@@ -102,7 +105,7 @@ export default function GameLobby({ gameState, gameCode }: GameLobbyProps) {
 
   const handleLeave = async (playerId: string) => {
     await leaveGame(gameCode, playerId);
-    if (currentUserId === `${playerId}-${gameCode}`) {
+    if (currentUserId === playerId) {
       router.push("/");
     }
   };
@@ -189,7 +192,7 @@ export default function GameLobby({ gameState, gameCode }: GameLobbyProps) {
                   <span className="truncate font-medium">{player.name}</span>
                 </div>
                 <div className="flex shrink-0 gap-2">
-                  {currentUserId === `${player.id}-${gameCode}` && (
+                  {currentUserId === player.id && (
                     <Button
                       variant="outline"
                       size="sm"
@@ -205,9 +208,7 @@ export default function GameLobby({ gameState, gameCode }: GameLobbyProps) {
                     size="sm"
                     onClick={() => handleLeave(player.id)}
                   >
-                    {currentUserId === `${player.id}-${gameCode}`
-                      ? "Leave"
-                      : "Kick"}
+                    {currentUserId === player.id ? "Leave" : "Kick"}
                   </Button>
                 </div>
               </CardContent>
