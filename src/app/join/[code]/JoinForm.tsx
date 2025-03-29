@@ -18,7 +18,8 @@ export default function JoinForm({ gameCode }: JoinFormProps) {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (name.trim()) {
-      await joinGame(gameCode, name);
+      const playerId = await joinGame(gameCode, name);
+      localStorage.setItem("currentUserId", playerId);
       router.push(`/game/${gameCode}`);
     }
   };

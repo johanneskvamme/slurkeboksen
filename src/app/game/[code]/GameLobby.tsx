@@ -47,7 +47,7 @@ export default function GameLobby({ gameState, gameCode }: GameLobbyProps) {
         },
         () => {
           router.refresh();
-        },
+        }
       )
       .on(
         "postgres_changes",
@@ -68,7 +68,7 @@ export default function GameLobby({ gameState, gameCode }: GameLobbyProps) {
             console.log({ data });
             setPlayers(data);
           }
-        },
+        }
       )
       .on(
         "postgres_changes",
@@ -80,9 +80,9 @@ export default function GameLobby({ gameState, gameCode }: GameLobbyProps) {
         async (payload) => {
           const deletedId = payload.old.id as string;
           setPlayers((current) =>
-            current.filter((player) => player.id !== deletedId),
+            current.filter((player) => player.id !== deletedId)
           );
-        },
+        }
       )
       .subscribe();
 
@@ -100,7 +100,9 @@ export default function GameLobby({ gameState, gameCode }: GameLobbyProps) {
 
   const handleLeave = async (playerId: string) => {
     await leaveGame(gameCode, playerId);
-    router.push("/");
+    if (localStorage.getItem("currentUserId") === playerId) {
+      router.push("/");
+    }
   };
 
   const handleTakePhoto = (playerId: string) => {
@@ -116,7 +118,7 @@ export default function GameLobby({ gameState, gameCode }: GameLobbyProps) {
       const newImageUrl = await uploadPlayerImage(
         gameCode,
         showCamera,
-        base64Image,
+        base64Image
       );
 
       if (newImageUrl) {
@@ -125,8 +127,8 @@ export default function GameLobby({ gameState, gameCode }: GameLobbyProps) {
           current.map((player) =>
             player.id === showCamera
               ? { ...player, image_url: newImageUrl }
-              : player,
-          ),
+              : player
+          )
         );
       }
 
@@ -199,7 +201,9 @@ export default function GameLobby({ gameState, gameCode }: GameLobbyProps) {
                     size="sm"
                     onClick={() => handleLeave(player.id)}
                   >
-                    Leave
+                    {localStorage.getItem("currentUserId") === player.id
+                      ? "Leave"
+                      : "Kick"}
                   </Button>
                 </div>
               </CardContent>
