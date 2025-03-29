@@ -162,14 +162,16 @@ export function useChromecastSender({
 
       // Listen for cast state changes
       context.addEventListener(
-        "sessionStateChanged",
+        "sessionstatechanged",
         (event: CastSessionEvent) => {
           const session = event.session;
           console.log("Session state changed:", event.sessionState);
 
           if (
-            event.sessionState === "SESSION_STARTED" ||
-            event.sessionState === "SESSION_RESUMED"
+            event.sessionState ===
+              window.cast?.framework.SessionState.SESSION_RESUMED ||
+            event.sessionState ===
+              window.cast?.framework.SessionState.SESSION_STARTED
           ) {
             setCastSession(session);
             setIsCasting(true);
@@ -188,7 +190,7 @@ export function useChromecastSender({
     } catch (e) {
       console.error("Error setting up session state listener:", e);
     }
-  }, [sdkInitialized, appId, onSessionChange]);
+  }, [sdkInitialized, isCastAvailable, appId, onSessionChange]);
 
   // Function to start or stop casting
   const toggleCast = useCallback(() => {

@@ -112,6 +112,10 @@ declare global {
     };
     cast?: {
       framework: {
+        SessionState: {
+          SESSION_RESUMED: "SESSION_RESUMED";
+          SESSION_STARTED: "SESSION_STARTED";
+        };
         CastContext: {
           getInstance: () => CastContext;
         };
