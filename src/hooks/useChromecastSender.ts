@@ -159,32 +159,19 @@ export function useChromecastSender({
         receiverApplicationId: appId,
         autoJoinPolicy: window.chrome.cast.AutoJoinPolicy.ORIGIN_SCOPED,
       });
-      console.log("Setting up session state listener");
-      console.log("castSession", castSession);
-      if (!castSession) {
-        console.log("State", context.getSessionState());
-        if (
-          context.getSessionState() === "SESSION_STARTED" ||
-          context.getSessionState() === "SESSION_RESUMED"
-        ) {
-          setIsCasting(true);
-          const session = context.getCurrentSession();
-          if (session) {
-            setCastSession(session);
-          }
-        }
-      }
 
       // Listen for cast state changes
       context.addEventListener(
-        "sessionStateChanged",
+        "sessionstatechanged",
         (event: CastSessionEvent) => {
           const session = event.session;
           console.log("Session state changed:", event.sessionState);
 
           if (
-            event.sessionState === "SESSION_STARTED" ||
-            event.sessionState === "SESSION_RESUMED"
+            event.sessionState ===
+              window.cast?.framework.SessionState.SESSION_RESUMED ||
+            event.sessionState ===
+              window.cast?.framework.SessionState.SESSION_STARTED
           ) {
             setCastSession(session);
             setIsCasting(true);
