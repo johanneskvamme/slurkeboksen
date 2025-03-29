@@ -72,7 +72,7 @@ async function fetchPendingEvents(supabase: SupabaseClient<Database>) {
   const { data, error } = await supabase
     .from("scheduled_events")
     .select("*")
-    .eq("event_type", "DRAW")
+    .eq("event_data->>event_type", "DRAW")
     .is("processed_at", null)
     .lte("ready_at", new Date().toISOString())
     .limit(50);
@@ -80,7 +80,7 @@ async function fetchPendingEvents(supabase: SupabaseClient<Database>) {
   const { data: idleData, error: idleError } = await supabase
     .from("scheduled_events")
     .select("*")
-    .eq("event_type", "RETURN_TO_IDLE")
+    .eq("event_data->>event_type", "RETURN_TO_IDLE")
     .is("processed_at", null)
     .lte("ready_at", new Date().toISOString())
     .limit(50);
