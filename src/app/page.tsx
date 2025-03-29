@@ -47,12 +47,12 @@ export default function HomePage() {
   };
 
   return (
-    <div className="container mx-auto p-4 max-w-md">
-      <h1 className="text-3xl font-bold mb-6 text-center">Drinking Game</h1>
+    <div className="container mx-auto max-w-md p-4">
+      <h1 className="mb-6 text-center text-3xl font-bold">Drinking Game</h1>
 
       <div className="space-y-6">
         <div>
-          <h2 className="text-xl font-semibold mb-2">Create a New Game</h2>
+          <h2 className="mb-2 text-xl font-semibold">Create a New Game</h2>
           <div className="space-y-2">
             <Label htmlFor="minTime">Minimum Time (seconds)</Label>
             <Input
@@ -63,7 +63,7 @@ export default function HomePage() {
               min={1}
             />
           </div>
-          <div className="space-y-2 mt-2">
+          <div className="mt-2 space-y-2">
             <Label htmlFor="maxTime">Maximum Time (seconds)</Label>
             <Input
               id="maxTime"
@@ -77,14 +77,14 @@ export default function HomePage() {
             onClick={handleCreateGame}
             loading={isLoading}
             loadingText="Creating..."
-            className="w-full mt-4"
+            className="mt-4 w-full"
           >
             Create Game
           </Button>
         </div>
 
         <div>
-          <h2 className="text-xl font-semibold mb-2">Join a Game</h2>
+          <h2 className="mb-2 text-xl font-semibold">Join a Game</h2>
           <div className="space-y-2">
             <Label htmlFor="playerName">Your Name</Label>
             <Input
@@ -100,10 +100,10 @@ export default function HomePage() {
               }
             />
             {joinAttempted && !playerName && (
-              <p className="text-red-500 text-sm mt-1">Name is required</p>
+              <p className="mt-1 text-sm text-red-500">Name is required</p>
             )}
           </div>
-          <div className="space-y-2 mt-2">
+          <div className="mt-2 space-y-2">
             <Label htmlFor="gameCode">Game Code</Label>
             <Input
               id="gameCode"
@@ -118,20 +118,20 @@ export default function HomePage() {
               }
             />
             {joinAttempted && !gameCode && (
-              <p className="text-red-500 text-sm mt-1">Game code is required</p>
+              <p className="mt-1 text-sm text-red-500">Game code is required</p>
             )}
           </div>
           <Button
             onClick={handleJoinGame}
-            className="w-full mt-4"
+            className="mt-4 w-full"
             disabled={joinAttempted && (!playerName || !gameCode)}
           >
             Join Game
           </Button>
 
           {joinError && (
-            <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded mt-4 flex items-start">
-              <AlertCircle className="h-5 w-5 mr-2 flex-shrink-0 mt-0.5" />
+            <div className="mt-4 flex items-start rounded border border-red-200 bg-red-50 px-4 py-3 text-red-700">
+              <AlertCircle className="mr-2 mt-0.5 size-5 shrink-0" />
               <p>{joinError}</p>
             </div>
           )}

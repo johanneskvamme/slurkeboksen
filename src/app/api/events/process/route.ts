@@ -213,18 +213,24 @@ function calculatePlayerProbabilities(
   players: Player[],
   progressEvents: GameEvent[],
 ) {
-  return players.reduce((acc, player) => {
-    const count =
-      progressEvents.filter((e) => e.player_id === player.id).length ?? 0;
-    return {
-      ...acc,
-      [player.id]: {
-        player,
-        count,
-        probability: 1 / (count + 1),
-      },
-    };
-  }, {} as Record<string, { player: Player; count: number; probability: number }>);
+  return players.reduce(
+    (acc, player) => {
+      const count =
+        progressEvents.filter((e) => e.player_id === player.id).length ?? 0;
+      return {
+        ...acc,
+        [player.id]: {
+          player,
+          count,
+          probability: 1 / (count + 1),
+        },
+      };
+    },
+    {} as Record<
+      string,
+      { player: Player; count: number; probability: number }
+    >,
+  );
 }
 
 function normalizePlayerProbabilities(
@@ -298,8 +304,6 @@ function calculateDrawTime(minInterval: number, maxInterval: number) {
   const futureDate = new Date(Date.now() + drawTime * 1000);
   return {
     iso: futureDate.toISOString(),
-    cron: `${futureDate.getMinutes()} ${futureDate.getHours()} ${futureDate.getDate()} ${
-      futureDate.getMonth() + 1
-    } *`,
+    cron: `${futureDate.getMinutes()} ${futureDate.getHours()} ${futureDate.getDate()} ${futureDate.getMonth() + 1} *`,
   };
 }
