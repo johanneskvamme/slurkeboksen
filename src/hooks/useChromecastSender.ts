@@ -159,6 +159,21 @@ export function useChromecastSender({
         receiverApplicationId: appId,
         autoJoinPolicy: window.chrome.cast.AutoJoinPolicy.ORIGIN_SCOPED,
       });
+      console.log("Setting up session state listener");
+      console.log("castSession", castSession);
+      if (!castSession) {
+        console.log("State", context.getSessionState());
+        if (
+          context.getSessionState() === "SESSION_STARTED" ||
+          context.getSessionState() === "SESSION_RESUMED"
+        ) {
+          setIsCasting(true);
+          const session = context.getCurrentSession();
+          if (session) {
+            setCastSession(session);
+          }
+        }
+      }
 
       // Listen for cast state changes
       context.addEventListener(
@@ -188,7 +203,7 @@ export function useChromecastSender({
     } catch (e) {
       console.error("Error setting up session state listener:", e);
     }
-  }, [sdkInitialized, appId, onSessionChange]);
+  }, [sdkInitialized, isCastAvailable, appId, onSessionChange]);
 
   // Function to start or stop casting
   const toggleCast = useCallback(() => {
