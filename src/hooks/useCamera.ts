@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 
 interface CameraState {
   photoData: string | null;
@@ -23,8 +23,24 @@ export function useCamera() {
     isInitializing: true,
   });
 
+  // Stop all tracks and clean up
+  const stopAllCameraTracks = useCallback(() => {
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((track) => {
+        console.log(`Stopping track: ${track.kind}, ${track.id}`);
+        track.stop();
+      });
+      streamRef.current = null;
+    }
+
+    // Also clear any video element references
+    if (videoRef.current) {
+      videoRef.current.srcObject = null;
+    }
+  }, []);
+
   // Initialize camera
-  const initializeCamera = async () => {
+  const initializeCamera = useCallback(async () => {
     // First stop any existing tracks
     stopAllCameraTracks();
 
@@ -63,26 +79,10 @@ export function useCamera() {
       }));
       return false;
     }
-  };
-
-  // Stop all tracks and clean up
-  const stopAllCameraTracks = () => {
-    if (streamRef.current) {
-      streamRef.current.getTracks().forEach((track) => {
-        console.log(`Stopping track: ${track.kind}, ${track.id}`);
-        track.stop();
-      });
-      streamRef.current = null;
-    }
-
-    // Also clear any video element references
-    if (videoRef.current) {
-      videoRef.current.srcObject = null;
-    }
-  };
+  }, [stopAllCameraTracks]);
 
   // Take a photo
-  const takePhoto = (): {
+  const takePhoto = useCallback((): {
     photoData: string;
     originalSize: CameraSize;
   } | null => {
@@ -112,13 +112,13 @@ export function useCamera() {
     setState((prev) => ({ ...prev, photoData }));
 
     return { photoData, originalSize };
-  };
+  }, [stopAllCameraTracks]);
 
   // Reset camera state and restart camera
-  const resetCamera = async () => {
+  const resetCamera = useCallback(async () => {
     setState((prev) => ({ ...prev, photoData: null }));
     return initializeCamera();
-  };
+  }, [initializeCamera]);
 
   // Cleanup on unmount
   useEffect(() => {
@@ -129,7 +129,7 @@ export function useCamera() {
     return () => {
       stopAllCameraTracks();
     };
-  }, []);
+  }, [initializeCamera, stopAllCameraTracks]);
 
   return {
     videoRef,

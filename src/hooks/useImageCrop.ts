@@ -47,13 +47,13 @@ export function useImageCrop({
     ) {
       setCropPosition(initialCropPosition);
     }
-  }, [initialCropPosition]);
+  }, [initialCropPosition, cropPosition.x, cropPosition.y]);
 
   useEffect(() => {
     if (initialCropSize !== cropSize && initialCropSize > 0) {
       setCropSize(initialCropSize);
     }
-  }, [initialCropSize]);
+  }, [initialCropSize, cropSize]);
 
   useEffect(() => {
     if (imageSize.width > 0 && imageSize.height > 0) {
@@ -79,7 +79,6 @@ export function useImageCrop({
     (
       event: { clientX: number; clientY: number },
       elementType: "crop" | "image" | null,
-      containerRect: DOMRect,
     ) => {
       if (!elementType && zoomLevel > 1) {
         setIsImageDragging(true);
