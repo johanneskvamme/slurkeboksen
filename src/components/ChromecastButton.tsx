@@ -65,11 +65,7 @@ export const ChromecastButton: FC<ChromecastButtonProps> = ({
         disabled={!isCastAvailable || !sdkInitialized}
         className={`flex items-center space-x-2 bg-gray-800 hover:bg-gray-700 transition-colors rounded-md px-4 py-2 ${
           isCasting ? "text-blue-400" : "text-white"
-        } ${
-          !isCastAvailable || !sdkInitialized
-            ? "opacity-50 cursor-not-allowed"
-            : "cursor-pointer"
-        } ${className}`}
+        } ${!isCastAvailable || !sdkInitialized ? "opacity-50 cursor-not-allowed" : "cursor-pointer"} ${className}`}
         title={isCasting ? "Disconnect from Chromecast" : "Cast to TV"}
       >
         <svg

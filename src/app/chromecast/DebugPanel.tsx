@@ -22,9 +22,7 @@ export const DebugPanel: FC<DebugPanelProps> = ({
             <div className="font-medium mb-1 text-gray-400">Script Loaded</div>
             <div className="flex items-center">
               <span
-                className={`h-2 w-2 rounded-full mr-2 ${
-                  scriptLoaded ? "bg-green-500" : "bg-red-500"
-                }`}
+                className={`h-2 w-2 rounded-full mr-2 ${scriptLoaded ? "bg-green-500" : "bg-red-500"}`}
               ></span>
               {scriptLoaded ? "Yes" : "No"}
             </div>
@@ -33,9 +31,7 @@ export const DebugPanel: FC<DebugPanelProps> = ({
             <div className="font-medium mb-1 text-gray-400">SDK Loaded</div>
             <div className="flex items-center">
               <span
-                className={`h-2 w-2 rounded-full mr-2 ${
-                  sdkLoaded ? "bg-green-500" : "bg-red-500"
-                }`}
+                className={`h-2 w-2 rounded-full mr-2 ${sdkLoaded ? "bg-green-500" : "bg-red-500"}`}
               ></span>
               {sdkLoaded ? "Yes" : "No"}
             </div>
@@ -44,9 +40,7 @@ export const DebugPanel: FC<DebugPanelProps> = ({
             <div className="font-medium mb-1 text-gray-400">Connected</div>
             <div className="flex items-center">
               <span
-                className={`h-2 w-2 rounded-full mr-2 ${
-                  isConnected ? "bg-green-500" : "bg-red-500"
-                }`}
+                className={`h-2 w-2 rounded-full mr-2 ${isConnected ? "bg-green-500" : "bg-red-500"}`}
               ></span>
               {isConnected ? "Yes" : "No"}
             </div>
@@ -55,9 +49,7 @@ export const DebugPanel: FC<DebugPanelProps> = ({
             <div className="font-medium mb-1 text-gray-400">Game ID</div>
             <div className="flex items-center">
               <span
-                className={`h-2 w-2 rounded-full mr-2 ${
-                  gameId ? "bg-green-500" : "bg-yellow-500"
-                }`}
+                className={`h-2 w-2 rounded-full mr-2 ${gameId ? "bg-green-500" : "bg-yellow-500"}`}
               ></span>
               {gameId || "None"}
             </div>

@@ -154,9 +154,7 @@ function calculateDrawTime(minInterval: number, maxInterval: number) {
   const futureDate = new Date(Date.now() + drawTime * 1000);
   return {
     iso: futureDate.toISOString(),
-    cron: `${futureDate.getMinutes()} ${futureDate.getHours()} ${futureDate.getDate()} ${
-      futureDate.getMonth() + 1
-    } *`,
+    cron: `${futureDate.getMinutes()} ${futureDate.getHours()} ${futureDate.getDate()} ${futureDate.getMonth() + 1} *`,
   };
 }
 
