@@ -8,7 +8,6 @@ import { Label } from "@/components/ui/label";
 import { createGame } from "./actions/game";
 import { AlertCircle, Plus, ArrowRight } from "lucide-react";
 import Image from "next/image";
-import logo from "/slurkeboksen_logo.png";
 
 export default function HomePage() {
   const router = useRouter();
@@ -37,7 +36,9 @@ export default function HomePage() {
     <div className="container mx-auto min-h-screen p-4">
       <div className="mb-16 flex justify-center">
         <Image
-          src={logo}
+          src={"/slurkeboksen_logo.png"}
+          width={100}
+          height={100}
           alt="Slurkeboksen"
           className="h-40 w-auto" // Increased from h-24 to h-40
           priority
