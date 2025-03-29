@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { uploadPlayerImage } from "@/app/actions/image";
-import { Player } from "@/types/game";
 
 interface UsePlayerImageUploadProps {
   gameId: string;
@@ -23,7 +22,7 @@ export function usePlayerImageUpload({
       const newImageUrl = await uploadPlayerImage(
         gameId,
         playerId,
-        base64Image
+        base64Image,
       );
       if (newImageUrl && onSuccess) {
         onSuccess(newImageUrl);
