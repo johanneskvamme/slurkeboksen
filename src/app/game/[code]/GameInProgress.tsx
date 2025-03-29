@@ -56,7 +56,7 @@ export default function GameInProgress({
     <Roulette
       key={currentState?.selected_player.id}
       names={gameState.players}
-      winner={currentState?.selected_player.name}
+      winner={currentState?.selected_player}
     />
   );
 }
