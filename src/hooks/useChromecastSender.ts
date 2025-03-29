@@ -99,11 +99,10 @@ export function useChromecastSender({
   // Function to initialize the Cast API
   const initializeCastApi = useCallback(() => {
     console.log("Checking for Cast API initialization");
-    if (
-      !window.chrome ||
-      !window.chrome.cast ||
-      !window.chrome.cast.isAvailable
-    ) {
+    if (!window.chrome) {
+      return;
+    }
+    if (!window.chrome.cast || !window.chrome.cast.isAvailable) {
       console.log("Cast API not available yet, waiting...");
       setTimeout(initializeCastApi, 1000);
       return;
