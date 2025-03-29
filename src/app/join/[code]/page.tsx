@@ -22,8 +22,8 @@ export default async function JoinPage({
   }
 
   return (
-    <div className="container mx-auto p-4 max-w-md">
-      <h1 className="text-3xl font-bold mb-6 text-center">Join Game</h1>
+    <div className="container mx-auto max-w-md p-4">
+      <h1 className="mb-6 text-center text-3xl font-bold">Join Game</h1>
       <JoinForm gameCode={code} />
     </div>
   );

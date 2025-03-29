@@ -11,11 +11,10 @@ interface GameWrapperProps {
 
 export const GameWrapper: FC<GameWrapperProps> = ({ children, gameState }) => {
   return (
-    <div className="container mx-auto p-4 max-w-2xl">
-      <h1 className="text-3xl font-bold mb-2 text-center">Drinking Game</h1>
-
-      <div className="flex justify-between items-center mb-6">
-        <div className="text-md">
+    <div className="container mx-auto max-w-2xl p-4">
+      <h1 className="mb-2 text-center text-3xl font-bold">Drinking Game</h1>
+      <div className="mb-6 flex items-center justify-between">
+        <div>
           Game Code:{" "}
           <span className="font-mono font-bold">{gameState.code}</span>
         </div>

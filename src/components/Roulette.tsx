@@ -34,10 +34,10 @@ const Roulette = ({ names, winner }: RouletteProps) => {
   console.log({ names });
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-[600px] relative py-8">
+    <div className="relative flex min-h-[600px] flex-col items-center justify-center py-8">
       {showWinner && (
         <motion.h1
-          className="text-center text-2xl font-bold mb-8"
+          className="mb-8 text-center text-2xl font-bold"
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
@@ -46,12 +46,12 @@ const Roulette = ({ names, winner }: RouletteProps) => {
         </motion.h1>
       )}
 
-      <div className="w-full max-w-[1000px] h-[500px] relative">
+      <div className="relative h-[500px] w-full max-w-[1000px]">
         <div className="absolute inset-0 flex items-center justify-center">
-          <div className="w-full h-full" style={{ perspective: "2000px" }}>
+          <div className="size-full" style={{ perspective: "2000px" }}>
             <motion.div
               exit={{ rotateY: finalRotation }}
-              className="w-full h-full relative"
+              className="relative size-full"
               style={{
                 transformStyle: "preserve-3d",
                 transformOrigin: "center center",
@@ -91,13 +91,13 @@ const Roulette = ({ names, winner }: RouletteProps) => {
                     }}
                   >
                     <Card
-                      className={`w-full h-full ${
+                      className={`size-full ${
                         winnerIndex === index && showWinner
-                          ? "bg-green-100 border-green-500 border-2"
+                          ? "border-2 border-green-500 bg-green-100"
                           : ""
                       }`}
                     >
-                      <CardContent className="flex items-center justify-center h-full p-6">
+                      <CardContent className="flex h-full items-center justify-center p-6">
                         {player.image_url ? (
                           <PlayerAvatar
                             imageUrl={player.image_url}
@@ -105,7 +105,7 @@ const Roulette = ({ names, winner }: RouletteProps) => {
                             size="xxl"
                           />
                         ) : (
-                          <p className="text-xl font-medium text-center break-words">
+                          <p className="break-words text-center text-xl font-medium">
                             {player.name}
                           </p>
                         )}
@@ -119,7 +119,7 @@ const Roulette = ({ names, winner }: RouletteProps) => {
         </div>
 
         {/* Indicator for the front position */}
-        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-4 h-20 bg-gradient-to-b from-transparent via-black/10 to-transparent rounded-full"></div>
+        <div className="absolute left-1/2 top-1/2 h-20 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full bg-gradient-to-b from-transparent via-black/10 to-transparent"></div>
       </div>
     </div>
   );

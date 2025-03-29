@@ -3,6 +3,7 @@
 import { useRef, useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Camera, RefreshCw, CheckCircle, Move } from "lucide-react";
+import NextImage from "next/image";
 
 interface CameraCaptureProps {
   onCapture: (base64Image: string) => void;
@@ -52,7 +53,7 @@ export function CameraCapture({ onCapture, onCancel }: CameraCaptureProps) {
         stream.getTracks().forEach((track) => track.stop());
       }
     };
-  }, []);
+  }, [stream]);
 
   // Initialize crop position and size when photo is taken
   useEffect(() => {
@@ -185,7 +186,7 @@ export function CameraCapture({ onCapture, onCancel }: CameraCaptureProps) {
 
   if (cameraError) {
     return (
-      <div className="bg-red-50 border border-red-200 text-red-700 p-4 rounded">
+      <div className="rounded border border-red-200 bg-red-50 p-4 text-red-700">
         <p>{cameraError}</p>
         <Button variant="outline" className="mt-2" onClick={onCancel}>
           Cancel
@@ -195,31 +196,31 @@ export function CameraCapture({ onCapture, onCancel }: CameraCaptureProps) {
   }
 
   return (
-    <div className="flex flex-col items-center space-y-4 rounded-lg border p-4 bg-muted/20">
-      <div className="relative w-full max-w-md rounded-lg overflow-hidden aspect-video bg-black">
+    <div className="flex flex-col items-center space-y-4 rounded-lg border bg-muted/20 p-4">
+      <div className="relative aspect-video w-full max-w-md overflow-hidden rounded-lg bg-black">
         {!photo ? (
           <video
             ref={videoRef}
             autoPlay
             playsInline
             muted
-            className="w-full h-full object-cover transform scale-x-[-1]"
+            className="size-full -scale-x-100 object-cover"
           />
         ) : (
           <div
-            className="relative w-full h-full"
+            className="relative size-full"
             onMouseDown={handleMouseDown}
             onMouseMove={handleMouseMove}
             onMouseUp={handleMouseUp}
             onMouseLeave={handleMouseUp}
           >
-            <img
+            <NextImage
               src={photo}
               alt="Captured"
-              className="w-full h-full object-cover"
+              className="size-full object-cover"
             />
             <div
-              className="absolute border-2 border-white rounded-full overflow-hidden cursor-move"
+              className="absolute cursor-move overflow-hidden rounded-full border-2 border-white"
               style={{
                 left: `${(cropPosition.x / originalSize.width) * 100}%`,
                 top: `${(cropPosition.y / originalSize.height) * 100}%`,
@@ -227,11 +228,11 @@ export function CameraCapture({ onCapture, onCancel }: CameraCaptureProps) {
                 height: `${(cropSize / originalSize.height) * 100}%`,
               }}
             >
-              <div className="absolute inset-0 bg-white bg-opacity-30 flex items-center justify-center">
+              <div className="absolute inset-0 flex items-center justify-center bg-white/30">
                 <Move className="text-white drop-shadow-lg" />
               </div>
             </div>
-            <p className="absolute bottom-2 left-0 right-0 text-center text-white text-sm bg-black bg-opacity-50 py-1">
+            <p className="absolute inset-x-0 bottom-2 bg-black/50 py-1 text-center text-sm text-white">
               Drag to position the circle where you want to crop
             </p>
           </div>
@@ -240,7 +241,7 @@ export function CameraCapture({ onCapture, onCancel }: CameraCaptureProps) {
         <canvas ref={cropCanvasRef} className="hidden" />
       </div>
 
-      <div className="flex gap-2 justify-center">
+      <div className="flex justify-center gap-2">
         {!photo ? (
           <>
             <Button variant="outline" onClick={onCancel}>

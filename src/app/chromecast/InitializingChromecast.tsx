@@ -3,12 +3,12 @@ import { FC } from "react";
 export const InitializingChromecast: FC = () => {
   return (
     <div className="flex min-h-screen items-center justify-center bg-gray-900 text-white">
-      <div className="text-center p-8 bg-gray-800 rounded-lg shadow-lg max-w-md">
-        <h1 className="text-3xl font-bold mb-6">Initializing Chromecast</h1>
+      <div className="max-w-md rounded-lg bg-gray-800 p-8 text-center shadow-lg">
+        <h1 className="mb-6 text-3xl font-bold">Initializing Chromecast</h1>
         <div className="mb-6">
           <svg
             xmlns="http://www.w3.org/2000/svg"
-            className="h-16 w-16 mx-auto text-blue-500 animate-pulse"
+            className="mx-auto size-16 animate-pulse text-blue-500"
             fill="none"
             viewBox="0 0 24 24"
             stroke="currentColor"
@@ -21,24 +21,24 @@ export const InitializingChromecast: FC = () => {
             />
           </svg>
         </div>
-        <p className="text-lg mb-4">Initializing Chromecast receiver...</p>
-        <p className="text-sm text-gray-400 mb-6">
+        <p className="mb-4 text-lg">Initializing Chromecast receiver...</p>
+        <p className="mb-6 text-sm text-gray-400">
           SDK loaded and establishing connection to your TV
         </p>
 
-        <div className="text-left bg-gray-700 p-4 rounded-md mb-4">
-          <h3 className="font-medium mb-2 text-blue-400">Receiver Status:</h3>
+        <div className="mb-4 rounded-md bg-gray-700 p-4 text-left">
+          <h3 className="mb-2 font-medium text-blue-400">Receiver Status:</h3>
           <ul className="space-y-2 text-sm">
             <li className="flex items-center">
-              <span className="h-2 w-2 bg-green-500 rounded-full mr-2"></span>
+              <span className="mr-2 size-2 rounded-full bg-green-500"></span>
               Chromecast SDK loaded
             </li>
             <li className="flex items-center">
-              <span className="h-2 w-2 bg-green-500 rounded-full mr-2"></span>
+              <span className="mr-2 size-2 rounded-full bg-green-500"></span>
               Initializing receiver
             </li>
             <li className="flex items-center">
-              <span className="h-2 w-2 bg-yellow-500 animate-pulse rounded-full mr-2"></span>
+              <span className="mr-2 size-2 animate-pulse rounded-full bg-yellow-500"></span>
               Waiting for connection...
             </li>
           </ul>

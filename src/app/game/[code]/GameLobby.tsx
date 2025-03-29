@@ -126,7 +126,7 @@ export default function GameLobby({ gameState, gameCode }: GameLobbyProps) {
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-center mb-6">
+      <div className="mb-6 flex justify-center">
         <div className="text-center">
           {origin && (
             <>
@@ -149,17 +149,17 @@ export default function GameLobby({ gameState, gameCode }: GameLobbyProps) {
 
       {showCamera ? (
         <div className="my-8">
-          <h3 className="text-lg font-medium mb-4">Take a Photo</h3>
+          <h3 className="mb-4 text-lg font-medium">Take a Photo</h3>
           <CameraCapture
             onCapture={handleCaptureImage}
             onCancel={() => setShowCamera(null)}
           />
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {players.map((player) => (
             <Card key={player.id}>
-              <CardContent className="flex justify-between items-center p-4">
+              <CardContent className="flex items-center justify-between p-4">
                 <div className="flex items-center gap-3">
                   <PlayerAvatar
                     imageUrl={player.image_url}
@@ -174,7 +174,7 @@ export default function GameLobby({ gameState, gameCode }: GameLobbyProps) {
                     onClick={() => handleTakePhoto(player.id)}
                     disabled={uploadingImage}
                   >
-                    <Camera className="w-4 h-4 mr-1" />
+                    <Camera className="mr-1 size-4" />
                     Photo
                   </Button>
                   <Button
