@@ -44,7 +44,7 @@ const RandomLoadingMessage = () => {
         const nextIndex = (currentIndex + 1) % loadingMessages.length;
         return loadingMessages[nextIndex];
       });
-    }, 3000);
+    }, 6000);
 
     return () => clearInterval(interval);
   }, []);
@@ -58,7 +58,7 @@ const RandomLoadingMessage = () => {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -10 }}
           transition={{ duration: 0.3 }}
-          className="text-center text-2xl font-medium italic text-gray-800 md:text-3xl"
+          className="text-center text-2xl font-medium italic text-gray-400 md:text-3xl"
         >
           {message}
         </motion.div>

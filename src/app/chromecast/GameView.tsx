@@ -31,7 +31,9 @@ export const ChromeCastGameView: FC<GameViewProps> = ({
         </div>
       </div>
 
-      <div className="flex min-h-screen flex-col pt-16">
+      <div
+        className={`flex min-h-screen flex-col ${!gameData.is_started ? "pt-16" : "items-center justify-center"}`}
+      >
         <div className="mx-auto w-full max-w-4xl px-6">
           {gameData.is_started ? (
             <GameInProgress gameState={gameData} initialState={gameState} />
