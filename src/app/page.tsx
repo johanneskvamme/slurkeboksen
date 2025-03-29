@@ -7,7 +7,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { createGame, joinGame } from "./actions/game";
 import { AlertCircle } from "lucide-react";
-import { useLocalStorage } from "@/hooks/useLocalStorage";
 
 export default function HomePage() {
   const router = useRouter();
@@ -18,10 +17,6 @@ export default function HomePage() {
   const [isLoading, setIsLoading] = useState(false);
   const [joinAttempted, setJoinAttempted] = useState(false);
   const [joinError, setJoinError] = useState<string | null>(null);
-  const [, setCurrentUserId] = useLocalStorage<string | null>(
-    "currentUserId",
-    null,
-  );
 
   const handleCreateGame = async () => {
     setIsLoading(true);
@@ -39,9 +34,8 @@ export default function HomePage() {
     }
 
     try {
-      const playerId = await joinGame(gameCode, playerName);
-      setCurrentUserId(`${playerId}-${gameCode}`);
-      router.push(`/game/${gameCode}`);
+      await joinGame(gameCode, playerName);
+      router.push(`/game/${gameCode}/player`);
     } catch (error) {
       console.error("Error joining game:", error);
       setJoinError(

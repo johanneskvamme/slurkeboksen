@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { Game, GameState, Player } from "@/types/game";
 import { SupabaseClient } from "@supabase/supabase-js";
+import { cookies } from "next/headers";
 
 export async function createGame(minInterval: number, maxInterval: number) {
   const supabase = await createClient();
@@ -34,6 +35,8 @@ export async function joinGame(
     name: playerName,
     game_id: gameCode,
   });
+
+  (await cookies()).set("currentUserId", playerId);
 
   if (error) throw error;
 

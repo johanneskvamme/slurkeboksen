@@ -2,6 +2,7 @@ import GameComponent from "./GameComponent";
 import GameLobby from "./GameLobby";
 import { getGame } from "@/app/actions/game";
 import { GameWrapper } from "./GameWrapper";
+import { cookies } from "next/headers";
 
 export default async function GamePage({
   params,
@@ -10,6 +11,7 @@ export default async function GamePage({
 }) {
   const { code } = await params;
   const gameState = await getGame(code);
+  const currentUserId = (await cookies()).get("currentUserId")?.value;
 
   if (!gameState) {
     return <div>Game not found</div>;
@@ -20,7 +22,11 @@ export default async function GamePage({
       {gameState.is_started ? (
         <GameComponent gameState={gameState} />
       ) : (
-        <GameLobby gameCode={code} gameState={gameState} />
+        <GameLobby
+          gameCode={code}
+          gameState={gameState}
+          currentUserId={currentUserId}
+        />
       )}
     </GameWrapper>
   );
