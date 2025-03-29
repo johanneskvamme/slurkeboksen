@@ -5,6 +5,7 @@ import { Game, GameState } from "@/types/game";
 import { createClient } from "@/lib/supabase/client";
 import { getGameState } from "../../actions/game";
 import Roulette from "@/components/Roulette";
+import RandomLoadingMessage from "@/components/RandomLoadingMessage";
 
 interface GameInProgressProps {
   gameState: Game;
@@ -51,7 +52,7 @@ export default function GameInProgress({
     currentState?.type === "IDLE" ||
     currentState?.type === "WAITING_FOR_NEXT_DRAW"
   ) {
-    return <p>Laster neste slurk</p>;
+    return <RandomLoadingMessage />;
   }
 
   return (
