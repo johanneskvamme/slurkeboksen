@@ -1,12 +1,12 @@
 import Roulette from "../../components/Roulette";
 
 const RoulettePage = () => {
-  const names = Array.from({ length: 20 }, (_, i) => ({
+  const names = Array.from({ length: 3 }, (_, i) => ({
     id: `player-${i + 1}`,
     name: `Name ${i + 1}`,
     image_url: null,
   }));
-  return <Roulette names={names} winner={names[7]} />;
+  return <Roulette names={names} winner={names[1]} />;
 };
 
 export default RoulettePage;
