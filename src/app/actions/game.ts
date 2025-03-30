@@ -52,7 +52,7 @@ function isEventWithDrawTime(data: unknown): data is { draw_time: string } {
   );
 }
 
-export async function getGame(id: string): Promise<Game | null> {
+export async function getGame(id: string): Promise<Game> {
   const supabase = await createClient();
 
   const { data: game, error: gameError } = await supabase

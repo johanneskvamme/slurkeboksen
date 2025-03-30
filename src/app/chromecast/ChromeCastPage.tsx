@@ -9,10 +9,10 @@ import { LoadingIndicator } from "./LoadingIndicator";
 import { ErrorMessage } from "./ErrorMessage";
 import { InitializingChromecast } from "./InitializingChromecast";
 import { WaitingForGame } from "./WaitingForGame";
-import { ChromeCastGameView } from "./GameView";
+import { ChromeCastGameView } from "./ChromeCastGameView";
 import { DebugPanel } from "./DebugPanel";
 
-export function Chromecast() {
+export function ChromeCastPage() {
   const { gameId, isConnected, sdkLoaded } = useChromecast();
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [gameData, setGameData] = useState<Game | null>(null);
@@ -152,4 +152,4 @@ export function Chromecast() {
 }
 
 // Default export is needed for Next.js pages
-export default Chromecast;
+export default ChromeCastPage;

@@ -1,5 +1,5 @@
-import { Chromecast } from "./ChromeCastPage";
+import { ChromeCastPage } from "./ChromeCastPage";
 
 export default async function ChromecastPage() {
-  return <Chromecast />;
+  return <ChromeCastPage />;
 }
