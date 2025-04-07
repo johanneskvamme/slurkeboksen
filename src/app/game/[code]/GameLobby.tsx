@@ -92,51 +92,66 @@ export default function GameLobby({ gameState, gameCode }: GameLobbyProps) {
   }, [gameCode, router]);
 
   return (
-    <div className="space-y-6">
-      <div className="mb-6 flex justify-center">
-        <div className="text-center">
-          {origin && (
-            <>
-              <QRCode
-                value={`${origin}/join/${gameCode}`}
-                size={200}
-                className="mx-auto mb-2"
-              />
-              <p className="text-sm text-muted-foreground">
-                Scan to join the game
-              </p>
-              or{" "}
-              <Link target="_blank" href={`/join/${gameCode}`}>
-                join the game
-              </Link>
-            </>
-          )}
+    <div className="min-h-screen bg-gradient-to-b from-green-50 to-amber-50">
+      <div className="container mx-auto p-4">
+        <div className="space-y-6">
+          <div className="mb-6 flex justify-center">
+            <div className="text-center">
+              {origin && (
+                <>
+                  <QRCode
+                    value={`${origin}/join/${gameCode}`}
+                    size={200}
+                    className="mx-auto mb-2 rounded-xl bg-white p-4 shadow-lg"
+                  />
+                  <p className="text-sm text-emerald-700">
+                    Scan to join the game
+                  </p>
+                  or{" "}
+                  <Link
+                    target="_blank"
+                    href={`/join/${gameCode}`}
+                    className="text-emerald-600 hover:text-emerald-700 hover:underline"
+                  >
+                    join the game
+                  </Link>
+                </>
+              )}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            {players.map((player) => (
+              <Card
+                key={player.id}
+                className="rounded-xl bg-white shadow-lg transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl"
+              >
+                <CardContent className="flex items-center justify-between p-4">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <PlayerAvatar
+                      imageUrl={player.image_url}
+                      playerName={player.name}
+                    />
+                    <span className="truncate font-medium text-emerald-900">
+                      {player.name}
+                    </span>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+
+          <Button
+            onClick={handleStartGame}
+            disabled={players.length < 2 || isStartingGame}
+            loading={isStartingGame}
+            className="w-full bg-emerald-800 font-semibold text-white shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:bg-emerald-900 hover:shadow-lg disabled:bg-emerald-300 disabled:text-emerald-100 disabled:hover:translate-y-0 disabled:hover:shadow-md"
+            size="lg"
+          >
+            Start Game
+          </Button>
         </div>
       </div>
-
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        {players.map((player) => (
-          <Card key={player.id}>
-            <CardContent className="flex items-center justify-between p-4">
-              <div className="flex min-w-0 items-center gap-3">
-                <PlayerAvatar
-                  imageUrl={player.image_url}
-                  playerName={player.name}
-                />
-                <span className="truncate font-medium">{player.name}</span>
-              </div>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
-      <Button
-        onClick={handleStartGame}
-        disabled={players.length < 2 || isStartingGame}
-        loading={isStartingGame}
-        className="w-full"
-      >
-        Start Game
-      </Button>
     </div>
   );
 }

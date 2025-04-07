@@ -51,7 +51,7 @@ const Roulette = ({ names, winner }: RouletteProps) => {
     <div className="relative flex min-h-[600px] flex-col items-center justify-center py-8">
       <audio id="audioClip" src="/tick.mp3" />
       <motion.h1
-        className={`mb-8 text-center text-2xl font-bold ${showWinner ? "" : "text-transparent"}`}
+        className={`mb-8 text-center text-3xl font-display font-bold ${showWinner ? "text-emerald-800" : "text-transparent"}`}
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
@@ -102,7 +102,7 @@ const Roulette = ({ names, winner }: RouletteProps) => {
                     <Card
                       className={`size-full ${
                         winnerIndex === index && showWinner
-                          ? "border-2 border-green-500 bg-green-100"
+                          ? "border-2 border-emerald-500 bg-emerald-50 shadow-xl"
                           : ""
                       }`}
                     >
@@ -114,7 +114,7 @@ const Roulette = ({ names, winner }: RouletteProps) => {
                             size="xxl"
                           />
                         ) : (
-                          <p className="break-words text-center text-xl font-medium">
+                          <p className="break-words text-center font-body text-xl font-medium text-emerald-900">
                             {player.name}
                           </p>
                         )}

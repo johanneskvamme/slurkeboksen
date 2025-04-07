@@ -23,8 +23,8 @@ export const GameActions: FC<GameActionsProps> = ({
       <ChromecastButton gameId={gameId} onCastingChange={handleCastingChange} />
 
       {isCasting && (
-        <div className="flex items-center text-sm text-green-500">
-          <span className="mr-1 size-2 animate-pulse rounded-full bg-green-500"></span>
+        <div className="flex items-center text-sm text-emerald-600">
+          <span className="mr-1 size-2 animate-pulse rounded-full bg-emerald-500"></span>
           Connected to TV
         </div>
       )}
