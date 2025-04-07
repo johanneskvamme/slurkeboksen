@@ -10,11 +10,13 @@ import RandomLoadingMessage from "@/components/RandomLoadingMessage";
 interface GameInProgressProps {
   gameState: Game;
   initialState: GameState | null;
+  theme?: "light" | "dark";
 }
 
 export default function GameInProgress({
   gameState,
   initialState,
+  theme = "light",
 }: GameInProgressProps) {
   const [currentState, setCurrentState] = useState<GameState | null>(
     initialState,
@@ -60,6 +62,7 @@ export default function GameInProgress({
       key={currentState?.selected_player.id}
       names={gameState.players}
       winner={currentState?.selected_player}
+      theme={theme}
     />
   );
 }

@@ -80,7 +80,11 @@ export const ChromeCastGameView: FC<GameViewProps> = ({
       >
         <div className="mx-auto w-full max-w-4xl px-6">
           {currentGame.is_started ? (
-            <GameInProgress gameState={currentGame} initialState={gameState} />
+            <GameInProgress
+              gameState={currentGame}
+              initialState={gameState}
+              theme="dark"
+            />
           ) : (
             <div className="flex flex-col gap-16">
               <div className="text-center">

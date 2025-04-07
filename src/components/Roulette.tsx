@@ -9,9 +9,10 @@ import { PlayerAvatar } from "./PlayerAvatar";
 type RouletteProps = {
   names: Player[];
   winner: Player;
+  theme?: "light" | "dark";
 };
 
-const Roulette = ({ names, winner }: RouletteProps) => {
+const Roulette = ({ names, winner, theme = "light" }: RouletteProps) => {
   const [showWinner, setShowWinner] = useState(false);
   const [stepIndex, setStepIndex] = useState(0);
 
@@ -47,11 +48,13 @@ const Roulette = ({ names, winner }: RouletteProps) => {
     }
   };
 
+  const textColor = theme === "dark" ? "text-white" : "text-emerald-800";
+
   return (
     <div className="relative flex min-h-[600px] flex-col items-center justify-center py-8">
       <audio id="audioClip" src="/tick.mp3" />
       <motion.h1
-        className={`mb-8 text-center text-3xl font-display font-bold ${showWinner ? "text-emerald-800" : "text-transparent"}`}
+        className={`mb-8 text-center font-display text-3xl font-bold ${showWinner ? textColor : "text-transparent"}`}
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
@@ -100,10 +103,16 @@ const Roulette = ({ names, winner }: RouletteProps) => {
                     }}
                   >
                     <Card
-                      className={`size-full ${
+                      className={`size-full transition-all duration-200 ${
                         winnerIndex === index && showWinner
-                          ? "border-2 border-emerald-500 bg-emerald-50 shadow-xl"
-                          : ""
+                          ? `border-2 ${
+                              theme === "dark"
+                                ? "border-emerald-400 bg-emerald-900 shadow-xl"
+                                : "border-emerald-500 bg-emerald-50 shadow-xl"
+                            }`
+                          : theme === "dark"
+                            ? "bg-gray-800 shadow-lg hover:shadow-xl"
+                            : "bg-white shadow-lg hover:shadow-xl"
                       }`}
                     >
                       <CardContent className="flex h-full items-center justify-center p-6">
@@ -114,7 +123,13 @@ const Roulette = ({ names, winner }: RouletteProps) => {
                             size="xxl"
                           />
                         ) : (
-                          <p className="break-words text-center font-body text-xl font-medium text-emerald-900">
+                          <p
+                            className={`break-words text-center font-body text-xl font-medium ${
+                              theme === "dark"
+                                ? "text-white"
+                                : "text-emerald-900"
+                            }`}
+                          >
                             {player.name}
                           </p>
                         )}
