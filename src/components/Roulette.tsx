@@ -21,8 +21,8 @@ const Roulette = ({ names, winner }: RouletteProps) => {
   const winnerIndex = names.findIndex((player) => player.id === winner.id);
 
   // Animation parameters
-  const spinDuration = useMemo(() => Math.floor(Math.random() * 5) + 5, []); // 5-10 seconds
-  const spinRevolutions = useMemo(() => Math.floor(Math.random() * 3) + 3, []); // 5-10 full rotations
+  const spinDuration = useMemo(() => 5 + Math.floor(5 * Math.random()), []);
+  const spinRevolutions = useMemo(() => 3 + Math.floor(3 * Math.random()), []);
   const totalTicks = spinRevolutions * names.length + winnerIndex;
 
   // Calculate the final rotation to have the winner at the front (0 degrees)
