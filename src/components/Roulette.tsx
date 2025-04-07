@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useMemo, useState } from "react";
 import { easeOut, motion } from "framer-motion";
 import { Card, CardContent } from "@/components/ui/card";
 import { Player } from "@/types/game";
@@ -13,7 +13,7 @@ type RouletteProps = {
 
 const Roulette = ({ names, winner }: RouletteProps) => {
   const [showWinner, setShowWinner] = useState(false);
-  const [audioInitialized, setAudioInitialized] = useState(false);
+  const [stepIndex, setStepIndex] = useState(0);
 
   // Calculate the angle for each card
   const stepAngle = 360 / names.length;
@@ -21,9 +21,8 @@ const Roulette = ({ names, winner }: RouletteProps) => {
   const winnerIndex = names.findIndex((player) => player.id === winner.id);
 
   // Animation parameters
-  const spinRevolutions = 1; // 1-5 full rotations
-  const spinDuration = 5; // 5-10 seconds
-
+  const spinDuration = useMemo(() => Math.floor(Math.random() * 5) + 5, []); // 5-10 seconds
+  const spinRevolutions = useMemo(() => Math.floor(Math.random() * 5) + 5, []); // 5-10 full rotations
   const totalTicks = spinRevolutions * names.length + winnerIndex;
 
   // Calculate the final rotation to have the winner at the front (0 degrees)
@@ -34,72 +33,9 @@ const Roulette = ({ names, winner }: RouletteProps) => {
   // Calculate appropriate carousel radius based on number of items
   const radius = Math.max(300, names.length * 40); // Minimum 300px, or more for many items
 
-  useEffect(() => {
-    (async () => {
-      const auau = document.getElementById("a1") as HTMLMediaElement;
-
-      if (auau && !audioInitialized) {
-        const context = new AudioContext();
-
-        function beep(
-          duration: number,
-          frequency: number,
-          volume: number,
-          type: OscillatorType,
-          startTime: number,
-        ) {
-          const oscillator = context.createOscillator();
-          const gainNode = context.createGain();
-
-          oscillator.connect(gainNode);
-          gainNode.connect(context.destination);
-
-          if (volume) {
-            gainNode.gain.value = volume;
-          }
-          if (frequency) {
-            oscillator.frequency.value = frequency;
-          }
-          if (type) {
-            oscillator.type = type;
-          }
-
-          oscillator.start(context.currentTime + startTime);
-          oscillator.stop(
-            context.currentTime + startTime + (duration || 500) / 1000,
-          );
-        }
-        const audioBuffer = await fetch(auau.src)
-          .then((r) => r.arrayBuffer())
-          .then((buffer) => context.decodeAudioData(buffer));
-
-        for (let i = 0; i <= totalTicks; i++) {
-          const portion = i === 0 ? 0 : i === totalTicks ? 1 : i / totalTicks;
-          const easeProgress = easeOut(portion);
-          const time = spinDuration - easeProgress * spinDuration;
-
-          console.log({
-            i,
-            portion,
-            easeProgress,
-            linearTime: portion * spinDuration,
-            time,
-            totalTicks,
-          });
-          const sourceNode = context.createBufferSource();
-          sourceNode.buffer = audioBuffer;
-          sourceNode.connect(context.destination);
-          //sourceNode.start(context.currentTime + time);
-          beep(50, 800, 0.5, "sine", time);
-        }
-        setAudioInitialized(true);
-      }
-    })();
-  }, [audioInitialized, finalRotation, totalTicks]);
-
   return (
     <div className="relative flex min-h-[600px] flex-col items-center justify-center py-8">
-      <audio id="a1" src="/test.mp3" />
+      <audio id="audioClip" src="/test.mp3" />
       <motion.h1
         className={`mb-8 text-center text-2xl font-bold ${showWinner ? "" : "text-transparent"}`}
         initial={{ opacity: 0, y: -20 }}
@@ -113,6 +49,19 @@ const Roulette = ({ names, winner }: RouletteProps) => {
         <div className="absolute inset-0 flex items-center justify-center">
           <div className="size-full" style={{ perspective: "2000px" }}>
             <motion.div
+              onUpdate={(latest) => {
+                const nextStep =
+                  typeof latest.rotateY === "string"
+                    ? parseInt(latest.rotateY)
+                    : latest.rotateY;
+                if (stepIndex * -stepAngle >= nextStep) {
+                  const audioNode = document.getElementById(
+                    "audioClip",
+                  ) as HTMLMediaElement;
+                  (audioNode.cloneNode() as HTMLMediaElement).play();
+                  setStepIndex((i) => i + 1);
+                }
+              }}
               className="relative size-full"
               style={{
                 transformStyle: "preserve-3d",
