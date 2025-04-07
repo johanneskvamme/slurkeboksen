@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { motion } from "framer-motion";
+import { useMemo, useState } from "react";
+import { easeOut, motion, ResolvedValues } from "framer-motion";
 import { Card, CardContent } from "@/components/ui/card";
 import { Player } from "@/types/game";
 import { PlayerAvatar } from "./PlayerAvatar";
@@ -13,6 +13,7 @@ type RouletteProps = {
 
 const Roulette = ({ names, winner }: RouletteProps) => {
   const [showWinner, setShowWinner] = useState(false);
+  const [stepIndex, setStepIndex] = useState(0);
 
   // Calculate the angle for each card
   const stepAngle = 360 / names.length;
@@ -20,52 +21,61 @@ const Roulette = ({ names, winner }: RouletteProps) => {
   const winnerIndex = names.findIndex((player) => player.id === winner.id);
 
   // Animation parameters
-  const spinRevolutions = Math.floor(Math.random() * 5) + 1; // 5-10 full rotations
-  const spinDuration = Math.random() * 5 + 5; // 8-13 seconds
-  const initialRotation = 0;
+  const spinDuration = useMemo(() => 5 + Math.floor(5 * Math.random()), []);
+  const spinRevolutions = useMemo(() => 3 + Math.floor(3 * Math.random()), []);
+  const totalTicks = spinRevolutions * names.length + winnerIndex;
 
   // Calculate the final rotation to have the winner at the front (0 degrees)
   // We want to rotate counterclockwise by the winner's angle
   // Add full revolutions and then subtract the winner's angle
-  const finalRotation = -(spinRevolutions * 360 + winnerIndex * stepAngle);
+  const finalRotation = -(totalTicks * stepAngle);
 
   // Calculate appropriate carousel radius based on number of items
   const radius = Math.max(300, names.length * 40); // Minimum 300px, or more for many items
 
+  const handleAnimationUpdate = (latest: ResolvedValues) => {
+    const nextStep =
+      typeof latest.rotateY === "string"
+        ? parseInt(latest.rotateY)
+        : latest.rotateY;
+    if (stepIndex * -stepAngle >= nextStep) {
+      const audioNode = document.getElementById(
+        "audioClip",
+      ) as HTMLMediaElement;
+      (audioNode.cloneNode() as HTMLMediaElement).play();
+      setStepIndex((i) => i + 1);
+    }
+  };
+
   return (
     <div className="relative flex min-h-[600px] flex-col items-center justify-center py-8">
-      {showWinner && (
-        <motion.h1
-          className="mb-8 text-center text-2xl font-bold"
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-        >
-          {winner.name} is the winner!
-        </motion.h1>
-      )}
+      <audio id="audioClip" src="/tick.mp3" />
+      <motion.h1
+        className={`mb-8 text-center text-2xl font-bold ${showWinner ? "" : "text-transparent"}`}
+        initial={{ opacity: 0, y: -20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5 }}
+      >
+        {winner.name} is the winner!
+      </motion.h1>
 
       <div className="relative h-[500px] w-full max-w-[1000px]">
         <div className="absolute inset-0 flex items-center justify-center">
           <div className="size-full" style={{ perspective: "2000px" }}>
             <motion.div
-              exit={{ rotateY: finalRotation }}
+              onUpdate={handleAnimationUpdate}
               className="relative size-full"
               style={{
                 transformStyle: "preserve-3d",
                 transformOrigin: "center center",
               }}
-              initial={!showWinner ? { rotateY: initialRotation } : {}}
-              animate={!showWinner ? { rotateY: finalRotation } : {}}
-              transition={
-                !showWinner
-                  ? {
-                      duration: spinDuration,
-                      ease: "easeOut",
-                      times: [0],
-                    }
-                  : undefined
-              }
+              animate={{
+                rotateY: finalRotation,
+                transition: {
+                  duration: spinDuration,
+                  ease: easeOut,
+                },
+              }}
               onAnimationComplete={() => {
                 setShowWinner(true);
               }}
