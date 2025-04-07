@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { easeOut, motion } from "framer-motion";
+import { easeOut, motion, ResolvedValues } from "framer-motion";
 import { Card, CardContent } from "@/components/ui/card";
 import { Player } from "@/types/game";
 import { PlayerAvatar } from "./PlayerAvatar";
@@ -22,7 +22,7 @@ const Roulette = ({ names, winner }: RouletteProps) => {
 
   // Animation parameters
   const spinDuration = useMemo(() => Math.floor(Math.random() * 5) + 5, []); // 5-10 seconds
-  const spinRevolutions = useMemo(() => Math.floor(Math.random() * 5) + 5, []); // 5-10 full rotations
+  const spinRevolutions = useMemo(() => Math.floor(Math.random() * 3) + 3, []); // 5-10 full rotations
   const totalTicks = spinRevolutions * names.length + winnerIndex;
 
   // Calculate the final rotation to have the winner at the front (0 degrees)
@@ -33,9 +33,23 @@ const Roulette = ({ names, winner }: RouletteProps) => {
   // Calculate appropriate carousel radius based on number of items
   const radius = Math.max(300, names.length * 40); // Minimum 300px, or more for many items
 
+  const handleAnimationUpdate = (latest: ResolvedValues) => {
+    const nextStep =
+      typeof latest.rotateY === "string"
+        ? parseInt(latest.rotateY)
+        : latest.rotateY;
+    if (stepIndex * -stepAngle >= nextStep) {
+      const audioNode = document.getElementById(
+        "audioClip",
+      ) as HTMLMediaElement;
+      (audioNode.cloneNode() as HTMLMediaElement).play();
+      setStepIndex((i) => i + 1);
+    }
+  };
+
   return (
     <div className="relative flex min-h-[600px] flex-col items-center justify-center py-8">
-      <audio id="audioClip" src="/test.mp3" />
+      <audio id="audioClip" src="/tick.mp3" />
       <motion.h1
         className={`mb-8 text-center text-2xl font-bold ${showWinner ? "" : "text-transparent"}`}
         initial={{ opacity: 0, y: -20 }}
@@ -49,19 +63,7 @@ const Roulette = ({ names, winner }: RouletteProps) => {
         <div className="absolute inset-0 flex items-center justify-center">
           <div className="size-full" style={{ perspective: "2000px" }}>
             <motion.div
-              onUpdate={(latest) => {
-                const nextStep =
-                  typeof latest.rotateY === "string"
-                    ? parseInt(latest.rotateY)
-                    : latest.rotateY;
-                if (stepIndex * -stepAngle >= nextStep) {
-                  const audioNode = document.getElementById(
-                    "audioClip",
-                  ) as HTMLMediaElement;
-                  (audioNode.cloneNode() as HTMLMediaElement).play();
-                  setStepIndex((i) => i + 1);
-                }
-              }}
+              onUpdate={handleAnimationUpdate}
               className="relative size-full"
               style={{
                 transformStyle: "preserve-3d",
