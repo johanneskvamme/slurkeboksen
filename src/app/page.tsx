@@ -14,22 +14,25 @@ export default function HomePage() {
   const router = useRouter();
   const [time, setTime] = useState([1, 30]);
   const [gameCode, setGameCode] = useState("");
-  const [isLoading, setIsLoading] = useState(false);
   const [joinError, setJoinError] = useState<string | null>(null);
+  const [isJoinLoading, setIsJoinLoading] = useState(false);
+  const [isCreateLoading, setIsCreateLoading] = useState(false);
 
   const handleCreateGame = async () => {
-    setIsLoading(true);
+    setIsCreateLoading(true);
     const code = await createGame(time[0] * 60, time[1] * 60);
     router.push(`/game/${code}`);
-    setIsLoading(false);
+    setIsCreateLoading(false);
   };
 
   const handleJoinGame = () => {
+    setIsJoinLoading(true);
     if (!gameCode) {
       setJoinError("Game code is required");
       return;
     }
     router.push(`/join/${gameCode}`);
+    setIsJoinLoading(false);
   };
 
   return (
@@ -72,7 +75,8 @@ export default function HomePage() {
               </div>
               <Button
                 onClick={handleCreateGame}
-                loading={isLoading}
+                loading={isCreateLoading}
+                disabled={isCreateLoading}
                 loadingText="Creating..."
                 className="mt-6 w-full bg-emerald-600 font-semibold shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:bg-emerald-700 hover:shadow-lg"
                 size="lg"
@@ -111,6 +115,9 @@ export default function HomePage() {
               </div>
               <Button
                 onClick={handleJoinGame}
+                loading={isJoinLoading}
+                disabled={isJoinLoading}
+                loadingText="Joining..."
                 className="mt-6 w-full bg-emerald-600 font-semibold shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:bg-emerald-700 hover:shadow-lg"
                 size="lg"
               >

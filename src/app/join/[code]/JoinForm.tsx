@@ -20,10 +20,12 @@ export default function JoinForm({ gameCode }: JoinFormProps) {
   const [showCamera, setShowCamera] = useState(false);
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [uploadingImage, setUploadingImage] = useState(false);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
   const router = useRouter();
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    setIsLoading(true);
 
     if (name.trim()) {
       const playerId = await joinGame(gameCode, name);
@@ -33,9 +35,9 @@ export default function JoinForm({ gameCode }: JoinFormProps) {
       if (imageUrl) {
         await uploadPlayerImage(gameCode, playerId, imageUrl);
       }
-
       router.push(`/game/${gameCode}/player`);
     }
+    setIsLoading(false);
   };
 
   const handleCaptureImage = async (base64Image: string) => {
@@ -79,6 +81,7 @@ export default function JoinForm({ gameCode }: JoinFormProps) {
               type="button"
               variant="outline"
               onClick={() => setShowCamera(true)}
+              loading={uploadingImage}
               disabled={uploadingImage}
             >
               <Camera className="mr-2 size-4" />
@@ -86,7 +89,12 @@ export default function JoinForm({ gameCode }: JoinFormProps) {
             </Button>
           </div>
 
-          <Button type="submit" className="w-full">
+          <Button
+            type="submit"
+            className="w-full"
+            loading={isLoading}
+            disabled={isLoading}
+          >
             Join Game
           </Button>
         </form>

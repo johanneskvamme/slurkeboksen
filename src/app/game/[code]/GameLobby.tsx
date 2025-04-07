@@ -20,6 +20,13 @@ export default function GameLobby({ gameState, gameCode }: GameLobbyProps) {
   const [players, setPlayers] = useState<Player[]>(gameState.players);
   const [origin, setOrigin] = useState<string | null>(null);
   const router = useRouter();
+  const [isStartingGame, setIsStartingGame] = useState(false);
+
+  const handleStartGame = async () => {
+    setIsStartingGame(true);
+    await startGame(gameCode);
+    setIsStartingGame(false);
+  };
 
   useEffect(() => {
     setOrigin(window.location.origin);
@@ -122,10 +129,10 @@ export default function GameLobby({ gameState, gameCode }: GameLobbyProps) {
           </Card>
         ))}
       </div>
-
       <Button
-        onClick={() => startGame(gameCode)}
-        disabled={players.length < 2}
+        onClick={handleStartGame}
+        disabled={players.length < 2 || isStartingGame}
+        loading={isStartingGame}
         className="w-full"
       >
         Start Game
