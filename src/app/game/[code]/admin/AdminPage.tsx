@@ -1,6 +1,6 @@
 "use client";
 
-import { leaveGame, updateGameSettings } from "@/app/actions/game"; // removed startGame
+import { leaveGame, updateGameSettings } from "@/app/actions/game";
 import { PlayerAvatar } from "@/components/PlayerAvatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -17,6 +17,9 @@ interface AdminPageProps {
 
 export default function AdminPage({ gameState }: AdminPageProps) {
   const [players, setPlayers] = useState<Player[]>(gameState.players);
+  const [minTime, setMinTime] = useState(gameState.min_interval);
+  const [maxTime, setMaxTime] = useState(gameState.max_interval);
+  const [isDirty, setIsDirty] = useState(false);
   const router = useRouter();
 
   useEffect(() => {
@@ -66,18 +69,25 @@ export default function AdminPage({ gameState }: AdminPageProps) {
   }, [gameState.code]);
 
   const handleTimeChange = (type: "min" | "max", value: number) => {
-    const newMinTime = type === "min" ? value : gameState.min_interval;
-    const newMaxTime = type === "max" ? value : gameState.max_interval;
+    if (type === "min") {
+      setMinTime(value);
+    } else {
+      setMaxTime(value);
+    }
+    setIsDirty(true);
+  };
 
-    updateGameSettings(gameState.code, newMinTime, newMaxTime);
+  const handleSaveAndBack = async () => {
+    await updateGameSettings(gameState.code, minTime, maxTime);
+    router.push(`/game/${gameState.code}`);
+  };
+
+  const handleDiscardAndBack = () => {
+    router.push(`/game/${gameState.code}`);
   };
 
   const handleKick = async (playerId: string) => {
     await leaveGame(gameState.code, playerId);
-  };
-
-  const handleBack = () => {
-    router.push(`/game/${gameState.code}`);
   };
 
   return (
@@ -137,12 +147,12 @@ export default function AdminPage({ gameState }: AdminPageProps) {
               <Input
                 id="minTime"
                 type="number"
-                value={gameState.min_interval}
+                value={minTime}
                 onChange={(e) =>
                   handleTimeChange("min", parseInt(e.target.value))
                 }
                 min={1}
-                max={gameState.max_interval}
+                max={maxTime}
                 className="border-emerald-900 bg-white font-body text-emerald-900 placeholder:text-emerald-900 focus:border-emerald-900 focus:ring-emerald-900"
               />
             </div>
@@ -154,23 +164,32 @@ export default function AdminPage({ gameState }: AdminPageProps) {
               <Input
                 id="maxTime"
                 type="number"
-                value={gameState.max_interval}
+                value={maxTime}
                 onChange={(e) =>
                   handleTimeChange("max", parseInt(e.target.value))
                 }
-                min={gameState.min_interval}
+                min={minTime}
                 max={300}
                 className="border-emerald-900 bg-white font-body text-emerald-900 placeholder:text-emerald-900 focus:border-emerald-900 focus:ring-emerald-900"
               />
             </div>
 
-            <Button
-              variant="outline"
-              className="w-full border-emerald-300 text-emerald-700 hover:bg-emerald-50 hover:text-emerald-800"
-              onClick={handleBack}
-            >
-              Back to {gameState.is_started ? "game" : "lobby"}
-            </Button>
+            <div className="flex gap-2">
+              <Button
+                variant="outline"
+                className="flex-1 border-emerald-300 text-emerald-700 hover:bg-emerald-50 hover:text-emerald-800"
+                onClick={handleDiscardAndBack}
+              >
+                Discard Changes
+              </Button>
+              <Button
+                className="flex-1 bg-emerald-800 text-white hover:bg-emerald-900"
+                onClick={handleSaveAndBack}
+                disabled={!isDirty}
+              >
+                Save & Go Back
+              </Button>
+            </div>
           </div>
         </div>
       </div>

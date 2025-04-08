@@ -158,6 +158,17 @@ function calculateDrawTime(minInterval: number, maxInterval: number) {
   };
 }
 
+interface ScheduledEvent {
+  id: number;
+  created_at: string;
+  ready_at: string;
+  processed_at: string | null;
+  event_data: {
+    game_id: string;
+    event_type: "DRAW" | "RETURN_TO_IDLE";
+  };
+}
+
 export async function updateGameSettings(
   code: string,
   minTime: number,
@@ -165,6 +176,7 @@ export async function updateGameSettings(
 ) {
   const supabase = await createClient();
 
+  // First update the game settings
   const { error } = await supabase
     .from("game")
     .update({
@@ -174,6 +186,66 @@ export async function updateGameSettings(
     .eq("id", code);
 
   if (error) throw error;
+
+  // Check if the game is started
+  const { data: game } = await supabase
+    .from("game")
+    .select("is_started")
+    .eq("id", code)
+    .single();
+
+  if (game?.is_started) {
+    // Get both the draw and return to idle events
+    const { data: scheduledEvents } = await supabase
+      .from("scheduled_events")
+      .select("*")
+      .eq("game_id", code)
+      .in("event_data->>event_type", ["DRAW", "RETURN_TO_IDLE"]);
+
+    if (scheduledEvents?.length) {
+      const drawEvent = scheduledEvents.find(
+        (event) => (event as ScheduledEvent).event_data.event_type === "DRAW",
+      ) as ScheduledEvent | undefined;
+      const idleEvent = scheduledEvents.find(
+        (event) =>
+          (event as ScheduledEvent).event_data.event_type === "RETURN_TO_IDLE",
+      ) as ScheduledEvent | undefined;
+
+      if (drawEvent) {
+        const currentDrawTime = new Date(drawEvent.ready_at).getTime();
+        const now = Date.now();
+        const timeUntilDraw = currentDrawTime - now;
+
+        // If the current draw time is outside the new interval, reschedule
+        if (timeUntilDraw > maxTime * 1000) {
+          // Calculate new draw time
+          const newDrawTime = calculateDrawTime(minTime, maxTime);
+
+          // Update the draw event with new time
+          await supabase
+            .from("scheduled_events")
+            .update({
+              ready_at: newDrawTime.iso,
+            })
+            .eq("id", drawEvent.id);
+
+          // If we have an idle event, update it to be 10 seconds after the new draw time
+          if (idleEvent) {
+            const newIdleTime = new Date(newDrawTime.iso);
+            newIdleTime.setSeconds(newIdleTime.getSeconds() + 10);
+
+            await supabase
+              .from("scheduled_events")
+              .update({
+                ready_at: newIdleTime.toISOString(),
+              })
+              .eq("id", idleEvent.id);
+          }
+        }
+      }
+    }
+  }
+
   revalidatePath(`/game/${code}`);
 }
 
