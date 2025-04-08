@@ -56,13 +56,7 @@ export const GameWrapper: FC<GameWrapperProps> = ({ children, gameState }) => {
           </div>
         </div>
 
-        <div
-          className={
-            !gameState.is_started ? "rounded-xl bg-white p-6 shadow-lg" : ""
-          }
-        >
-          {children}
-        </div>
+        <div>{children}</div>
       </div>
     </div>
   );

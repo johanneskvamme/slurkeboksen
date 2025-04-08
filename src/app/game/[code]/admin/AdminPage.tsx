@@ -116,6 +116,7 @@ export default function AdminPage({ gameState }: AdminPageProps) {
           onChange={(e) => handleTimeChange("min", parseInt(e.target.value))}
           min={1}
           max={gameState.max_interval}
+          className="border-emerald-900 bg-white font-body text-emerald-900 placeholder:text-emerald-900 focus:border-emerald-900 focus:ring-emerald-900"
         />
       </div>
 
@@ -128,6 +129,7 @@ export default function AdminPage({ gameState }: AdminPageProps) {
           onChange={(e) => handleTimeChange("max", parseInt(e.target.value))}
           min={gameState.min_interval}
           max={300}
+          className="border-emerald-900 bg-white font-body text-emerald-900 placeholder:text-emerald-900 focus:border-emerald-900 focus:ring-emerald-900"
         />
       </div>
 

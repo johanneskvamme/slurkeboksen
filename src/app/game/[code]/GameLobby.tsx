@@ -145,7 +145,7 @@ export default function GameLobby({ gameState, gameCode }: GameLobbyProps) {
             onClick={handleStartGame}
             disabled={players.length < 2 || isStartingGame}
             loading={isStartingGame}
-            className="w-full bg-emerald-800 font-semibold text-white shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:bg-emerald-900 hover:shadow-lg disabled:bg-emerald-300 disabled:text-emerald-100 disabled:hover:translate-y-0 disabled:hover:shadow-md"
+            className="w-full bg-emerald-800 font-semibold text-white shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:bg-emerald-900 hover:shadow-lg disabled:bg-emerald-100 disabled:text-emerald-700 disabled:hover:translate-y-0 disabled:hover:shadow-md"
             size="lg"
           >
             Start Game

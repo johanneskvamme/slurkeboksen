@@ -48,6 +48,7 @@ export default function GameInProgress({
     };
   }, [gameState.code]);
 
+  console.log({ currentState, initialState });
   if (!currentState) {
     return null;
   } else if (

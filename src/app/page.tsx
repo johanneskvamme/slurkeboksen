@@ -110,7 +110,7 @@ export default function HomePage() {
                   onChange={(e) => setGameCode(e.target.value)}
                   placeholder="Enter game code"
                   required
-                  className="border-emerald-300 bg-white font-body text-emerald-900 placeholder:text-emerald-400 focus:border-emerald-500 focus:ring-emerald-500"
+                  className="border-emerald-900 bg-white font-body text-emerald-900 placeholder:text-emerald-900 focus:border-emerald-900 focus:ring-emerald-900"
                 />
               </div>
               <Button

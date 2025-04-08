@@ -65,13 +65,14 @@ export default function JoinForm({ gameCode }: JoinFormProps) {
       ) : (
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="name">Your Name</Label>
+            <Label htmlFor="playerName">Your Name</Label>
             <Input
-              id="name"
+              id="playerName"
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Enter your name"
               required
+              className="border-emerald-900 bg-white font-body text-emerald-900 placeholder:text-emerald-900 focus:border-emerald-900 focus:ring-emerald-900"
             />
           </div>
 
