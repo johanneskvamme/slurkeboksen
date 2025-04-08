@@ -84,6 +84,24 @@ export default function GameLobby({ gameState, gameCode }: GameLobbyProps) {
           );
         },
       )
+      .on(
+        "postgres_changes",
+        {
+          event: "UPDATE",
+          schema: "public",
+          table: "player",
+          filter: `game_id=eq.${gameCode}`,
+        },
+        (payload) => {
+          const updatedPlayer = payload.new as Player;
+          console.log({ updatedPlayer });
+          setPlayers((prevPlayers) =>
+            prevPlayers.map((p) =>
+              p.id === updatedPlayer.id ? updatedPlayer : p,
+            ),
+          );
+        },
+      )
       .subscribe();
 
     return () => {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Camera } from "lucide-react";
@@ -8,6 +8,7 @@ import { PlayerAvatar } from "@/components/PlayerAvatar";
 import { CameraCapture } from "@/components/CameraCapture";
 import { usePlayerImageUpload } from "@/hooks/usePlayerImageUpload";
 import { Player } from "@/types/game";
+import { createClient } from "@/lib/supabase/client";
 
 interface PlayerProfileProps {
   player: Player;
@@ -16,11 +17,12 @@ interface PlayerProfileProps {
 }
 
 export function PlayerProfile({
-  player,
+  player: initialPlayer,
   gameCode,
   drinkCount,
 }: PlayerProfileProps) {
   const [showCamera, setShowCamera] = useState(false);
+  const [player, setPlayer] = useState(initialPlayer);
 
   const { handleImageUpload, isUploading } = usePlayerImageUpload({
     gameId: gameCode,
@@ -29,6 +31,31 @@ export function PlayerProfile({
       setShowCamera(false);
     },
   });
+
+  useEffect(() => {
+    const supabase = createClient();
+
+    const channel = supabase
+      .channel(`player_profile_${player.id}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "UPDATE",
+          schema: "public",
+          table: "player",
+          filter: `id=eq.${player.id}`,
+        },
+        (payload) => {
+          const updatedPlayer = payload.new as Player;
+          setPlayer(updatedPlayer);
+        },
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [player.id]);
 
   const handleTakePhoto = () => {
     setShowCamera(true);
