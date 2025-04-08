@@ -40,7 +40,7 @@ export default function HomePage() {
       <div className="container mx-auto p-4">
         <div className="mb-16 flex justify-center pt-8">
           <Image
-            src={"/slurkeboksen_logo.png"}
+            src={"/slurkeboksen_logo_full.png"}
             width={100}
             height={100}
             alt="Slurkeboksen"
