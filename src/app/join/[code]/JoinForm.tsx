@@ -56,16 +56,20 @@ export default function JoinForm({ gameCode }: JoinFormProps) {
     <div className="space-y-6">
       {showCamera ? (
         <div className="my-8">
-          <h3 className="mb-4 text-lg font-medium">Take a Photo</h3>
+          <h3 className="mb-4 font-display text-lg font-medium text-emerald-800">
+            Take a Photo
+          </h3>
           <CameraCapture
             onCapture={handleCaptureImage}
             onCancel={() => setShowCamera(false)}
           />
         </div>
       ) : (
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-6">
           <div className="space-y-2">
-            <Label htmlFor="playerName">Your Name</Label>
+            <Label htmlFor="playerName" className="font-body text-emerald-700">
+              Your Name
+            </Label>
             <Input
               id="playerName"
               value={name}
@@ -84,6 +88,7 @@ export default function JoinForm({ gameCode }: JoinFormProps) {
               onClick={() => setShowCamera(true)}
               loading={uploadingImage}
               disabled={uploadingImage}
+              className="border-emerald-300 text-emerald-700 hover:bg-emerald-50 hover:text-emerald-800"
             >
               <Camera className="mr-2 size-4" />
               {imageUrl ? "Retake Photo" : "Take Photo"}
@@ -92,7 +97,7 @@ export default function JoinForm({ gameCode }: JoinFormProps) {
 
           <Button
             type="submit"
-            className="w-full"
+            className="w-full bg-emerald-800 font-semibold text-white shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:bg-emerald-900 hover:shadow-lg disabled:bg-emerald-100 disabled:text-emerald-700 disabled:hover:translate-y-0 disabled:hover:shadow-md"
             loading={isLoading}
             disabled={isLoading}
           >

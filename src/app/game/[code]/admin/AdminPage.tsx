@@ -81,61 +81,99 @@ export default function AdminPage({ gameState }: AdminPageProps) {
   };
 
   return (
-    <div className="container mx-auto max-w-2xl space-y-6">
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        {players.map((player) => (
-          <Card key={player.id}>
-            <CardContent className="flex items-center justify-between p-4">
-              <div className="flex min-w-0 items-center gap-3">
-                <PlayerAvatar
-                  imageUrl={player.image_url}
-                  playerName={player.name}
-                />
-                <span className="truncate font-medium">{player.name}</span>
-              </div>
-              <div className="flex shrink-0 gap-2">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => handleKick(player.id)}
-                >
-                  Kick
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
+    <div className="min-h-screen bg-gradient-to-b from-green-50 to-amber-50">
+      <div className="container mx-auto max-w-4xl p-4">
+        <div className="mb-8 flex flex-col items-center">
+          <h1 className="mb-4 font-display text-4xl font-bold text-emerald-800">
+            Game Settings
+          </h1>
+          <div className="flex w-full items-center justify-between rounded-xl bg-white p-4 shadow-lg">
+            <div className="flex items-center gap-2">
+              <span className="font-body text-emerald-700">Game Code:</span>
+              <span className="font-mono text-lg font-bold text-emerald-900">
+                {gameState.code}
+              </span>
+            </div>
+          </div>
+        </div>
 
-      <div className="space-y-2">
-        <Label htmlFor="minTime">Minimum Time (seconds)</Label>
-        <Input
-          id="minTime"
-          type="number"
-          value={gameState.min_interval}
-          onChange={(e) => handleTimeChange("min", parseInt(e.target.value))}
-          min={1}
-          max={gameState.max_interval}
-          className="border-emerald-900 bg-white font-body text-emerald-900 placeholder:text-emerald-900 focus:border-emerald-900 focus:ring-emerald-900"
-        />
-      </div>
+        <div className="rounded-xl bg-white p-6 shadow-lg">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            {players.map((player) => (
+              <Card
+                key={player.id}
+                className="rounded-xl bg-white shadow-lg transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl"
+              >
+                <CardContent className="flex items-center justify-between p-4">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <PlayerAvatar
+                      imageUrl={player.image_url}
+                      playerName={player.name}
+                    />
+                    <span className="truncate font-medium text-emerald-900">
+                      {player.name}
+                    </span>
+                  </div>
+                  <div className="flex shrink-0 gap-2">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => handleKick(player.id)}
+                      className="text-emerald-700 hover:bg-emerald-50 hover:text-emerald-800"
+                    >
+                      Kick
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
 
-      <div className="space-y-2">
-        <Label htmlFor="maxTime">Maximum Time (seconds)</Label>
-        <Input
-          id="maxTime"
-          type="number"
-          value={gameState.max_interval}
-          onChange={(e) => handleTimeChange("max", parseInt(e.target.value))}
-          min={gameState.min_interval}
-          max={300}
-          className="border-emerald-900 bg-white font-body text-emerald-900 placeholder:text-emerald-900 focus:border-emerald-900 focus:ring-emerald-900"
-        />
-      </div>
+          <div className="mt-8 space-y-6">
+            <div className="space-y-2">
+              <Label htmlFor="minTime" className="font-body text-emerald-700">
+                Minimum Time (seconds)
+              </Label>
+              <Input
+                id="minTime"
+                type="number"
+                value={gameState.min_interval}
+                onChange={(e) =>
+                  handleTimeChange("min", parseInt(e.target.value))
+                }
+                min={1}
+                max={gameState.max_interval}
+                className="border-emerald-900 bg-white font-body text-emerald-900 placeholder:text-emerald-900 focus:border-emerald-900 focus:ring-emerald-900"
+              />
+            </div>
 
-      <Button variant="outline" className="w-full" onClick={handleBack}>
-        Back to {gameState.is_started ? "game" : "lobby"}
-      </Button>
+            <div className="space-y-2">
+              <Label htmlFor="maxTime" className="font-body text-emerald-700">
+                Maximum Time (seconds)
+              </Label>
+              <Input
+                id="maxTime"
+                type="number"
+                value={gameState.max_interval}
+                onChange={(e) =>
+                  handleTimeChange("max", parseInt(e.target.value))
+                }
+                min={gameState.min_interval}
+                max={300}
+                className="border-emerald-900 bg-white font-body text-emerald-900 placeholder:text-emerald-900 focus:border-emerald-900 focus:ring-emerald-900"
+              />
+            </div>
+
+            <Button
+              variant="outline"
+              className="w-full border-emerald-300 text-emerald-700 hover:bg-emerald-50 hover:text-emerald-800"
+              onClick={handleBack}
+            >
+              Back to {gameState.is_started ? "game" : "lobby"}
+            </Button>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

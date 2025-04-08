@@ -22,9 +22,25 @@ export default async function JoinPage({
   }
 
   return (
-    <div className="container mx-auto max-w-md p-4">
-      <h1 className="mb-6 text-center text-3xl font-bold">Join Game</h1>
-      <JoinForm gameCode={code} />
+    <div className="min-h-screen bg-gradient-to-b from-green-50 to-amber-50">
+      <div className="container mx-auto max-w-md p-4">
+        <div className="mb-8 flex flex-col items-center">
+          <h1 className="mb-4 font-display text-4xl font-bold text-emerald-800">
+            Join Game
+          </h1>
+          <div className="flex w-full items-center justify-center rounded-xl bg-white p-4 shadow-lg">
+            <div className="flex items-center gap-2">
+              <span className="font-body text-emerald-700">Game Code:</span>
+              <span className="font-mono text-lg font-bold text-emerald-900">
+                {code}
+              </span>
+            </div>
+          </div>
+        </div>
+        <div className="rounded-xl bg-white p-6 shadow-lg">
+          <JoinForm gameCode={code} />
+        </div>
+      </div>
     </div>
   );
 }

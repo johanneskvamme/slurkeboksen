@@ -35,44 +35,60 @@ export function PlayerProfile({
   };
 
   return (
-    <div className="container mx-auto max-w-md p-4">
-      <Card>
-        <CardContent className="p-6">
-          <div className="flex flex-col items-center space-y-4">
-            <div className="relative">
-              <PlayerAvatar
-                imageUrl={player.image_url}
-                playerName={player.name}
-                size="xl"
-              />
-              <Button
-                variant="outline"
-                size="sm"
-                className="absolute -bottom-2 -right-2 rounded-full p-2"
-                onClick={handleTakePhoto}
-                disabled={isUploading}
-              >
-                <Camera className="size-4" />
-              </Button>
-            </div>
-            <h2 className="text-2xl font-bold">{player.name}</h2>
-            <div className="text-center">
-              <p className="text-lg font-medium">Drinks Taken</p>
-              <p className="text-3xl font-bold text-primary">{drinkCount}</p>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      {showCamera && (
-        <div className="mt-8">
-          <h3 className="mb-4 text-lg font-medium">Take a Photo</h3>
-          <CameraCapture
-            onCapture={handleImageUpload}
-            onCancel={() => setShowCamera(false)}
-          />
+    <div className="min-h-screen bg-gradient-to-b from-green-50 to-amber-50">
+      <div className="container mx-auto max-w-md p-4">
+        <div className="mb-8 flex flex-col items-center">
+          <h1 className="mb-4 font-display text-4xl font-bold text-emerald-800">
+            Player Profile
+          </h1>
         </div>
-      )}
+
+        <Card className="rounded-xl bg-white shadow-lg">
+          <CardContent className="p-6">
+            <div className="flex flex-col items-center space-y-4">
+              <div className="relative">
+                <PlayerAvatar
+                  imageUrl={player.image_url}
+                  playerName={player.name}
+                  size="xl"
+                />
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="absolute -bottom-2 -right-2 rounded-full border-emerald-300 p-2 text-emerald-700 hover:bg-emerald-50 hover:text-emerald-800"
+                  onClick={handleTakePhoto}
+                  disabled={isUploading}
+                >
+                  <Camera className="size-4" />
+                </Button>
+              </div>
+              <h2 className="font-display text-2xl font-bold text-emerald-800">
+                {player.name}
+              </h2>
+              <div className="text-center">
+                <p className="font-body text-lg font-medium text-emerald-700">
+                  Drinks Taken
+                </p>
+                <p className="font-display text-3xl font-bold text-emerald-900">
+                  {drinkCount}
+                </p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {showCamera && (
+          <div className="mt-8 rounded-xl bg-white p-6 shadow-lg">
+            <h3 className="mb-4 font-display text-lg font-medium text-emerald-800">
+              Take a Photo
+            </h3>
+            <CameraCapture
+              onCapture={handleImageUpload}
+              onCancel={() => setShowCamera(false)}
+            />
+          </div>
+        )}
+      </div>
     </div>
   );
 }
