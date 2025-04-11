@@ -1,16 +1,24 @@
 "use client";
 
 import { GameActions } from "@/components/GameActions";
-import { Game } from "@/types/game";
+import { Game, Player } from "@/types/game";
 import { useRouter } from "next/navigation";
 import { FC } from "react";
+import Image from "next/image";
 
 interface GameWrapperProps {
   children: React.ReactNode;
   gameState: Game;
+  player: Player;
+  drinkCount: number;
 }
 
-export const GameWrapper: FC<GameWrapperProps> = ({ children, gameState }) => {
+export const GameWrapper: FC<GameWrapperProps> = ({
+  children,
+  gameState,
+  player,
+  drinkCount,
+}) => {
   const router = useRouter();
   const isDev = process.env.NODE_ENV === "development";
 
@@ -23,17 +31,35 @@ export const GameWrapper: FC<GameWrapperProps> = ({ children, gameState }) => {
     <div className="min-h-screen bg-gradient-to-b from-green-50 to-amber-50">
       <div className="container mx-auto max-w-4xl p-4">
         <div className="mb-8 flex flex-col items-center">
-          <h1 className="mb-4 font-display text-4xl font-bold text-emerald-800">
-            Slurkeboksen
-          </h1>
+          <div className="relative mb-4 flex w-full justify-center">
+            <h1 className="font-display text-4xl font-bold text-emerald-800">
+              Slurkeboksen
+            </h1>
+            <div className="absolute right-0 top-1/2 flex -translate-y-1/2 items-center">
+              <div className="flex items-center gap-1 rounded-full bg-amber-100 px-3 py-1 shadow-sm">
+                <Image
+                  src={"/slurpcoin.png"}
+                  width={5}
+                  height={5}
+                  alt="Slurpcoin"
+                  className="h-6 w-auto drop-shadow-lg"
+                  priority
+                  quality={5}
+                />
+                <span className="font-mono font-bold text-amber-900">
+                  {drinkCount} Slurpcoin
+                </span>
+              </div>
+            </div>
+          </div>
           <div className="flex w-full items-center justify-between rounded-xl bg-white p-4 shadow-lg">
-            <div className="flex items-center gap-2 flex-wrap">
+            <div className="flex flex-wrap items-center gap-2">
               <span className="font-body text-emerald-700">Game Code:</span>
               <span className="font-mono text-lg font-bold text-emerald-900">
                 {gameState.code}
               </span>
             </div>
-            <div className="flex items-center gap-3 flex-wrap justify-center">
+            <div className="flex flex-wrap items-center justify-center gap-3">
               {isDev && (
                 <button
                   onClick={handleDebugClick}
@@ -42,7 +68,7 @@ export const GameWrapper: FC<GameWrapperProps> = ({ children, gameState }) => {
                   Debug Chromecast
                 </button>
               )}
-              <GameActions gameId={gameState.code} />
+              <GameActions gameId={gameState.code} player={player} />
             </div>
           </div>
         </div>

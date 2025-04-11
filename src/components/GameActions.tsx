@@ -4,14 +4,17 @@ import { FC, useState } from "react";
 import { ChromecastButton } from "./ChromecastButton";
 import { Button } from "./ui/button";
 import { useRouter } from "next/navigation";
+import { Player } from "@/types/game";
 
 interface GameActionsProps {
   gameId: string;
+  player: Player;
   className?: string;
 }
 
 export const GameActions: FC<GameActionsProps> = ({
   gameId,
+  player,
   className = "",
 }) => {
   const router = useRouter();
@@ -30,7 +33,7 @@ export const GameActions: FC<GameActionsProps> = ({
         onClick={() => router.push(`/game/${gameId}/player`)}
         className="border-emerald-300 text-emerald-700 hover:bg-emerald-50 hover:text-emerald-800"
       >
-        Player
+        {player.name}
       </Button>
       <Button
         variant="outline"
