@@ -9,6 +9,7 @@ import { CameraCapture } from "@/components/CameraCapture";
 import { usePlayerImageUpload } from "@/hooks/usePlayerImageUpload";
 import { Player } from "@/types/game";
 import { createClient } from "@/lib/supabase/client";
+import { useRouter } from "next/navigation";
 
 interface PlayerProfileProps {
   player: Player;
@@ -23,6 +24,7 @@ export function PlayerProfile({
 }: PlayerProfileProps) {
   const [showCamera, setShowCamera] = useState(false);
   const [player, setPlayer] = useState(initialPlayer);
+  const router = useRouter();
 
   const { handleImageUpload, isUploading } = usePlayerImageUpload({
     gameId: gameCode,
@@ -103,6 +105,14 @@ export function PlayerProfile({
             </div>
           </CardContent>
         </Card>
+
+        <Button
+          onClick={() => router.push(`/game/${gameCode}`)}
+          className="mt-4 w-full bg-emerald-800 font-semibold text-white shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:bg-emerald-900 hover:shadow-lg disabled:bg-emerald-100 disabled:text-emerald-700 disabled:hover:translate-y-0 disabled:hover:shadow-md"
+          size="lg"
+        >
+          Back To Game
+        </Button>
 
         {showCamera && (
           <div className="mt-8 rounded-xl bg-white p-6 shadow-lg">
