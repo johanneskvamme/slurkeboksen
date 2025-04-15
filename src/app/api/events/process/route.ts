@@ -481,7 +481,7 @@ async function scheduleReturnToIdle(
   game: GameRow,
   drawTime: { futureDate: Date; iso: string; cron: string },
 ) {
-  const futureDate = new Date(drawTime.futureDate.getTime() + 1000 * 10);
+  const futureDate = new Date(drawTime.futureDate.getTime() + 1000 * 30);
 
   const { error } = await supabase.from("scheduled_events").insert({
     ready_at: futureDate.toISOString(),

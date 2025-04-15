@@ -1,12 +1,7 @@
 import { FC, useEffect, useState } from "react";
 import { Game, GameState } from "@/types/game";
-import GameInProgress from "../game/[code]/GameInProgress";
-import { WaitingForGameStart } from "./WaitingForGameStart";
+import GameView from "@/components/GameView";
 import { QRCode } from "@/components/QRCode";
-import { PlayerAvatar } from "@/components/PlayerAvatar";
-import { Card, CardContent } from "@/components/ui/card";
-import { getGame } from "../actions/game";
-import { createClient } from "@/lib/supabase/client";
 
 interface GameViewProps {
   gameData: Game;
@@ -17,97 +12,47 @@ export const ChromeCastGameView: FC<GameViewProps> = ({
   gameData,
   gameState,
 }) => {
-  const [currentGame, setCurrentGame] = useState<Game>(gameData);
+  const [origin, setOrigin] = useState<string | null>(null);
 
   useEffect(() => {
-    const supabase = createClient();
-
-    const channel = supabase
-      .channel(`game_chromecast_${gameData.code}`)
-      .on(
-        "postgres_changes",
-        {
-          event: "INSERT",
-          schema: "public",
-          table: "event",
-          filter: `game_id=eq.${gameData.code}`,
-        },
-        async () => {
-          console.log("Event table changed");
-          const updatedGame = await getGame(gameData.code);
-          setCurrentGame(updatedGame);
-        },
-      )
-      .on(
-        "postgres_changes",
-        {
-          event: "INSERT",
-          schema: "public",
-          table: "player",
-          filter: `game_id=eq.${gameData.code}`,
-        },
-        async () => {
-          console.log("Player table changed");
-          const updatedGame = await getGame(gameData.code);
-          setCurrentGame(updatedGame);
-        },
-      )
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, [gameData.code]);
+    setOrigin(window.location.origin);
+  }, []);
 
   return (
-    <div className="flex min-h-screen bg-gray-900 text-white">
-      <div className="w-64 bg-gray-800 p-6">
-        <div>
-          <h1 className="text-xl font-bold">Game: {currentGame.code}</h1>
-          <p className="mt-2 text-gray-300">
-            Players: {currentGame.players.length}
-          </p>
-          <QRCode
-            value={`${origin}/join/${currentGame.code}`}
-            size={300}
-            className="mx-auto mb-4"
-          />
+    <div className="min-h-screen bg-gradient-to-b from-green-50 to-amber-50">
+      <div className="fixed flex h-full flex-col justify-between p-6">
+        <div className="space-y-1">
+          <h1 className="font-display text-4xl font-bold text-emerald-800">
+            Slurkeboksen
+          </h1>
+          <h2 className="text-xl font-bold text-emerald-800">
+            Game: {gameData.code}
+          </h2>
+          <p className="text-emerald-700">Players: {gameData.players.length}</p>
+        </div>
+
+        <div className="space-y-4">
+          {origin && (
+            <>
+              <p className="text-center text-emerald-700">
+                Scan to join the game
+              </p>
+              <QRCode
+                value={`${origin}/join/${gameData.code}`}
+                className="mx-auto w-fit rounded-full shadow-lg"
+              />
+            </>
+          )}
         </div>
       </div>
 
-      <div
-        className={`flex w-full flex-col ${!currentGame.is_started ? "pt-16" : "items-center justify-center"}`}
-      >
-        <div className="mx-auto w-full max-w-4xl px-6">
-          {currentGame.is_started ? (
-            <GameInProgress
-              gameState={currentGame}
-              initialState={gameState}
-              theme="dark"
-            />
-          ) : (
-            <div className="flex flex-col gap-16">
-              <div className="text-center">
-                <WaitingForGameStart />
-              </div>
-              <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
-                {currentGame.players.map((player) => (
-                  <Card key={player.id} className="border-gray-700 bg-gray-800">
-                    <CardContent className="flex items-center gap-3 p-4">
-                      <PlayerAvatar
-                        imageUrl={player.image_url}
-                        playerName={player.name}
-                      />
-                      <span className="truncate font-medium text-white">
-                        {player.name}
-                      </span>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
+      <div className="flex min-h-screen w-full items-center justify-center px-8">
+        <GameView
+          gameState={gameData}
+          initialState={gameState}
+          theme="light"
+          isChromecast={true}
+        />
       </div>
     </div>
   );

@@ -51,10 +51,10 @@ const Roulette = ({ names, winner, theme = "light" }: RouletteProps) => {
   const textColor = theme === "dark" ? "text-white" : "text-emerald-800";
 
   return (
-    <div className="relative flex min-h-[600px] flex-col items-center justify-center py-8">
+    <div className="relative flex flex-col items-center justify-center">
       <audio id="audioClip" src="/tick.mp3" />
       <motion.h1
-        className={`mb-8 text-center font-display text-3xl font-bold ${showWinner ? textColor : "text-transparent"}`}
+        className={`text-center font-display text-3xl font-bold ${showWinner ? textColor : "text-transparent"}`}
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
@@ -62,7 +62,7 @@ const Roulette = ({ names, winner, theme = "light" }: RouletteProps) => {
         {winner.name} is the winner!
       </motion.h1>
 
-      <div className="relative h-[500px] w-full max-w-[1000px]">
+      <div className="relative mb-20 h-[300px] w-full max-w-[1000px]">
         <div className="absolute inset-0 flex items-center justify-center">
           <div className="size-full" style={{ perspective: "2000px" }}>
             <motion.div
