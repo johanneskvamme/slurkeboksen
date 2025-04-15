@@ -79,17 +79,17 @@ export type Database = {
         Row: {
           game_id: string
           id: number
-          name: string | null
+          name: string
         }
         Insert: {
           game_id: string
           id?: number
-          name?: string | null
+          name: string
         }
         Update: {
           game_id?: string
           id?: number
-          name?: string | null
+          name?: string
         }
         Relationships: []
       }

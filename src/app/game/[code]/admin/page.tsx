@@ -17,7 +17,7 @@ export default async function AdminPageWrapper({
   return (
     <AdminPage
       gameState={gameState}
-      groupTags={groups.map((group) => group.name)}
+      groupTags={groups?.map((group) => group.name) ?? []}
     />
   );
 }
