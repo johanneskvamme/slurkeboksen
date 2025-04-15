@@ -62,7 +62,7 @@ const Roulette = ({ names, winner, theme = "light" }: RouletteProps) => {
         {winner.name} is the winner!
       </motion.h1>
 
-      <div className="relative mb-20 h-[300px] w-full max-w-[1000px]">
+      <div className="relative h-[300px] w-full max-w-[1000px]">
         <div className="absolute inset-0 flex items-center justify-center">
           <div className="size-full" style={{ perspective: "2000px" }}>
             <motion.div

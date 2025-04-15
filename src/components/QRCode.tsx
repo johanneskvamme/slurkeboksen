@@ -24,8 +24,8 @@ export function QRCode({ value, size = 200, className }: QRCodeProps) {
     const options: Partial<Options> = {
       shape: "circle",
       type: "svg",
-      width: 200,
-      height: 200,
+      width: size,
+      height: size,
       margin: 0,
       data: value,
       image: "/aslak.jpeg",
@@ -61,7 +61,7 @@ export function QRCode({ value, size = 200, className }: QRCodeProps) {
         qrRef.current.innerHTML = "";
       }
     };
-  }, [value, size]);
+  }, [size, value]);
 
   return <div ref={qrRef} className={className} />;
 }
