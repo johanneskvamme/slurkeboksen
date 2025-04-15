@@ -4,242 +4,303 @@ export type Json =
   | boolean
   | null
   | { [key: string]: Json | undefined }
-  | Json[];
+  | Json[]
 
 export type Database = {
   public: {
     Tables: {
       event: {
         Row: {
-          game_id: string | null;
-          id: number;
-          player_id: string | null;
-          timestamp: string | null;
-          event_data: Json | null;
-          type: string | null;
-        };
+          event_data: Json | null
+          game_id: string | null
+          id: number
+          player_id: string | null
+          timestamp: string | null
+          type: string | null
+        }
         Insert: {
-          game_id?: string | null;
-          id?: number;
-          player_id?: string | null;
-          timestamp?: string | null;
-          event_data?: Json | null;
-          type?: string | null;
-        };
+          event_data?: Json | null
+          game_id?: string | null
+          id?: number
+          player_id?: string | null
+          timestamp?: string | null
+          type?: string | null
+        }
         Update: {
-          game_id?: string | null;
-          id?: number;
-          player_id?: string | null;
-          timestamp?: string | null;
-          event_data?: Json | null;
-          type?: string | null;
-        };
+          event_data?: Json | null
+          game_id?: string | null
+          id?: number
+          player_id?: string | null
+          timestamp?: string | null
+          type?: string | null
+        }
         Relationships: [
           {
-            foreignKeyName: "event_game_id_fkey";
-            columns: ["game_id"];
-            isOneToOne: false;
-            referencedRelation: "game";
-            referencedColumns: ["id"];
+            foreignKeyName: "event_game_id_fkey"
+            columns: ["game_id"]
+            isOneToOne: false
+            referencedRelation: "game"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "event_player_id_fkey";
-            columns: ["player_id"];
-            isOneToOne: false;
-            referencedRelation: "player";
-            referencedColumns: ["id"];
+            foreignKeyName: "event_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "player"
+            referencedColumns: ["id"]
           },
-        ];
-      };
+        ]
+      }
       game: {
         Row: {
-          created_at: string | null;
-          id: string;
-          is_started: boolean | null;
-          max_interval: number;
-          min_interval: number;
-        };
+          created_at: string | null
+          id: string
+          is_started: boolean | null
+          max_interval: number
+          min_interval: number
+        }
         Insert: {
-          created_at?: string | null;
-          id: string;
-          is_started?: boolean | null;
-          max_interval: number;
-          min_interval: number;
-        };
+          created_at?: string | null
+          id: string
+          is_started?: boolean | null
+          max_interval: number
+          min_interval: number
+        }
         Update: {
-          created_at?: string | null;
-          id?: string;
-          is_started?: boolean | null;
-          max_interval?: number;
-          min_interval?: number;
-        };
-        Relationships: [];
-      };
+          created_at?: string | null
+          id?: string
+          is_started?: boolean | null
+          max_interval?: number
+          min_interval?: number
+        }
+        Relationships: []
+      }
+      group: {
+        Row: {
+          game_id: string
+          id: number
+          name: string | null
+        }
+        Insert: {
+          game_id: string
+          id?: number
+          name?: string | null
+        }
+        Update: {
+          game_id?: string
+          id?: number
+          name?: string | null
+        }
+        Relationships: []
+      }
+      group_user: {
+        Row: {
+          group_id: number
+          id: number
+          player_id: string
+        }
+        Insert: {
+          group_id: number
+          id?: number
+          player_id: string
+        }
+        Update: {
+          group_id?: number
+          id?: number
+          player_id?: string
+        }
+        Relationships: []
+      }
       player: {
         Row: {
-          created_at: string | null;
-          game_id: string | null;
-          id: string;
-          name: string;
-          image_url: string | null;
-        };
+          created_at: string | null
+          game_id: string | null
+          id: string
+          image_url: string | null
+          name: string
+        }
         Insert: {
-          created_at?: string | null;
-          game_id?: string | null;
-          id: string;
-          name: string;
-          image_url?: string | null;
-        };
+          created_at?: string | null
+          game_id?: string | null
+          id: string
+          image_url?: string | null
+          name: string
+        }
         Update: {
-          created_at?: string | null;
-          game_id?: string | null;
-          id?: string;
-          name?: string;
-          image_url?: string | null;
-        };
+          created_at?: string | null
+          game_id?: string | null
+          id?: string
+          image_url?: string | null
+          name?: string
+        }
         Relationships: [
           {
-            foreignKeyName: "player_game_id_fkey";
-            columns: ["game_id"];
-            isOneToOne: false;
-            referencedRelation: "game";
-            referencedColumns: ["id"];
+            foreignKeyName: "player_game_id_fkey"
+            columns: ["game_id"]
+            isOneToOne: false
+            referencedRelation: "game"
+            referencedColumns: ["id"]
           },
-        ];
-      };
+        ]
+      }
       scheduled_events: {
         Row: {
-          id: number;
-          created_at: string;
-          ready_at: string;
-          processed_at: string | null;
-          event_data: Json;
-        };
+          created_at: string
+          event_data: Json | null
+          id: number
+          processed_at: string | null
+          ready_at: string | null
+        }
         Insert: {
-          id?: number;
-          created_at?: string;
-          ready_at: string;
-          processed_at?: string | null;
-          event_data: Json;
-        };
+          created_at?: string
+          event_data?: Json | null
+          id?: number
+          processed_at?: string | null
+          ready_at?: string | null
+        }
         Update: {
-          id?: number;
-          created_at?: string;
-          ready_at?: string;
-          processed_at?: string | null;
-          event_data?: Json;
-        };
-        Relationships: [];
-      };
-    };
+          created_at?: string
+          event_data?: Json | null
+          id?: number
+          processed_at?: string | null
+          ready_at?: string | null
+        }
+        Relationships: []
+      }
+    }
     Views: {
-      [_ in never]: never;
-    };
+      [_ in never]: never
+    }
     Functions: {
-      [_ in never]: never;
-    };
+      check_scheduled_events: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      cleanup_old_job_run_details: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      cleanup_old_unstarted_games: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+    }
     Enums: {
-      [_ in never]: never;
-    };
+      [_ in never]: never
+    }
     CompositeTypes: {
-      [_ in never]: never;
-    };
-  };
-};
+      [_ in never]: never
+    }
+  }
+}
 
-type PublicSchema = Database[Extract<keyof Database, "public">];
+type DefaultSchema = Database[Extract<keyof Database, "public">]
 
 export type Tables<
-  PublicTableNameOrOptions extends
-    | keyof (PublicSchema["Tables"] & PublicSchema["Views"])
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
     | { schema: keyof Database },
-  TableName extends PublicTableNameOrOptions extends { schema: keyof Database }
-    ? keyof (Database[PublicTableNameOrOptions["schema"]]["Tables"] &
-        Database[PublicTableNameOrOptions["schema"]]["Views"])
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof Database
+  }
+    ? keyof (Database[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        Database[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
     : never = never,
-> = PublicTableNameOrOptions extends { schema: keyof Database }
-  ? (Database[PublicTableNameOrOptions["schema"]]["Tables"] &
-      Database[PublicTableNameOrOptions["schema"]]["Views"])[TableName] extends {
-      Row: infer R;
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof Database }
+  ? (Database[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      Database[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
     }
     ? R
     : never
-  : PublicTableNameOrOptions extends keyof (PublicSchema["Tables"] &
-        PublicSchema["Views"])
-    ? (PublicSchema["Tables"] &
-        PublicSchema["Views"])[PublicTableNameOrOptions] extends {
-        Row: infer R;
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R
       }
       ? R
       : never
-    : never;
+    : never
 
 export type TablesInsert<
-  PublicTableNameOrOptions extends
-    | keyof PublicSchema["Tables"]
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
     | { schema: keyof Database },
-  TableName extends PublicTableNameOrOptions extends { schema: keyof Database }
-    ? keyof Database[PublicTableNameOrOptions["schema"]]["Tables"]
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof Database
+  }
+    ? keyof Database[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
     : never = never,
-> = PublicTableNameOrOptions extends { schema: keyof Database }
-  ? Database[PublicTableNameOrOptions["schema"]]["Tables"][TableName] extends {
-      Insert: infer I;
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof Database }
+  ? Database[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
     }
     ? I
     : never
-  : PublicTableNameOrOptions extends keyof PublicSchema["Tables"]
-    ? PublicSchema["Tables"][PublicTableNameOrOptions] extends {
-        Insert: infer I;
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I
       }
       ? I
       : never
-    : never;
+    : never
 
 export type TablesUpdate<
-  PublicTableNameOrOptions extends
-    | keyof PublicSchema["Tables"]
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
     | { schema: keyof Database },
-  TableName extends PublicTableNameOrOptions extends { schema: keyof Database }
-    ? keyof Database[PublicTableNameOrOptions["schema"]]["Tables"]
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof Database
+  }
+    ? keyof Database[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
     : never = never,
-> = PublicTableNameOrOptions extends { schema: keyof Database }
-  ? Database[PublicTableNameOrOptions["schema"]]["Tables"][TableName] extends {
-      Update: infer U;
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof Database }
+  ? Database[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
     }
     ? U
     : never
-  : PublicTableNameOrOptions extends keyof PublicSchema["Tables"]
-    ? PublicSchema["Tables"][PublicTableNameOrOptions] extends {
-        Update: infer U;
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U
       }
       ? U
       : never
-    : never;
+    : never
 
 export type Enums<
-  PublicEnumNameOrOptions extends
-    | keyof PublicSchema["Enums"]
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
     | { schema: keyof Database },
-  EnumName extends PublicEnumNameOrOptions extends { schema: keyof Database }
-    ? keyof Database[PublicEnumNameOrOptions["schema"]]["Enums"]
+  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof Database
+  }
+    ? keyof Database[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
     : never = never,
-> = PublicEnumNameOrOptions extends { schema: keyof Database }
-  ? Database[PublicEnumNameOrOptions["schema"]]["Enums"][EnumName]
-  : PublicEnumNameOrOptions extends keyof PublicSchema["Enums"]
-    ? PublicSchema["Enums"][PublicEnumNameOrOptions]
-    : never;
+> = DefaultSchemaEnumNameOrOptions extends { schema: keyof Database }
+  ? Database[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+    : never
 
 export type CompositeTypes<
   PublicCompositeTypeNameOrOptions extends
-    | keyof PublicSchema["CompositeTypes"]
+    | keyof DefaultSchema["CompositeTypes"]
     | { schema: keyof Database },
   CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
-    schema: keyof Database;
+    schema: keyof Database
   }
     ? keyof Database[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
     : never = never,
 > = PublicCompositeTypeNameOrOptions extends { schema: keyof Database }
   ? Database[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
-  : PublicCompositeTypeNameOrOptions extends keyof PublicSchema["CompositeTypes"]
-    ? PublicSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
-    : never;
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+    : never
+
+export const Constants = {
+  public: {
+    Enums: {},
+  },
+} as const
