@@ -22,7 +22,9 @@ export default function GameView({
   theme = "light",
   isChromecast = false,
 }: GameViewProps) {
-  const [currentState, setCurrentState] = useState<GameState | null>(initialState);
+  const [currentState, setCurrentState] = useState<GameState | null>(
+    initialState,
+  );
   const [localPlayers, setLocalPlayers] = useState(gameState.players);
   const [origin, setOrigin] = useState<string | null>(null);
 
@@ -107,7 +109,9 @@ export default function GameView({
                     size={200}
                     className="mx-auto mb-2 rounded-xl bg-white p-4 shadow-lg"
                   />
-                  <p className="text-sm text-emerald-700">Scan to join the game</p>
+                  <p className="text-sm text-emerald-700">
+                    Scan to join the game
+                  </p>
                 </div>
               </div>
             )}
@@ -144,7 +148,10 @@ export default function GameView({
     );
   }
 
-  if (currentState?.type === "IDLE" || currentState?.type === "WAITING_FOR_NEXT_DRAW") {
+  if (
+    currentState?.type === "IDLE" ||
+    currentState?.type === "WAITING_FOR_NEXT_DRAW"
+  ) {
     return <RandomLoadingMessage />;
   }
 
@@ -158,4 +165,4 @@ export default function GameView({
       />
     </div>
   );
-} 
+}

@@ -52,7 +52,6 @@ export default function JoinForm({ gameCode }: JoinFormProps) {
     }
   };
 
-  console.log({ imageUrl });
   return (
     <div className="space-y-6">
       {showCamera ? (
