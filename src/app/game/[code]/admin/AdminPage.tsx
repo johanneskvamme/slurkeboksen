@@ -1,9 +1,11 @@
 "use client";
 
 import { leaveGame, updateGameSettings } from "@/app/actions/game";
+import { addGroup, deleteGroup } from "@/app/actions/group";
 import { PlayerAvatar } from "@/components/PlayerAvatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { Chip } from "@/components/ui/chip";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { createClient } from "@/lib/supabase/client";
@@ -13,13 +15,15 @@ import { useEffect, useState } from "react";
 
 interface AdminPageProps {
   gameState: Game;
+  groupTags: string[];
 }
 
-export default function AdminPage({ gameState }: AdminPageProps) {
+export default function AdminPage({ gameState, groupTags }: AdminPageProps) {
   const [players, setPlayers] = useState<Player[]>(gameState.players);
   const [minTime, setMinTime] = useState(gameState.min_interval);
   const [maxTime, setMaxTime] = useState(gameState.max_interval);
   const [isDirty, setIsDirty] = useState(false);
+  const [tagError, setTagError] = useState<string | null>(null);
   const router = useRouter();
 
   useEffect(() => {
@@ -173,6 +177,34 @@ export default function AdminPage({ gameState }: AdminPageProps) {
                 className="border-emerald-900 bg-white font-body text-emerald-900 placeholder:text-emerald-900 focus:border-emerald-900 focus:ring-emerald-900"
               />
             </div>
+            <Input
+              type="text"
+              placeholder="Add a group tag, press enter to submit"
+              className="border-emerald-900 bg-white font-body text-emerald-900 placeholder:text-emerald-900 focus:border-emerald-900 focus:ring-emerald-900"
+              onKeyUp={async (e) => {
+                if (e.key === "Enter") {
+                  const target = e.currentTarget;
+                  const error = await addGroup(gameState.code, target.value);
+                  if (error) {
+                    setTagError(error.message);
+                  } else {
+                    setTagError(null);
+                  }
+                  target.value = "";
+                }
+              }}
+            />
+            <div className="flex flex-wrap gap-2">
+              {groupTags.map((tag) => (
+                <Chip
+                  key={tag}
+                  onRemove={() => deleteGroup(gameState.code, tag)}
+                >
+                  {tag}
+                </Chip>
+              ))}
+            </div>
+            {tagError && <div className="text-red-500">{tagError}</div>}
 
             <div className="flex gap-2">
               <Button
