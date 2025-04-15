@@ -36,20 +36,22 @@ export const GameWrapper: FC<GameWrapperProps> = ({
               Slurkeboksen
             </h1>
             <div className="absolute right-0 top-1/2 flex -translate-y-1/2 items-center">
-              <div className="flex items-center gap-1 rounded-full bg-amber-100 px-3 py-1 shadow-sm">
-                <Image
-                  src={"/slurpcoin.png"}
-                  width={5}
-                  height={5}
-                  alt="Slurpcoin"
+              {player && (
+                <div className="flex items-center gap-1 rounded-full bg-amber-100 px-3 py-1 shadow-sm">
+                  <Image
+                    src={"/slurpcoin.png"}
+                    width={5}
+                    height={5}
+                    alt="Slurpcoin"
                   className="h-6 w-auto drop-shadow-lg"
                   priority
                   quality={5}
                 />
                 <span className="font-mono font-bold text-amber-900">
                   {drinkCount} Slurpcoin
-                </span>
-              </div>
+                  </span>
+                </div>
+              )}
             </div>
           </div>
           <div className="flex w-full items-center justify-between rounded-xl bg-white p-4 shadow-lg">
