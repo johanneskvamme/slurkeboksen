@@ -14,6 +14,7 @@ export default async function GamePage({
   const gameState = await getGame(code);
 
   const currentUserId = (await cookies()).get("currentUserId")?.value;
+  
 
   const [player, drinkCount] = await Promise.all([
     getPlayer(currentUserId),
@@ -22,6 +23,10 @@ export default async function GamePage({
 
   if (!gameState) {
     return <div>Game not found</div>;
+  }
+
+  if (!player) {
+    return <div>Player not found</div>;
   }
 
   return (

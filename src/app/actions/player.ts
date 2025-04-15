@@ -3,7 +3,11 @@
 import { createClient } from "@/lib/supabase/server";
 import { Player } from "@/types/game";
 
-export async function getPlayer(playerId: string): Promise<Player | null> {
+export async function getPlayer(playerId: string | undefined): Promise<Player | null> {
+  if (!playerId) {
+    return null;
+  }
+
   const supabase = await createClient();
   const { data } = await supabase
     .from("player")
@@ -16,8 +20,12 @@ export async function getPlayer(playerId: string): Promise<Player | null> {
 
 export async function getPlayerDrinkCount(
   gameId: string,
-  playerId: string
+  playerId: string | undefined
 ): Promise<number> {
+  if (!playerId) {
+    return 0;
+  }
+
   const supabase = await createClient();
   const { count } = await supabase
     .from("event")
