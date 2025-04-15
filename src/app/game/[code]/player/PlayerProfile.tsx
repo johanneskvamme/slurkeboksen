@@ -13,6 +13,9 @@ import { useRouter } from "next/navigation";
 import { Group } from "@/types/group";
 import { Chip } from "@/components/ui/chip";
 import { joinGroup } from "@/app/actions/group";
+import { getPlayerDrinkCount } from "@/app/actions/player";
+import { DrinkAnimation } from "../../../../components/DrinkAnimation";
+import { AnimatePresence } from "framer-motion";
 
 interface PlayerProfileProps {
   player: Player;
@@ -25,12 +28,14 @@ interface PlayerProfileProps {
 export function PlayerProfile({
   player: initialPlayer,
   gameCode,
-  drinkCount,
   groups,
   currentUserGroups,
+  drinkCount: initialDrinkCount,
 }: PlayerProfileProps) {
   const [showCamera, setShowCamera] = useState(false);
   const [player, setPlayer] = useState(initialPlayer);
+  const [drinkCount, setDrinkCount] = useState(initialDrinkCount);
+  const [showDrinkAnimation, setShowDrinkAnimation] = useState(false);
   const router = useRouter();
 
   const { handleImageUpload, isUploading } = usePlayerImageUpload({
@@ -65,6 +70,36 @@ export function PlayerProfile({
       supabase.removeChannel(channel);
     };
   }, [player.id]);
+
+  useEffect(() => {
+    const supabase = createClient();
+
+    const channel = supabase
+      .channel(`drink_count_${player.id}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "event",
+          filter: `player_id=eq.${player.id}`,
+        },
+        async () => {
+
+          const drinkCount = await getPlayerDrinkCount(gameCode, player.id);
+          setDrinkCount(drinkCount);
+          setShowDrinkAnimation(true);
+          setTimeout(() => {
+            setShowDrinkAnimation(false);
+          }, 6000);
+        },
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [gameCode, player.id]);
 
   const handleTakePhoto = () => {
     setShowCamera(true);
@@ -112,6 +147,11 @@ export function PlayerProfile({
             </div>
           </CardContent>
         </Card>
+        <AnimatePresence mode="wait" initial={false}>
+          {showDrinkAnimation && (
+            <DrinkAnimation key="drink-animation" />
+          )}
+        </AnimatePresence>
 
         <div className="my-8 flex flex-col items-center">
           <h1 className="mb-4 font-display text-4xl font-bold text-emerald-800">

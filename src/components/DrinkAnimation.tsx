@@ -1,0 +1,43 @@
+import { motion } from "framer-motion";
+
+export function DrinkAnimation() {
+  return (
+    <motion.div
+      initial={{ scale: 0, opacity: 0 }}
+      animate={{ scale: 1, opacity: 1 }}
+      exit={{ scale: 0, opacity: 0 }}
+      transition={{ duration: 0.3 }}
+      className="fixed left-0 top-0 z-[100] flex h-screen w-screen items-center justify-center bg-black/20 backdrop-blur-sm"
+    >
+      <motion.div
+        className="relative"
+        initial={{ rotate: -10 }}
+        animate={{ rotate: 10 }}
+        transition={{
+          repeat: Infinity,
+          repeatType: "reverse",
+          duration: 0.5,
+        }}
+      >
+        <motion.h1
+          className="text-8xl font-bold text-red-500 drop-shadow-lg"
+          style={{
+            textShadow: "0 0 10px rgba(255,0,0,0.5)",
+          }}
+        >
+          DRINK!
+        </motion.h1>
+        <motion.div
+          className="absolute -inset-4 bg-red-500/20 blur-3xl"
+          initial={{ scale: 0.5 }}
+          animate={{ scale: 1.5 }}
+          transition={{
+            repeat: Infinity,
+            repeatType: "reverse",
+            duration: 1,
+          }}
+        />
+      </motion.div>
+    </motion.div>
+  );
+} 
