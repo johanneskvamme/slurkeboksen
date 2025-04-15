@@ -26,7 +26,7 @@ const loadingMessages = [
   "Rewiring the jukebox to only play Pitbull.",
   "Replacing your hangover with a haunted memory.",
   "Mixing drinks and summoning spirits—literally.",
-  "Consulting the vibes oracle (she’s drunk).",
+  "Consulting the vibes oracle (she's drunk).",
   "Downloading the chaos cocktail... it bites.",
   "Distracting the bartender with interpretive dance.",
   "Using cocktail umbrellas as tiny weapons.",
@@ -35,35 +35,28 @@ const loadingMessages = [
 ];
 
 const RandomLoadingMessage = () => {
-  const [message, setMessage] = useState(loadingMessages[0]);
+  const [messageIndex, setMessageIndex] = useState(0);
 
   useEffect(() => {
     const interval = setInterval(() => {
-      setMessage((prevMessage) => {
-        const currentIndex = loadingMessages.indexOf(prevMessage);
-        const nextIndex = (currentIndex + 1) % loadingMessages.length;
-        return loadingMessages[nextIndex];
-      });
-    }, 6000);
-
+      setMessageIndex((i) => i + 1);
+    }, 10000);
     return () => clearInterval(interval);
   }, []);
 
   return (
-    <div className="flex min-h-[200px] items-center justify-center">
-      <AnimatePresence mode="wait">
-        <motion.div
-          key={message}
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -10 }}
-          transition={{ duration: 0.3 }}
-          className="text-center text-2xl font-medium italic text-gray-400 md:text-3xl"
-        >
-          {message}
-        </motion.div>
-      </AnimatePresence>
-    </div>
+    <AnimatePresence mode="wait">
+      <motion.div
+        key={messageIndex}
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: -10 }}
+        transition={{ duration: 0.3 }}
+        className="text-center text-2xl font-medium italic text-gray-400 md:text-3xl"
+      >
+        {loadingMessages[messageIndex]}
+      </motion.div>
+    </AnimatePresence>
   );
 };
 

@@ -60,8 +60,8 @@ export const ChromeCastGameView: FC<GameViewProps> = ({
   }, [gameData.code]);
 
   return (
-    <div className="min-h-screen bg-gray-900 text-white">
-      <div className="absolute left-0 top-0 h-full w-64 bg-gray-800 p-6">
+    <div className="flex min-h-screen bg-gray-900 text-white">
+      <div className="w-64 bg-gray-800 p-6">
         <div>
           <h1 className="text-xl font-bold">Game: {currentGame.code}</h1>
           <p className="mt-2 text-gray-300">
@@ -76,7 +76,7 @@ export const ChromeCastGameView: FC<GameViewProps> = ({
       </div>
 
       <div
-        className={`flex min-h-screen flex-col ${!currentGame.is_started ? "pt-16" : "items-center justify-center"}`}
+        className={`flex w-full flex-col ${!currentGame.is_started ? "pt-16" : "items-center justify-center"}`}
       >
         <div className="mx-auto w-full max-w-4xl px-6">
           {currentGame.is_started ? (

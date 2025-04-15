@@ -1,7 +1,7 @@
 "use client";
 
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 
 interface PlayerAvatarProps {
   imageUrl: string | null;
@@ -35,8 +35,15 @@ export function PlayerAvatar({
     xxl: "h-24 w-24 text-xl",
   };
 
-  // Get background color based on player ID
-  const getBackgroundColor = () => {
+  // Get first letter of name for fallback
+  const initial = playerName?.charAt(0)?.toUpperCase() || "?";
+
+  // Prepare URL with additional parameters for proper caching behavior
+  const urlIsDataUrl = imageUrl?.startsWith("data:");
+  const processedUrl =
+    imageUrl && !urlIsDataUrl ? `${imageUrl}?w=100&q=75` : imageUrl;
+
+  const playerColor = useMemo(() => {
     const colors = [
       "bg-red-500",
       "bg-blue-500",
@@ -48,22 +55,8 @@ export function PlayerAvatar({
       "bg-teal-500",
       "bg-orange-500",
     ];
-
-    // Use player name to select a consistent color
-    const colorIndex =
-      playerName.split("").reduce((acc, char) => acc + char.charCodeAt(0), 0) %
-      colors.length;
-
-    return colors[colorIndex];
-  };
-
-  // Get first letter of name for fallback
-  const initial = playerName?.charAt(0)?.toUpperCase() || "?";
-
-  // Prepare URL with additional parameters for proper caching behavior
-  const urlIsDataUrl = imageUrl?.startsWith("data:");
-  const processedUrl =
-    imageUrl && !urlIsDataUrl ? `${imageUrl}?w=100&q=75` : imageUrl;
+    return colors[Math.floor(Math.random() * colors.length)];
+  }, []);
 
   return (
     <Avatar className={`${sizeClasses[size]} ${className}`} title={playerName}>
@@ -77,7 +70,10 @@ export function PlayerAvatar({
           height={100}
         />
       )}
-      <AvatarFallback className={`${getBackgroundColor()} text-white`}>
+      <AvatarFallback
+        className={`${playerColor} text-white`}
+        suppressHydrationWarning
+      >
         {initial}
       </AvatarFallback>
     </Avatar>
