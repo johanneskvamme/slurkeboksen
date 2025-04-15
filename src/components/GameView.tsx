@@ -69,6 +69,19 @@ export default function GameView({
           );
         },
       )
+      .on(
+        "postgres_changes",
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "player",
+          filter: `game_id=eq.${gameState.code}`,
+        },
+        (payload) => {
+          const newPlayer = payload.new as Game["players"][0];
+          setLocalPlayers((prevPlayers) => [...prevPlayers, newPlayer]);
+        },
+      )
       .subscribe();
 
     return () => {
