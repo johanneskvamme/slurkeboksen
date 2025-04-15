@@ -7,7 +7,7 @@ export function DrinkAnimation() {
       animate={{ scale: 1, opacity: 1 }}
       exit={{ scale: 0, opacity: 0 }}
       transition={{ duration: 0.3 }}
-      className="fixed left-0 top-0 z-[100] flex h-screen w-screen items-center justify-center bg-black/20 backdrop-blur-sm"
+      className="fixed left-0 top-0 z-[100] flex h-screen-mobile w-screen items-center justify-center bg-black/20 backdrop-blur-sm"
     >
       <motion.div
         className="relative"

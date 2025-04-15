@@ -28,7 +28,7 @@ export const GameWrapper: FC<GameWrapperProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-green-50 to-amber-50">
+    <div className="min-h-screen-mobile bg-gradient-to-b from-green-50 to-amber-50">
       <div className="container mx-auto max-w-4xl p-4">
         <div className="mb-8 flex flex-col items-center">
           <div className="relative mb-4 flex w-full justify-center">
@@ -43,12 +43,12 @@ export const GameWrapper: FC<GameWrapperProps> = ({
                     width={5}
                     height={5}
                     alt="Slurpcoin"
-                  className="h-6 w-auto drop-shadow-lg"
-                  priority
-                  quality={5}
-                />
-                <span className="font-mono font-bold text-amber-900">
-                  {drinkCount} Slurpcoin
+                    className="h-6 w-auto drop-shadow-lg"
+                    priority
+                    quality={5}
+                  />
+                  <span className="font-mono font-bold text-amber-900">
+                    {drinkCount} Slurpcoin
                   </span>
                 </div>
               )}

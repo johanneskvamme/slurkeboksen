@@ -98,7 +98,7 @@ export default function GameView({
 
   if (!gameState.is_started) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-green-50 to-amber-50">
+      <div className="min-h-screen-mobile bg-gradient-to-b from-green-50 to-amber-50">
         <div className="container mx-auto p-4">
           <div className="space-y-6">
             {!isChromecast && origin && (

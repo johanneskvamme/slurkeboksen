@@ -106,7 +106,7 @@ export function PlayerProfile({
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-green-50 to-amber-50">
+    <div className="min-h-screen-mobile bg-gradient-to-b from-green-50 to-amber-50">
       <div className="container mx-auto max-w-md p-4">
         <div className="mb-8 flex flex-col items-center">
           <h1 className="mb-4 font-display text-4xl font-bold text-emerald-800">
