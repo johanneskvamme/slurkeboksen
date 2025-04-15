@@ -29,7 +29,7 @@ export async function addGroup(gameCode: string, groupName: string) {
     game_id: gameCode,
     name: groupName,
   });
-  revalidatePath(`/game/${gameCode}`);
+  revalidatePath(`/game/${gameCode}/admin`);
   return error;
 }
 
@@ -40,7 +40,7 @@ export async function deleteGroup(gameCode: string, groupName: string) {
     .delete()
     .eq("game_id", gameCode)
     .eq("name", groupName);
-  revalidatePath(`/game/${gameCode}`);
+  revalidatePath(`/game/${gameCode}/admin`);
   return data;
 }
 
@@ -68,6 +68,6 @@ export async function joinGroup(
     group_id: groupId,
     player_id: userId,
   });
-  revalidatePath(`/game/${gameCode}`);
+  revalidatePath(`/game/${gameCode}/player`);
   return error;
 }
