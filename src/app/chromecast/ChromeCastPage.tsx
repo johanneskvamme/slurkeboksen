@@ -60,6 +60,14 @@ export function ChromeCastPage() {
   // Check for debug mode via URL parameter
   useEffect(() => {
     if (typeof window !== "undefined") {
+      const requestWakeLock = () => {
+        if (document.visibilityState === "visible") {
+          navigator.wakeLock.request("screen");
+        }
+      };
+      document.addEventListener("visibilitychange", requestWakeLock);
+      navigator.wakeLock.request("screen");
+
       const urlParams = new URLSearchParams(window.location.search);
       setShowDebug(urlParams.get("debug") === "true");
 
@@ -74,6 +82,7 @@ export function ChromeCastPage() {
 
       return () => {
         window.removeEventListener("keydown", handleKeyDown);
+        document.removeEventListener("visibilitychange", requestWakeLock);
       };
     }
   }, []);
