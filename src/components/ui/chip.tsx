@@ -14,9 +14,10 @@ export function Chip({
   onClick,
   ...props
 }: ChipProps) {
+  const paddingRight = onRemove ? "pr-1" : "pr-4";
   return (
     <Badge
-      className={cn(" flex items-center gap-1 pr-4 w-fit", className)}
+      className={cn(" flex items-center gap-1 w-fit", paddingRight, className)}
       {...props}
       onClick={onClick}
     >
