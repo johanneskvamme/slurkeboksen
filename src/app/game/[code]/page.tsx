@@ -25,10 +25,6 @@ export default async function GamePage({
     return <div>Game not found</div>;
   }
 
-  if (!player) {
-    return <div>Player not found</div>;
-  }
-
   return (
     <GameWrapper gameState={gameState} player={player} drinkCount={drinkCount}>
       {gameState.is_started ? (

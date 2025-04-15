@@ -9,7 +9,7 @@ import Image from "next/image";
 interface GameWrapperProps {
   children: React.ReactNode;
   gameState: Game;
-  player: Player;
+  player: Player | null;
   drinkCount: number;
 }
 

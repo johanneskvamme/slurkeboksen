@@ -8,7 +8,7 @@ import { Player } from "@/types/game";
 
 interface GameActionsProps {
   gameId: string;
-  player: Player;
+  player: Player | null;
   className?: string;
 }
 
@@ -24,6 +24,10 @@ export const GameActions: FC<GameActionsProps> = ({
   const handleCastingChange = (casting: boolean) => {
     setIsCasting(casting);
   };
+
+  if (!player) {
+    return null;
+  }
 
   return (
     <div className={`flex items-center justify-end space-x-3 ${className}`}>
