@@ -4,14 +4,21 @@ import { cn } from "@/lib/utils";
 
 interface ChipProps extends BadgeProps {
   onRemove?: () => void;
+  onClick?: () => void;
 }
 
-export function Chip({ children, className, onRemove, ...props }: ChipProps) {
-  console.log({ onRemove });
+export function Chip({
+  children,
+  className,
+  onRemove,
+  onClick,
+  ...props
+}: ChipProps) {
   return (
     <Badge
-      className={cn("flex items-center gap-1 pr-1 w-fit", className)}
+      className={cn(" flex items-center gap-1 pr-4 w-fit", className)}
       {...props}
+      onClick={onClick}
     >
       <span>{children}</span>
       {onRemove && (

@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Fredoka, Quicksand } from "next/font/google";
 import "./globals.css";
 import ServiceWorker from "@/components/ServiceWorker";
@@ -15,11 +15,14 @@ const quicksand = Quicksand({
   subsets: ["latin"],
 });
 
+export const viewport: Viewport = {
+  themeColor: "#000000",
+};
+
 export const metadata: Metadata = {
   title: "Slurkeboksen",
   description: "A box made for slurking",
   manifest: "/manifest.json",
-  themeColor: "#000000",
   viewport: {
     width: "device-width",
     initialScale: 1,

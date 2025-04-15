@@ -36,7 +36,9 @@ export async function joinGame(
     game_id: gameCode,
   });
 
-  (await cookies()).set("currentUserId", playerId);
+  (await cookies()).set(`currentUserId-${gameCode}`, playerId, {
+    maxAge: 43200,
+  });
 
   if (error) throw error;
 

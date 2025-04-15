@@ -13,10 +13,9 @@ export default async function GamePage({
   const { code } = await params;
   const gameState = await getGame(code);
 
-  const currentUserId = (await cookies()).get("currentUserId")?.value;
-  
+  const currentUserId = (await cookies()).get(`currentUserId-${code}`)?.value;
 
-  const [player, drinkCount] = currentUserId 
+  const [player, drinkCount] = currentUserId
     ? await Promise.all([
         getPlayer(currentUserId),
         getPlayerDrinkCount(code, currentUserId),

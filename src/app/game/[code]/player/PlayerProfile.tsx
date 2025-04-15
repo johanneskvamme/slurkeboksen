@@ -10,17 +10,24 @@ import { usePlayerImageUpload } from "@/hooks/usePlayerImageUpload";
 import { Player } from "@/types/game";
 import { createClient } from "@/lib/supabase/client";
 import { useRouter } from "next/navigation";
+import { Group } from "@/types/group";
+import { Chip } from "@/components/ui/chip";
+import { joinGroup } from "@/app/actions/group";
 
 interface PlayerProfileProps {
   player: Player;
   gameCode: string;
   drinkCount: number;
+  groups: Group[];
+  currentUserGroups: Group[];
 }
 
 export function PlayerProfile({
   player: initialPlayer,
   gameCode,
   drinkCount,
+  groups,
+  currentUserGroups,
 }: PlayerProfileProps) {
   const [showCamera, setShowCamera] = useState(false);
   const [player, setPlayer] = useState(initialPlayer);
@@ -102,6 +109,38 @@ export function PlayerProfile({
                   {drinkCount}
                 </p>
               </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <div className="my-8 flex flex-col items-center">
+          <h1 className="mb-4 font-display text-4xl font-bold text-emerald-800">
+            Groups
+          </h1>
+        </div>
+        <Card>
+          <CardContent>
+            <h2 className="mt-4 font-display text-2xl font-bold text-emerald-800">
+              Your groups
+            </h2>
+            <div className="my-4 flex flex-row gap-2">
+              {currentUserGroups.map((group) => (
+                <Chip key={group.id}>{group.name}</Chip>
+              ))}
+            </div>
+
+            <h2 className="font-display text-2xl font-bold text-emerald-800">
+              Available groups
+            </h2>
+            <div className="mt-4 flex flex-row gap-2">
+              {groups.map((group) => (
+                <Chip
+                  key={group.id}
+                  onClick={() => joinGroup(gameCode, group.id, player.id)}
+                >
+                  {group.name}
+                </Chip>
+              ))}
             </div>
           </CardContent>
         </Card>
