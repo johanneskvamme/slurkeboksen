@@ -10,7 +10,6 @@ export interface Game {
   is_started: boolean;
   min_interval: number;
   max_interval: number;
-  next_draw_timestamp?: number;
 }
 
 export type GameState =

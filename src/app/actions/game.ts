@@ -45,15 +45,6 @@ export async function joinGame(
   return playerId;
 }
 
-function isEventWithDrawTime(data: unknown): data is { draw_time: string } {
-  return (
-    typeof data === "object" &&
-    data !== null &&
-    "draw_time" in data &&
-    typeof (data as { draw_time: unknown }).draw_time === "string"
-  );
-}
-
 export async function getGame(id: string): Promise<Game> {
   const supabase = await createClient();
 
@@ -75,27 +66,12 @@ export async function getGame(id: string): Promise<Game> {
 
   if (playerError) throw playerError;
 
-  // Get the most recent draw time from events
-  const { data: latestEvent } = await supabase
-    .from("event")
-    .select("*")
-    .eq("game_id", id)
-    .in("type", ["GAME_STARTED", "GAME_PROGRESS"])
-    .order("timestamp", { ascending: false })
-    .limit(1);
-
-  const eventData = latestEvent?.[0]?.event_data;
-  const drawTime = isEventWithDrawTime(eventData)
-    ? new Date(eventData.draw_time).getTime()
-    : undefined;
-
   return {
     code: game.id,
     min_interval: game.min_interval,
     max_interval: game.max_interval,
     is_started: game.is_started ?? false,
     players: players,
-    next_draw_timestamp: game.is_started ? drawTime : undefined,
   };
 }
 
