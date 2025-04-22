@@ -250,11 +250,15 @@ export default function AdminPage({ gameState, groupTags }: AdminPageProps) {
             <div className="flex gap-2">
               <Button
                 variant="outline"
-                className="flex-1 border-emerald-300 text-emerald-700 hover:bg-emerald-50 hover:text-emerald-800"
+                className={`flex-1 ${
+                  isDirty
+                    ? "border-red-300 text-red-700 hover:bg-red-50 hover:text-red-800"
+                    : "border-emerald-300 text-emerald-700 hover:bg-emerald-50 hover:text-emerald-800"
+                }`}
                 onClick={handleDiscardAndBack}
                 disabled={isSaving}
               >
-                Discard Changes
+                {isDirty ? "Discard Changes" : "Cancel"}
               </Button>
               <Button
                 className="flex-1 bg-emerald-800 text-white hover:bg-emerald-900"
