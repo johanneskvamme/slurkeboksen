@@ -47,6 +47,7 @@ export default function RootLayout({
         className={`${fredoka.variable} ${quicksand.variable}  antialiased`}
       >
         {children}
+        <ServiceWorker />
       </body>
     </html>
   );

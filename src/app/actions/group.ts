@@ -11,37 +11,48 @@ export async function getGroups(gameCode: string) {
   return data;
 }
 
-export async function addGroup(gameCode: string, groupName: string) {
-  if (groupName.length === 0) {
-    return new Error("Group name cannot be empty");
-  }
+export async function addGroups(gameCode: string, groupNames: string[]) {
+  if (groupNames.length === 0) return null;
 
   const supabase = await createClient();
-  const { data: alreadyExists } = await supabase
+
+  // Check for duplicates in the input
+  const uniqueGroups = [...new Set(groupNames)];
+
+  // Check for existing groups
+  const { data: existingGroups } = await supabase
     .from("group")
-    .select("*")
+    .select("name")
     .eq("game_id", gameCode)
-    .eq("name", groupName);
-  if (alreadyExists && alreadyExists.length > 0) {
-    return new Error("Group already exists");
+    .in("name", uniqueGroups);
+
+  if (existingGroups && existingGroups.length > 0) {
+    return new Error("Some groups already exist");
   }
-  const { error } = await supabase.from("group").insert({
-    game_id: gameCode,
-    name: groupName,
-  });
+
+  const { error } = await supabase.from("group").insert(
+    uniqueGroups.map((name) => ({
+      game_id: gameCode,
+      name,
+    })),
+  );
+
   revalidatePath(`/game/${gameCode}/admin`);
   return error;
 }
 
-export async function deleteGroup(gameCode: string, groupName: string) {
+export async function deleteGroups(gameCode: string, groupNames: string[]) {
+  if (groupNames.length === 0) return null;
+
   const supabase = await createClient();
-  const { data } = await supabase
+  const { error } = await supabase
     .from("group")
     .delete()
     .eq("game_id", gameCode)
-    .eq("name", groupName);
+    .in("name", groupNames);
+
   revalidatePath(`/game/${gameCode}/admin`);
-  return data;
+  return error;
 }
 
 export async function getCurrentUserGroups(gameCode: string, userId: string) {
@@ -70,4 +81,12 @@ export async function joinGroup(
   });
   revalidatePath(`/game/${gameCode}/player`);
   return error;
+}
+
+export async function addGroup(gameCode: string, groupName: string) {
+  return addGroups(gameCode, [groupName]);
+}
+
+export async function deleteGroup(gameCode: string, groupName: string) {
+  return deleteGroups(gameCode, [groupName]);
 }

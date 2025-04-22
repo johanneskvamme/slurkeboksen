@@ -1,7 +1,7 @@
 "use client";
 
 import { leaveGame, updateGameSettings } from "@/app/actions/game";
-import { addGroup, deleteGroup } from "@/app/actions/group";
+import { addGroups, deleteGroups } from "@/app/actions/group";
 import { PlayerAvatar } from "@/components/PlayerAvatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -24,6 +24,10 @@ export default function AdminPage({ gameState, groupTags }: AdminPageProps) {
   const [maxTime, setMaxTime] = useState(gameState.max_interval);
   const [isDirty, setIsDirty] = useState(false);
   const [tagError, setTagError] = useState<string | null>(null);
+  const [pendingTags, setPendingTags] = useState<string[]>(groupTags);
+  const [tagsToAdd, setTagsToAdd] = useState<string[]>([]);
+  const [tagsToRemove, setTagsToRemove] = useState<string[]>([]);
+  const [isSaving, setIsSaving] = useState(false);
   const router = useRouter();
 
   useEffect(() => {
@@ -82,8 +86,23 @@ export default function AdminPage({ gameState, groupTags }: AdminPageProps) {
   };
 
   const handleSaveAndBack = async () => {
-    await updateGameSettings(gameState.code, minTime, maxTime);
-    router.push(`/game/${gameState.code}`);
+    setIsSaving(true);
+    try {
+      await updateGameSettings(gameState.code, minTime, maxTime);
+
+      if (tagsToAdd.length > 0) {
+        await addGroups(gameState.code, tagsToAdd);
+      }
+
+      if (tagsToRemove.length > 0) {
+        await deleteGroups(gameState.code, tagsToRemove);
+      }
+
+      router.push(`/game/${gameState.code}`);
+    } catch (error) {
+      console.error("Error saving changes:", error);
+      setIsSaving(false);
+    }
   };
 
   const handleDiscardAndBack = () => {
@@ -92,6 +111,31 @@ export default function AdminPage({ gameState, groupTags }: AdminPageProps) {
 
   const handleKick = async (playerId: string) => {
     await leaveGame(gameState.code, playerId);
+  };
+
+  const handleTagAdd = (tag: string) => {
+    if (tag.length === 0) {
+      setTagError("Group name cannot be empty");
+      return;
+    }
+
+    if (pendingTags.includes(tag)) {
+      setTagError("Group already exists");
+      return;
+    }
+
+    setPendingTags((prev) => [...prev, tag]);
+    setTagsToAdd((prev) => [...prev, tag]);
+    setTagsToRemove((prev) => prev.filter((t) => t !== tag));
+    setIsDirty(true);
+    setTagError(null);
+  };
+
+  const handleTagRemove = (tag: string) => {
+    setPendingTags((prev) => prev.filter((t) => t !== tag));
+    setTagsToRemove((prev) => [...prev, tag]);
+    setTagsToAdd((prev) => prev.filter((t) => t !== tag));
+    setIsDirty(true);
   };
 
   return (
@@ -181,25 +225,22 @@ export default function AdminPage({ gameState, groupTags }: AdminPageProps) {
               type="text"
               placeholder="Add a group tag, press enter to submit"
               className="border-emerald-900 bg-white font-body text-emerald-900 placeholder:text-emerald-900 focus:border-emerald-900 focus:ring-emerald-900"
-              onKeyUp={async (e) => {
+              onKeyUp={(e) => {
                 if (e.key === "Enter") {
                   const target = e.currentTarget;
-                  const error = await addGroup(gameState.code, target.value);
-                  if (error) {
-                    setTagError(error.message);
-                  } else {
-                    setTagError(null);
-                  }
+                  handleTagAdd(target.value);
                   target.value = "";
                 }
               }}
+              onBlur={(e) => {
+                const target = e.currentTarget;
+                handleTagAdd(target.value);
+                target.value = "";
+              }}
             />
             <div className="flex flex-wrap gap-2">
-              {groupTags.map((tag) => (
-                <Chip
-                  key={tag}
-                  onRemove={() => deleteGroup(gameState.code, tag)}
-                >
+              {pendingTags.map((tag) => (
+                <Chip key={tag} onRemove={() => handleTagRemove(tag)}>
                   {tag}
                 </Chip>
               ))}
@@ -211,13 +252,15 @@ export default function AdminPage({ gameState, groupTags }: AdminPageProps) {
                 variant="outline"
                 className="flex-1 border-emerald-300 text-emerald-700 hover:bg-emerald-50 hover:text-emerald-800"
                 onClick={handleDiscardAndBack}
+                disabled={isSaving}
               >
                 Discard Changes
               </Button>
               <Button
                 className="flex-1 bg-emerald-800 text-white hover:bg-emerald-900"
                 onClick={handleSaveAndBack}
-                disabled={!isDirty}
+                disabled={!isDirty || isSaving}
+                loading={isSaving}
               >
                 Save & Go Back
               </Button>
