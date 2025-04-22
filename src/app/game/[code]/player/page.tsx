@@ -37,7 +37,7 @@ export default async function PlayerPage({
       player={player}
       gameCode={code}
       drinkCount={drinkCount}
-      groups={validGroups}
+      allGroups={validGroups}
       currentUserGroups={validCurrentUserGroups}
     />
   );

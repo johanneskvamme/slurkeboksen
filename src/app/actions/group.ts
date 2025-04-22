@@ -74,11 +74,14 @@ export async function joinGroup(
   console.log("joinGroup");
   console.log({ gameCode, groupId, userId });
   const supabase = await createClient();
-  const { error } = await supabase.from("group_user").insert({
+  const { data, error } = await supabase.from("group_user").insert({
     game_id: gameCode,
     group_id: groupId,
     player_id: userId,
   });
+
+  console.log({ data, error });
+
   revalidatePath(`/game/${gameCode}/player`);
   return error;
 }
@@ -89,4 +92,21 @@ export async function addGroup(gameCode: string, groupName: string) {
 
 export async function deleteGroup(gameCode: string, groupName: string) {
   return deleteGroups(gameCode, [groupName]);
+}
+
+export async function leaveGroup(
+  gameCode: string,
+  groupId: number,
+  userId: string,
+) {
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("group_user")
+    .delete()
+    .eq("game_id", gameCode)
+    .eq("group_id", groupId)
+    .eq("player_id", userId);
+
+  revalidatePath(`/game/${gameCode}/player`);
+  return error;
 }

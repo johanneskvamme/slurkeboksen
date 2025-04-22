@@ -12,7 +12,7 @@ import { createClient } from "@/lib/supabase/client";
 import { useRouter } from "next/navigation";
 import { Group } from "@/types/group";
 import { Chip } from "@/components/ui/chip";
-import { joinGroup } from "@/app/actions/group";
+import { joinGroup, leaveGroup } from "@/app/actions/group";
 import { getPlayerDrinkCount } from "@/app/actions/player";
 import { DrinkAnimation } from "../../../../components/DrinkAnimation";
 import { AnimatePresence } from "framer-motion";
@@ -21,14 +21,14 @@ interface PlayerProfileProps {
   player: Player;
   gameCode: string;
   drinkCount: number;
-  groups: Group[];
+  allGroups: Group[];
   currentUserGroups: Group[];
 }
 
 export function PlayerProfile({
   player: initialPlayer,
   gameCode,
-  groups,
+  allGroups,
   currentUserGroups,
   drinkCount: initialDrinkCount,
 }: PlayerProfileProps) {
@@ -36,6 +36,9 @@ export function PlayerProfile({
   const [player, setPlayer] = useState(initialPlayer);
   const [drinkCount, setDrinkCount] = useState(initialDrinkCount);
   const [showDrinkAnimation, setShowDrinkAnimation] = useState(false);
+  const [pendingGroups, setPendingGroups] = useState(currentUserGroups);
+  const [isDirty, setIsDirty] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
   const router = useRouter();
 
   const { handleImageUpload, isUploading } = usePlayerImageUpload({
@@ -85,7 +88,6 @@ export function PlayerProfile({
           filter: `player_id=eq.${player.id}`,
         },
         async () => {
-
           const drinkCount = await getPlayerDrinkCount(gameCode, player.id);
           setDrinkCount(drinkCount);
           setShowDrinkAnimation(true);
@@ -103,6 +105,59 @@ export function PlayerProfile({
 
   const handleTakePhoto = () => {
     setShowCamera(true);
+  };
+
+  const handleJoinGroup = (groupId: number) => {
+    const group = allGroups.find((g) => g.id === groupId);
+    if (!group) return;
+
+    setPendingGroups((prev) => [...prev, group]);
+    setIsDirty(true);
+  };
+
+  const handleLeaveGroup = (groupId: number) => {
+    setPendingGroups((prev) => prev.filter((g) => g.id !== groupId));
+    setIsDirty(true);
+  };
+
+  // Calculate available groups based on pending state
+  const availableGroups = allGroups.filter(
+    (group) => !pendingGroups.some((pg) => pg.id === group.id),
+  );
+
+  const handleSaveGroups = async () => {
+    setIsSaving(true);
+    try {
+      // Leave groups that are no longer in pendingGroups
+      const groupsToLeave = currentUserGroups.filter(
+        (group) => !pendingGroups.some((pg) => pg.id === group.id),
+      );
+
+      // Join groups that are new in pendingGroups
+      const groupsToJoin = pendingGroups.filter(
+        (group) => !currentUserGroups.some((cg) => cg.id === group.id),
+      );
+
+      await Promise.all([
+        ...groupsToLeave.map((group) =>
+          leaveGroup(gameCode, group.id, player.id),
+        ),
+        ...groupsToJoin.map((group) =>
+          joinGroup(gameCode, group.id, player.id),
+        ),
+      ]);
+
+      setIsDirty(false);
+    } catch (error) {
+      console.error("Error saving group changes:", error);
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleDiscardChanges = () => {
+    setPendingGroups(currentUserGroups);
+    setIsDirty(false);
   };
 
   return (
@@ -148,9 +203,7 @@ export function PlayerProfile({
           </CardContent>
         </Card>
         <AnimatePresence mode="wait" initial={false}>
-          {showDrinkAnimation && (
-            <DrinkAnimation key="drink-animation" />
-          )}
+          {showDrinkAnimation && <DrinkAnimation key="drink-animation" />}
         </AnimatePresence>
 
         <div className="my-8 flex flex-col items-center">
@@ -163,25 +216,71 @@ export function PlayerProfile({
             <h2 className="mt-4 font-display text-2xl font-bold text-emerald-800">
               Your groups
             </h2>
-            <div className="my-4 flex flex-row gap-2">
-              {currentUserGroups.map((group) => (
-                <Chip key={group.id}>{group.name}</Chip>
-              ))}
+            <div className="my-4 flex min-h-10 flex-row flex-wrap items-center gap-2">
+              {pendingGroups.length > 0 ? (
+                pendingGroups.map((group) => (
+                  <Chip
+                    key={group.id}
+                    onClick={() => handleLeaveGroup(group.id)}
+                    className="cursor-pointer transition-all duration-200 hover:bg-red-50 hover:text-red-700"
+                  >
+                    {group.name}
+                    <span className="ml-2 text-xs">×</span>
+                  </Chip>
+                ))
+              ) : (
+                <span className="text-sm text-emerald-600">
+                  You haven&apos;t joined any groups yet
+                </span>
+              )}
             </div>
 
             <h2 className="font-display text-2xl font-bold text-emerald-800">
               Available groups
             </h2>
-            <div className="mt-4 flex flex-row gap-2">
-              {groups.map((group) => (
-                <Chip
-                  key={group.id}
-                  onClick={() => joinGroup(gameCode, group.id, player.id)}
-                >
-                  {group.name}
-                </Chip>
-              ))}
+            <div className="mt-4 flex min-h-10 flex-row flex-wrap items-center gap-2">
+              {availableGroups.length > 0 ? (
+                availableGroups.map((group) => (
+                  <Chip
+                    key={group.id}
+                    onClick={() => handleJoinGroup(group.id)}
+                    className="cursor-pointer transition-all duration-200 hover:bg-emerald-50 hover:text-emerald-800"
+                  >
+                    {group.name}
+                    <span className="ml-2 text-xs">+</span>
+                  </Chip>
+                ))
+              ) : (
+                <span className="text-sm text-emerald-600">
+                  No available groups
+                </span>
+              )}
             </div>
+
+            {isDirty && (
+              <div className="mt-6 flex gap-2">
+                <Button
+                  variant="outline"
+                  className={`flex-1 ${
+                    isDirty
+                      ? "border-red-300 text-red-700 hover:bg-red-50 hover:text-red-800"
+                      : "border-emerald-300 text-emerald-700 hover:bg-emerald-50 hover:text-emerald-800"
+                  }`}
+                  onClick={handleDiscardChanges}
+                  disabled={isSaving}
+                >
+                  {isDirty ? "Discard Changes" : "Cancel"}
+                </Button>
+                <Button
+                  className="flex-1 bg-emerald-800 text-white hover:bg-emerald-900"
+                  onClick={handleSaveGroups}
+                  disabled={!isDirty || isSaving}
+                  loading={isSaving}
+                >
+                  Save Changes
+                </Button>
+              </div>
+            )}
           </CardContent>
         </Card>
 
