@@ -12,7 +12,7 @@ import { createClient } from "@/lib/supabase/client";
 import { useRouter } from "next/navigation";
 import { Group } from "@/types/group";
 import { Chip } from "@/components/ui/chip";
-import { joinGroup, leaveGroup } from "@/app/actions/group";
+import { joinGroups, leaveGroups } from "@/app/actions/group";
 import { getPlayerDrinkCount } from "@/app/actions/player";
 import { DrinkAnimation } from "../../../../components/DrinkAnimation";
 import { AnimatePresence } from "framer-motion";
@@ -129,22 +129,18 @@ export function PlayerProfile({
     setIsSaving(true);
     try {
       // Leave groups that are no longer in pendingGroups
-      const groupsToLeave = currentUserGroups.filter(
-        (group) => !pendingGroups.some((pg) => pg.id === group.id),
-      );
+      const groupsToLeave = currentUserGroups
+        .filter((group) => !pendingGroups.some((pg) => pg.id === group.id))
+        .map((group) => group.id);
 
       // Join groups that are new in pendingGroups
-      const groupsToJoin = pendingGroups.filter(
-        (group) => !currentUserGroups.some((cg) => cg.id === group.id),
-      );
+      const groupsToJoin = pendingGroups
+        .filter((group) => !currentUserGroups.some((cg) => cg.id === group.id))
+        .map((group) => group.id);
 
       await Promise.all([
-        ...groupsToLeave.map((group) =>
-          leaveGroup(gameCode, group.id, player.id),
-        ),
-        ...groupsToJoin.map((group) =>
-          joinGroup(gameCode, group.id, player.id),
-        ),
+        leaveGroups(gameCode, groupsToLeave, player.id),
+        joinGroups(gameCode, groupsToJoin, player.id),
       ]);
 
       setIsDirty(false);

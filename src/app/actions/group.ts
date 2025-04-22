@@ -66,21 +66,40 @@ export async function getCurrentUserGroups(gameCode: string, userId: string) {
   return data;
 }
 
-export async function joinGroup(
+export async function joinGroups(
   gameCode: string,
-  groupId: number,
+  groupIds: number[],
   userId: string,
 ) {
-  console.log("joinGroup");
-  console.log({ gameCode, groupId, userId });
-  const supabase = await createClient();
-  const { data, error } = await supabase.from("group_user").insert({
-    game_id: gameCode,
-    group_id: groupId,
-    player_id: userId,
-  });
+  if (groupIds.length === 0) return null;
 
-  console.log({ data, error });
+  const supabase = await createClient();
+  const { error } = await supabase.from("group_user").insert(
+    groupIds.map((groupId) => ({
+      game_id: gameCode,
+      group_id: groupId,
+      player_id: userId,
+    })),
+  );
+
+  revalidatePath(`/game/${gameCode}/player`);
+  return error;
+}
+
+export async function leaveGroups(
+  gameCode: string,
+  groupIds: number[],
+  userId: string,
+) {
+  if (groupIds.length === 0) return null;
+
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("group_user")
+    .delete()
+    .eq("game_id", gameCode)
+    .eq("player_id", userId)
+    .in("group_id", groupIds);
 
   revalidatePath(`/game/${gameCode}/player`);
   return error;
@@ -94,19 +113,18 @@ export async function deleteGroup(gameCode: string, groupName: string) {
   return deleteGroups(gameCode, [groupName]);
 }
 
+export async function joinGroup(
+  gameCode: string,
+  groupId: number,
+  userId: string,
+) {
+  return joinGroups(gameCode, [groupId], userId);
+}
+
 export async function leaveGroup(
   gameCode: string,
   groupId: number,
   userId: string,
 ) {
-  const supabase = await createClient();
-  const { error } = await supabase
-    .from("group_user")
-    .delete()
-    .eq("game_id", gameCode)
-    .eq("group_id", groupId)
-    .eq("player_id", userId);
-
-  revalidatePath(`/game/${gameCode}/player`);
-  return error;
+  return leaveGroups(gameCode, [groupId], userId);
 }
