@@ -10,6 +10,7 @@ import { CameraCapture } from "@/components/CameraCapture";
 import { PlayerAvatar } from "@/components/PlayerAvatar";
 import { Camera } from "lucide-react";
 import { uploadPlayerImage } from "@/app/actions/image";
+import { rememberPlayer } from "@/app/actions/player";
 
 interface JoinFormProps {
   gameCode: string;
@@ -29,7 +30,7 @@ export default function JoinForm({ gameCode }: JoinFormProps) {
 
     if (name.trim()) {
       const playerId = await joinGame(gameCode, name);
-      localStorage.setItem("currentUserId", playerId);
+      await rememberPlayer(gameCode, playerId);
 
       // If there's a captured image, upload it
       if (imageUrl) {

@@ -2,8 +2,11 @@
 
 import { createClient } from "@/lib/supabase/server";
 import { Player } from "@/types/game";
+import { cookies } from "next/headers";
 
-export async function getPlayer(playerId: string | undefined): Promise<Player | null> {
+export async function getPlayer(
+  playerId: string | undefined,
+): Promise<Player | null> {
   if (!playerId) {
     return null;
   }
@@ -20,7 +23,7 @@ export async function getPlayer(playerId: string | undefined): Promise<Player | 
 
 export async function getPlayerDrinkCount(
   gameId: string,
-  playerId: string | undefined
+  playerId: string | undefined,
 ): Promise<number> {
   if (!playerId) {
     return 0;
@@ -35,4 +38,9 @@ export async function getPlayerDrinkCount(
     .eq("type", "DRAW");
 
   return count ?? 0;
+}
+
+export async function rememberPlayer(gameCode: string, playerId: string) {
+  (await cookies()).set(`currentUserId-${gameCode}`, playerId);
+  return undefined;
 }

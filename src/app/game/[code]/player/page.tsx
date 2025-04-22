@@ -8,12 +8,8 @@ export default async function PlayerPage({
 }: {
   params: Promise<{ code: string }>;
 }) {
-  console.log("PlayerPage");
-  console.log({ code: await params });
   const { code } = await params;
-  console.log({ cookies: await cookies() });
   const currentUserId = (await cookies()).get(`currentUserId-${code}`)?.value;
-  console.log({ currentUserId });
 
   if (!currentUserId) {
     return <div>Please log in to view your profile</div>;
