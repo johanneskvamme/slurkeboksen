@@ -2,7 +2,7 @@ import { FC } from "react";
 
 export const InitializingChromecast: FC = () => {
   return (
-    <div className="flex min-h-screen-mobile items-center justify-center bg-gray-900 text-white">
+    <div className="min-h-screen-mobile flex items-center justify-center bg-gray-900 text-white">
       <div className="max-w-md rounded-lg bg-gray-800 p-8 text-center shadow-lg">
         <h1 className="mb-6 text-3xl font-bold">Initializing Chromecast</h1>
         <div className="mb-6">
