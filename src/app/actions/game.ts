@@ -4,7 +4,7 @@ import { nanoid } from "nanoid";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { Game, GameState, Player } from "@/types/game";
+import { Game, GameState, Player, Drawable } from "@/types/game";
 import { SupabaseClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
 
@@ -263,6 +263,7 @@ interface GameEvent {
   id: string;
   game_id: string;
   player_id?: string;
+  group_id?: number;
   type: string;
   event_data?: GameEventData;
   timestamp: string;
@@ -327,22 +328,48 @@ export async function getGameState(gameCode: string): Promise<GameState> {
   // Fetch all required data
   await fetchGameSettings(supabase, gameCode); // Validate game exists
   const players = await fetchPlayers(supabase, gameCode);
+  const { data: groups } = await supabase
+    .from("group")
+    .select("*")
+    .eq("game_id", gameCode);
   const latestEvent = await fetchLatestEvent(supabase, gameCode);
 
   if (latestEvent?.type !== "DRAW") {
     return { type: "IDLE" };
+  } else if (
+    latestEvent?.type === "DRAW" &&
+    latestEvent.player_id &&
+    latestEvent.group_id
+  ) {
+    // If both are set, that indicates a group draw which registered for each player, which should not trigger a draw
+    return { type: "IDLE" };
+  }
+  // Combine players and groups into possible drawables
+  const possibleDrawables: Drawable[] = [...players, ...(groups || [])];
+
+  if (latestEvent.player_id) {
+    const player = players.find((p) => p.id === latestEvent.player_id);
+    if (!player) {
+      throw new Error("Player not found");
+    }
+    return {
+      type: "DRAW",
+      possible_drawables: possibleDrawables,
+      selected_drawable: player,
+      power_ups: [],
+    };
+  } else if (latestEvent.group_id) {
+    const group = groups?.find((g) => g.id === latestEvent.group_id);
+    if (!group) {
+      throw new Error("Group not found");
+    }
+    return {
+      type: "DRAW",
+      possible_drawables: possibleDrawables,
+      selected_drawable: group,
+      power_ups: [],
+    };
   }
 
-  const player = players.find((p) => p.id === latestEvent.player_id);
-
-  if (!player) {
-    throw new Error("Player not found");
-  }
-
-  return {
-    type: "DRAW",
-    possible_players: players,
-    selected_player: player,
-    power_ups: [],
-  };
+  throw new Error("Invalid draw event - neither player nor group selected");
 }

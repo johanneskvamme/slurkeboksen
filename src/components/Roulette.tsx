@@ -3,14 +3,14 @@
 import { useMemo, useState } from "react";
 import { easeOut, motion, ResolvedValues } from "framer-motion";
 import { Card, CardContent } from "@/components/ui/card";
-import { Player } from "@/types/game";
+import { Drawable } from "@/types/game";
 import { PlayerAvatar } from "./PlayerAvatar";
 
-type RouletteProps = {
-  names: Player[];
-  winner: Player;
+interface RouletteProps {
+  names: Drawable[];
+  winner: Drawable;
   theme?: "light" | "dark";
-};
+}
 
 const Roulette = ({ names, winner, theme = "light" }: RouletteProps) => {
   const [showWinner, setShowWinner] = useState(false);
@@ -19,7 +19,7 @@ const Roulette = ({ names, winner, theme = "light" }: RouletteProps) => {
   // Calculate the angle for each card
   const stepAngle = 360 / names.length;
   // Calculate the winner's position
-  const winnerIndex = names.findIndex((player) => player.id === winner.id);
+  const winnerIndex = names.findIndex((drawable) => drawable.id === winner.id);
 
   // Animation parameters
   const spinDuration = useMemo(() => 5 + Math.floor(5 * Math.random()), []);
@@ -50,6 +50,18 @@ const Roulette = ({ names, winner, theme = "light" }: RouletteProps) => {
 
   const textColor = theme === "dark" ? "text-white" : "text-emerald-800";
 
+  const getDrawableName = (drawable: Drawable) => {
+    return drawable.name;
+  };
+
+  const getDrawableImage = (drawable: Drawable) => {
+    if ("image_url" in drawable) {
+      return drawable.image_url;
+    } else {
+      return null;
+    }
+  };
+
   return (
     <div className="relative flex flex-col items-center justify-center">
       <audio id="audioClip" src="/tick.mp3" />
@@ -59,7 +71,7 @@ const Roulette = ({ names, winner, theme = "light" }: RouletteProps) => {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
       >
-        {winner.name} is the winner!
+        {getDrawableName(winner)} is the winner!
       </motion.h1>
 
       <div className="relative h-[300px] w-full max-w-[1000px]">
@@ -83,7 +95,7 @@ const Roulette = ({ names, winner, theme = "light" }: RouletteProps) => {
                 setShowWinner(true);
               }}
             >
-              {names.map((player, index) => {
+              {names.map((drawable, index) => {
                 // Calculate angle for this card
                 const angle = index * stepAngle;
 
@@ -116,10 +128,10 @@ const Roulette = ({ names, winner, theme = "light" }: RouletteProps) => {
                       }`}
                     >
                       <CardContent className="flex h-full items-center justify-center p-6">
-                        {player.image_url ? (
+                        {getDrawableImage(drawable) ? (
                           <PlayerAvatar
-                            imageUrl={player.image_url}
-                            playerName={player.name}
+                            imageUrl={getDrawableImage(drawable)!}
+                            playerName={getDrawableName(drawable)}
                             size="xxl"
                           />
                         ) : (
@@ -130,7 +142,7 @@ const Roulette = ({ names, winner, theme = "light" }: RouletteProps) => {
                                 : "text-emerald-900"
                             }`}
                           >
-                            {player.name}
+                            {getDrawableName(drawable)}
                           </p>
                         )}
                       </CardContent>

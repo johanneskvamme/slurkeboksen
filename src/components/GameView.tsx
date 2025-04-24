@@ -158,9 +158,9 @@ export default function GameView({
   return (
     <div className="flex items-center justify-center">
       <Roulette
-        key={currentState?.selected_player.id}
-        names={localPlayers}
-        winner={currentState?.selected_player}
+        key={currentState?.selected_drawable.id}
+        names={currentState?.possible_drawables}
+        winner={currentState?.selected_drawable}
         theme={theme}
       />
     </div>

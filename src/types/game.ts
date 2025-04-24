@@ -4,6 +4,14 @@ export interface Player {
   image_url: string | null;
 }
 
+export interface Group {
+  id: number;
+  name: string;
+  game_id: string;
+}
+
+export type Drawable = Player | Group;
+
 export interface Game {
   code: string;
   players: Player[];
@@ -18,12 +26,12 @@ export type GameState =
     }
   | {
       type: "WAITING_FOR_NEXT_DRAW";
-      possible_players: Player[];
+      possible_drawables: Drawable[];
     }
   | {
       type: "DRAW";
-      possible_players: Player[];
-      selected_player: Player;
+      possible_drawables: Drawable[];
+      selected_drawable: Drawable;
       power_ups: PowerUp[];
     };
 

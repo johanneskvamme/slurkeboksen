@@ -2,7 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import { NextResponse } from "next/server";
 import { SupabaseClient } from "@supabase/supabase-js";
 import { Database } from "@/types/database.types";
-import { Player } from "@/types/game";
+import { Player, Group, Drawable } from "@/types/game";
 import { fetchProgressEvents } from "@/app/actions/game";
 import { fetchPlayers } from "@/app/actions/game";
 
@@ -346,38 +346,169 @@ interface GameEventData {
   game_id?: string;
   event_type?: string;
 }
+
 interface GameEvent {
   id: string;
   game_id: string;
   player_id?: string;
+  group_id?: number;
   type: string;
   event_data?: GameEventData;
   timestamp: string;
 }
+
 async function processDrawEvent(
   supabase: SupabaseClient<Database>,
   gameId: string,
 ) {
+  // Fetch all players and groups
   const players = await fetchPlayers(supabase, gameId);
+  const { data: groups } = await supabase
+    .from("group")
+    .select("*")
+    .eq("game_id", gameId);
+
+  if (!groups) {
+    throw new Error("Failed to fetch groups");
+  }
+
   const progressEvents = await fetchProgressEvents(supabase, gameId);
+
+  // Calculate probabilities for both players and groups
   const playerProbabilities = calculatePlayerProbabilities(
     players,
     progressEvents,
   );
-  const normalizedPlayers = normalizePlayerProbabilities(playerProbabilities);
-  const selected = selectPlayerBasedOnProbability(normalizedPlayers);
+  const groupProbabilities = calculateGroupProbabilities(
+    groups,
+    players,
+    progressEvents,
+  );
 
-  const { error } = await supabase.from("event").insert({
+  // Combine and normalize all probabilities
+  const allDrawables = [
+    ...Object.values(playerProbabilities).map((p) => ({
+      drawable: p.player,
+      probability: p.probability,
+    })),
+    ...Object.values(groupProbabilities),
+  ];
+  const normalizedDrawables = normalizeDrawableProbabilities(allDrawables);
+  const selected = selectDrawableBasedOnProbability(normalizedDrawables);
+
+  // Create the draw event
+  const eventData = {
     game_id: gameId,
-    player_id: selected.player.id,
     type: "DRAW",
     event_data: null,
-  });
+  } as const;
 
-  if (error) {
-    console.error("Error creating draw event:", error);
-    throw new Error("Failed to create draw event");
+  if ("image_url" in selected.drawable) {
+    // Grupper har ikke bilder, aka er dette en spiller.
+    const { error } = await supabase.from("event").insert({
+      ...eventData,
+      player_id: selected.drawable.id,
+    });
+
+    if (error) {
+      console.error("Error creating draw event:", error);
+      throw new Error("Failed to create draw event");
+    }
+  } else {
+    const { data: playersInGroup } = await supabase
+      .from("group_user")
+      .select("player_id")
+      .eq("group_id", selected.drawable.id);
+
+    const playerEventInsertions =
+      playersInGroup?.map(({ player_id }) => ({
+        ...eventData,
+        player_id,
+        group_id: selected.drawable.id,
+      })) ?? [];
+
+    const { error: player_error } = await supabase
+      .from("event")
+      .insert(playerEventInsertions);
+
+    const { error } = await supabase.from("event").insert({
+      ...eventData,
+      group_id: selected.drawable.id,
+    });
+
+    if (player_error) {
+      console.error("Error creating draw event:", player_error);
+      throw new Error("Failed to create draw event");
+    }
+
+    if (error) {
+      console.error("Error creating draw event:", error);
+      throw new Error("Failed to create draw event");
+    }
   }
+}
+
+function calculateGroupProbabilities(
+  groups: Group[],
+  players: Player[],
+  progressEvents: GameEvent[],
+) {
+  return groups.reduce(
+    (acc, group) => {
+      // Get all players in this group
+      const groupPlayers = players.filter((player) =>
+        progressEvents.some(
+          (e) => e.player_id === player.id && e.group_id === group.id,
+        ),
+      );
+
+      // Calculate average probability of players in the group
+      const totalProbability = groupPlayers.reduce((sum, player) => {
+        const playerEvents = progressEvents.filter(
+          (e) => e.player_id === player.id,
+        );
+        return sum + 1 / (playerEvents.length + 1);
+      }, 0);
+
+      const avgProbability =
+        groupPlayers.length > 0 ? totalProbability / groupPlayers.length : 1;
+
+      return {
+        ...acc,
+        [group.id]: {
+          drawable: group,
+          probability: avgProbability,
+        },
+      };
+    },
+    {} as Record<number, { drawable: Group; probability: number }>,
+  );
+}
+
+function normalizeDrawableProbabilities(
+  drawables: Array<{ drawable: Drawable; probability: number }>,
+) {
+  const totalProbability = drawables.reduce((sum, d) => sum + d.probability, 0);
+
+  return drawables.map((d) => ({
+    ...d,
+    probability: d.probability / totalProbability,
+  }));
+}
+
+function selectDrawableBasedOnProbability(
+  normalizedDrawables: Array<{ drawable: Drawable; probability: number }>,
+) {
+  const shuffledDrawables = normalizedDrawables.sort(
+    () => Math.random() - Math.random(),
+  );
+  const random = Math.random();
+  let sum = 0;
+
+  return shuffledDrawables.find((d) => {
+    sum += d.probability;
+    return random <= sum;
+  })!;
 }
 
 async function processReturnToIdleEvent(
@@ -419,41 +550,6 @@ function calculatePlayerProbabilities(
   );
 }
 
-function normalizePlayerProbabilities(
-  playerProbabilities: Record<
-    string,
-    { player: Player; count: number; probability: number }
-  >,
-) {
-  const totalProbability = Object.values(playerProbabilities).reduce(
-    (sum, p) => sum + p.probability,
-    0,
-  );
-
-  return Object.values(playerProbabilities).map((p) => ({
-    ...p,
-    probability: p.probability / totalProbability,
-  }));
-}
-
-function selectPlayerBasedOnProbability(
-  normalizedPlayers: Array<{
-    player: Player;
-    count: number;
-    probability: number;
-  }>,
-) {
-  const shuffledPlayers = normalizedPlayers.sort(
-    () => Math.random() - Math.random(),
-  );
-  const random = Math.random();
-  let sum = 0;
-
-  return shuffledPlayers.find((p) => {
-    sum += p.probability;
-    return random <= sum;
-  })!;
-}
 async function scheduleNextDraw(
   supabase: SupabaseClient<Database>,
   game: GameRow,
