@@ -16,7 +16,8 @@ import { joinGroups, leaveGroups } from "@/app/actions/group";
 import { getPlayerDrinkCount } from "@/app/actions/player";
 import { DrinkAnimation } from "../../../../components/DrinkAnimation";
 import { AnimatePresence } from "framer-motion";
-
+import { PowerUps } from "@/components/PowerUps";
+import Image from "next/image";
 interface PlayerProfileProps {
   player: Player;
   gameCode: string;
@@ -187,14 +188,6 @@ export function PlayerProfile({
               <h2 className="font-display text-2xl font-bold text-emerald-800">
                 {player.name}
               </h2>
-              <div className="text-center">
-                <p className="font-body text-lg font-medium text-emerald-700">
-                  Drinks Taken
-                </p>
-                <p className="font-display text-3xl font-bold text-emerald-900">
-                  {drinkCount}
-                </p>
-              </div>
             </div>
           </CardContent>
         </Card>
@@ -202,6 +195,37 @@ export function PlayerProfile({
           {showDrinkAnimation && <DrinkAnimation key="drink-animation" />}
         </AnimatePresence>
 
+        <div className="my-8 flex flex-col items-center">
+          <h1 className="mb-4 font-display text-4xl font-bold text-emerald-800">
+            Power-Ups
+          </h1>
+        </div>
+        <Card>
+          <CardContent>
+            <div className="flex flex-col items-center gap-2 text-center">
+              <p className="font-body text-lg font-medium text-emerald-700">
+                Slurpcoins
+              </p>
+              <div className="flex items-center gap-1">
+                <p className="font-display text-3xl font-bold text-emerald-900">
+                  {drinkCount}
+                </p>
+                <Image
+                  src="/slurpcoin.png"
+                  alt="Slurpcoin"
+                  width={24}
+                  height={24}
+                  className="inline-block"
+                />
+              </div>
+            </div>
+            <PowerUps
+              gameCode={gameCode}
+              playerId={player.id}
+              slurpcoins={drinkCount}
+            />
+          </CardContent>
+        </Card>
         <div className="my-8 flex flex-col items-center">
           <h1 className="mb-4 font-display text-4xl font-bold text-emerald-800">
             Groups

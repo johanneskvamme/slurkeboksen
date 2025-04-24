@@ -30,14 +30,30 @@ export async function getPlayerDrinkCount(
   }
 
   const supabase = await createClient();
-  const { count } = await supabase
+
+  // Get count of all DRAW events
+  const { count: drawCount } = await supabase
     .from("event")
     .select("*", { count: "exact", head: true })
     .eq("game_id", gameId)
     .eq("player_id", playerId)
     .eq("type", "DRAW");
 
-  return count ?? 0;
+  // Get all POWER-UP events and sum their costs
+  const { data: powerUpEvents } = await supabase
+    .from("event")
+    .select("event_data")
+    .eq("game_id", gameId)
+    .eq("player_id", playerId)
+    .eq("type", "POWER-UP");
+
+  const powerUpCost =
+    powerUpEvents?.reduce((total, event) => {
+      const cost = (event.event_data as { cost: number })?.cost ?? 0;
+      return total + cost;
+    }, 0) ?? 0;
+
+  return (drawCount ?? 0) - powerUpCost;
 }
 
 export async function rememberPlayer(gameCode: string, playerId: string) {

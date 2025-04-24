@@ -177,7 +177,8 @@ export async function updateGameSettings(
     const { data: scheduledEvents } = await supabase
       .from("scheduled_events")
       .select("*")
-      .eq("game_id", code)
+      .eq("event_data->>game_id", code)
+      .is("processed_at", null)
       .in("event_data->>event_type", ["DRAW", "RETURN_TO_IDLE"]);
 
     if (scheduledEvents?.length) {
@@ -193,7 +194,6 @@ export async function updateGameSettings(
         const currentDrawTime = new Date(drawEvent.ready_at).getTime();
         const now = Date.now();
         const timeUntilDraw = currentDrawTime - now;
-
         // If the current draw time is outside the new interval, reschedule
         if (timeUntilDraw > maxTime * 1000) {
           // Calculate new draw time
