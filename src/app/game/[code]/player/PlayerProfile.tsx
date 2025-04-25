@@ -18,6 +18,8 @@ import { DrinkAnimation } from "../../../../components/DrinkAnimation";
 import { AnimatePresence } from "framer-motion";
 import { PowerUps } from "@/components/PowerUps";
 import Image from "next/image";
+import { PushNotificationManager } from "@/components/PushNotificationManager";
+
 interface PlayerProfileProps {
   player: Player;
   gameCode: string;
@@ -230,6 +232,16 @@ export function PlayerProfile({
               playerId={player.id}
               slurpcoins={drinkCount}
             />
+          </CardContent>
+        </Card>
+        <div className="my-8 flex flex-col items-center">
+          <h1 className="mb-4 font-display text-4xl font-bold text-emerald-800">
+            Notifications
+          </h1>
+        </div>
+        <Card>
+          <CardContent>
+            <PushNotificationManager gameId={gameCode} playerId={player.id} />
           </CardContent>
         </Card>
         <div className="my-8 flex flex-col items-center">

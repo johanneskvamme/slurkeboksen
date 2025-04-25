@@ -142,17 +142,15 @@ const Roulette = ({
                     }}
                   >
                     <Card
-                      className={`size-full transition-all duration-200 ${
-                        (isWinner || isAffected) && showWinner
-                          ? `border-2 ${
-                              theme === "dark"
-                                ? "border-emerald-400 bg-emerald-900 shadow-xl"
-                                : "border-emerald-500 bg-emerald-50 shadow-xl"
-                            }`
-                          : theme === "dark"
-                            ? "bg-gray-800 shadow-lg hover:shadow-xl"
-                            : "bg-white shadow-lg hover:shadow-xl"
-                      }`}
+                      className={`size-full transition-all duration-200 ${(isWinner || isAffected) && showWinner
+                        ? `border-2 ${theme === "dark"
+                          ? "border-emerald-400 bg-emerald-900 shadow-xl"
+                          : "border-emerald-500 bg-emerald-50 shadow-xl"
+                        }`
+                        : theme === "dark"
+                          ? "bg-gray-800 shadow-lg hover:shadow-xl"
+                          : "bg-white shadow-lg hover:shadow-xl"
+                        }`}
                     >
                       <CardContent className="flex h-full items-center justify-center p-6">
                         {getDrawableImage(drawable) ? (
@@ -163,11 +161,10 @@ const Roulette = ({
                           />
                         ) : (
                           <p
-                            className={`break-words text-center font-body text-xl font-medium ${
-                              theme === "dark"
-                                ? "text-white"
-                                : "text-emerald-900"
-                            }`}
+                            className={`break-words text-center font-body text-xl font-medium ${theme === "dark"
+                              ? "text-white"
+                              : "text-emerald-900"
+                              }`}
                           >
                             {getDrawableName(drawable)}
                           </p>

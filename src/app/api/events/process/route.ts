@@ -5,6 +5,7 @@ import { Database } from "@/types/database.types";
 import { Player, Group, Drawable } from "@/types/game";
 import { fetchProgressEvents } from "@/app/actions/game";
 import { fetchPlayers } from "@/app/actions/game";
+import { handleDrinkNotification } from "@/app/actions/drink_notifications";
 
 type ProcessResult = {
   success: boolean;
@@ -414,6 +415,8 @@ async function processDrawEvent(
       console.error("Error creating draw event:", error);
       throw new Error("Failed to create draw event");
     }
+
+    await handleDrinkNotification(gameId, selected.drawable.id);
   } else {
     const { data: playersInGroup } = await supabase
       .from("group_user")
@@ -445,6 +448,10 @@ async function processDrawEvent(
       console.error("Error creating draw event:", error);
       throw new Error("Failed to create draw event");
     }
+
+    playersInGroup?.forEach(async ({ player_id }) => {
+      await handleDrinkNotification(gameId, player_id);
+    });
   }
 }
 
