@@ -4,7 +4,7 @@ import { nanoid } from "nanoid";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { Game, GameState, Player, Drawable } from "@/types/game";
+import { Game, GameState, Player, Drawable, PowerUp } from "@/types/game";
 import { SupabaseClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
 
@@ -350,11 +350,63 @@ export async function getGameState(gameCode: string): Promise<GameState> {
     if (!player) {
       throw new Error("Player not found");
     }
+
+    // Check for active splash power-up
+    const { data: splashPowerUp } = await supabase
+      .from("event")
+      .select("id, event_data")
+      .eq("game_id", gameCode)
+      .eq("player_id", latestEvent.player_id)
+      .eq("type", "POWER-UP")
+      .eq("event_data->>power_up_id", "splash")
+      .eq("event_data->>is_active", "true")
+      .single();
+
+    const powerUps: PowerUp[] = [];
+    if (splashPowerUp) {
+      // Find the player's position in the array
+      const playerIndex = players.findIndex(
+        (p) => p.id === latestEvent.player_id,
+      );
+      if (playerIndex !== -1) {
+        // Get the players on either side
+        const leftPlayer =
+          possibleDrawables[
+            (playerIndex - 1 + possibleDrawables.length) %
+              possibleDrawables.length
+          ];
+        const rightPlayer =
+          possibleDrawables[(playerIndex + 1) % possibleDrawables.length];
+
+        // Add splash power-up with the affected players
+        powerUps.push({
+          type: "SPLASH",
+          radius: 1,
+          affectedPlayers: [leftPlayer, rightPlayer],
+        });
+
+        // Deactivate the power-up after use
+        await supabase
+          .from("event")
+          .update({
+            event_data: {
+              ...(splashPowerUp.event_data as {
+                power_up_id: string;
+                cost: number;
+                is_active: string;
+              }),
+              is_active: "false",
+            },
+          })
+          .eq("id", splashPowerUp.id);
+      }
+    }
+
     return {
       type: "DRAW",
       possible_drawables: possibleDrawables,
       selected_drawable: player,
-      power_ups: [],
+      power_ups: powerUps,
     };
   } else if (latestEvent.group_id) {
     const group = groups?.find((g) => g.id === latestEvent.group_id);

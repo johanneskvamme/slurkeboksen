@@ -39,6 +39,7 @@ export type PowerUp =
   | {
       type: "SPLASH";
       radius: number;
+      affectedPlayers: Drawable[];
     }
   | {
       type: "SKIP";

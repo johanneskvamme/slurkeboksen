@@ -3,16 +3,22 @@
 import { useMemo, useState } from "react";
 import { easeOut, motion, ResolvedValues } from "framer-motion";
 import { Card, CardContent } from "@/components/ui/card";
-import { Drawable } from "@/types/game";
+import { Drawable, PowerUp } from "@/types/game";
 import { PlayerAvatar } from "./PlayerAvatar";
 
 interface RouletteProps {
   names: Drawable[];
   winner: Drawable;
   theme?: "light" | "dark";
+  powerUps?: PowerUp[];
 }
 
-const Roulette = ({ names, winner, theme = "light" }: RouletteProps) => {
+const Roulette = ({
+  names,
+  winner,
+  theme = "light",
+  powerUps = [],
+}: RouletteProps) => {
   const [showWinner, setShowWinner] = useState(false);
   const [stepIndex, setStepIndex] = useState(0);
 
@@ -62,6 +68,11 @@ const Roulette = ({ names, winner, theme = "light" }: RouletteProps) => {
     }
   };
 
+  // Check for splash power-up
+  const splashPowerUp = powerUps.find((powerUp) => powerUp.type === "SPLASH");
+  const affectedPlayers =
+    splashPowerUp?.type === "SPLASH" ? splashPowerUp.affectedPlayers : [];
+
   return (
     <div className="relative flex flex-col items-center justify-center">
       <audio id="audioClip" src="/tick.mp3" />
@@ -72,6 +83,18 @@ const Roulette = ({ names, winner, theme = "light" }: RouletteProps) => {
         transition={{ duration: 0.5 }}
       >
         {getDrawableName(winner)} is the winner!
+        {splashPowerUp && (
+          <div className="mt-2 text-xl">
+            <span className="text-emerald-500">💦 Splash! </span>
+            {affectedPlayers.map((player, index) => (
+              <span key={player.id}>
+                {index > 0 && ", "}
+                {player.name}
+              </span>
+            ))}{" "}
+            also drinks!
+          </div>
+        )}
       </motion.h1>
 
       <div className="relative h-[300px] w-full max-w-[1000px]">
@@ -98,6 +121,10 @@ const Roulette = ({ names, winner, theme = "light" }: RouletteProps) => {
               {names.map((drawable, index) => {
                 // Calculate angle for this card
                 const angle = index * stepAngle;
+                const isWinner = winnerIndex === index;
+                const isAffected = affectedPlayers.some(
+                  (p) => p.id === drawable.id,
+                );
 
                 return (
                   <motion.div
@@ -116,7 +143,7 @@ const Roulette = ({ names, winner, theme = "light" }: RouletteProps) => {
                   >
                     <Card
                       className={`size-full transition-all duration-200 ${
-                        winnerIndex === index && showWinner
+                        (isWinner || isAffected) && showWinner
                           ? `border-2 ${
                               theme === "dark"
                                 ? "border-emerald-400 bg-emerald-900 shadow-xl"

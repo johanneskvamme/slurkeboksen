@@ -162,6 +162,7 @@ export default function GameView({
         names={currentState?.possible_drawables}
         winner={currentState?.selected_drawable}
         theme={theme}
+        powerUps={currentState?.type === "DRAW" ? currentState.power_ups : []}
       />
     </div>
   );

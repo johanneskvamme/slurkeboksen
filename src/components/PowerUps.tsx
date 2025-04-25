@@ -21,6 +21,13 @@ const POWER_UPS: PowerUp[] = [
     cost: 3,
     icon: "🎰",
   },
+  {
+    id: "splash",
+    name: "Splash",
+    description: "When you're selected, the players next to you also drink",
+    cost: 5,
+    icon: "💦",
+  },
 ];
 
 interface PowerUpsProps {
