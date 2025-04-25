@@ -127,7 +127,6 @@ export default function GameLobby({ gameState, gameCode }: GameLobbyProps) {
                   </p>
                   or{" "}
                   <Link
-                    target="_blank"
                     href={`/join/${gameCode}`}
                     className="text-emerald-600 hover:text-emerald-700 hover:underline"
                   >
