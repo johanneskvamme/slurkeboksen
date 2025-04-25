@@ -39,7 +39,8 @@ const RandomLoadingMessage = () => {
 
   useEffect(() => {
     const interval = setInterval(() => {
-      setMessageIndex((i) => i + 1);
+      const randomIndex = Math.floor(Math.random() * loadingMessages.length);
+      setMessageIndex(randomIndex);
     }, 10000);
     return () => clearInterval(interval);
   }, []);

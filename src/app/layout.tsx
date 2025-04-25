@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Fredoka, Quicksand } from "next/font/google";
 import "./globals.css";
-import ServiceWorker from "@/components/ServiceWorker";
 
 const fredoka = Fredoka({
   variable: "--font-fredoka",
@@ -47,7 +46,6 @@ export default function RootLayout({
         className={`${fredoka.variable} ${quicksand.variable}  antialiased`}
       >
         {children}
-        <ServiceWorker />
       </body>
     </html>
   );
