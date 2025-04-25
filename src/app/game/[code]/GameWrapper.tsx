@@ -2,7 +2,6 @@
 
 import { GameActions } from "@/components/GameActions";
 import { Game, Player } from "@/types/game";
-import { useRouter } from "next/navigation";
 import { FC } from "react";
 import Image from "next/image";
 
@@ -19,14 +18,6 @@ export const GameWrapper: FC<GameWrapperProps> = ({
   player,
   drinkCount,
 }) => {
-  const router = useRouter();
-  const isDev = process.env.NODE_ENV === "development";
-
-  const handleDebugClick = () => {
-    if (gameState.code)
-      router.push(`/chromecast?debug=true&gameId=${gameState.code}`);
-  };
-
   return (
     <div className="min-h-screen-mobile bg-gradient-to-b from-green-50 to-amber-50">
       <div className="container mx-auto max-w-4xl p-4">
@@ -62,14 +53,6 @@ export const GameWrapper: FC<GameWrapperProps> = ({
               </span>
             </div>
             <div className="flex flex-wrap items-center justify-center gap-3">
-              {isDev && (
-                <button
-                  onClick={handleDebugClick}
-                  className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-emerald-700 hover:shadow-md"
-                >
-                  Debug Chromecast
-                </button>
-              )}
               <GameActions gameId={gameState.code} player={player} />
             </div>
           </div>
