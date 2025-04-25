@@ -4,8 +4,8 @@
   "description": "A modern web application",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "transparent",
-  "theme_color": "#000000",
+  "background_color": "#FEFCE8",
+  "theme_color": "#FEFCE8",
   "icons": [
     {
       "src": "/icons/icon-192x192.png",
