@@ -12,6 +12,7 @@ import { createClient } from "@/lib/supabase/client";
 import { Game, Player } from "@/types/game";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { DualRangeSlider } from "../../../../components/ui/dualSlider";
 
 interface AdminPageProps {
   gameState: Game;
@@ -76,12 +77,9 @@ export default function AdminPage({ gameState, groupTags }: AdminPageProps) {
     };
   }, [gameState.code]);
 
-  const handleTimeChange = (type: "min" | "max", value: number) => {
-    if (type === "min") {
-      setMinTime(value);
-    } else {
-      setMaxTime(value);
-    }
+  const handleTimeChange = (value: [number, number]) => {
+    setMinTime(value[0] * 60);
+    setMaxTime(value[1] * 60);
     setIsDirty(true);
   };
 
@@ -188,39 +186,16 @@ export default function AdminPage({ gameState, groupTags }: AdminPageProps) {
           </div>
 
           <div className="mt-8 space-y-6">
-            <div className="space-y-2">
-              <Label htmlFor="minTime" className="font-body text-emerald-700">
-                Minimum Time (seconds)
-              </Label>
-              <Input
-                id="minTime"
-                type="number"
-                value={minTime}
-                onChange={(e) =>
-                  handleTimeChange("min", parseInt(e.target.value))
-                }
-                min={1}
-                max={maxTime}
-                className="border-emerald-900 bg-white font-body text-emerald-900 placeholder:text-emerald-900 focus:border-emerald-900 focus:ring-emerald-900"
-              />
-            </div>
+            <DualRangeSlider
+              min={1}
+              max={30}
+              value={[minTime / 60, maxTime / 60]}
+              label={(value) => (
+                <span className="text-emerald-700">{value}</span>
+              )}
+              onValueChange={handleTimeChange}
+            />
 
-            <div className="space-y-2">
-              <Label htmlFor="maxTime" className="font-body text-emerald-700">
-                Maximum Time (seconds)
-              </Label>
-              <Input
-                id="maxTime"
-                type="number"
-                value={maxTime}
-                onChange={(e) =>
-                  handleTimeChange("max", parseInt(e.target.value))
-                }
-                min={minTime}
-                max={300}
-                className="border-emerald-900 bg-white font-body text-emerald-900 placeholder:text-emerald-900 focus:border-emerald-900 focus:ring-emerald-900"
-              />
-            </div>
             <Input
               type="text"
               placeholder="Add a group tag, press enter to submit"
