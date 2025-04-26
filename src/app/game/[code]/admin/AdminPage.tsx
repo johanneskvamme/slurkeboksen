@@ -136,7 +136,7 @@ export default function AdminPage({ gameState, groupTags }: AdminPageProps) {
   };
 
   return (
-    <div className="min-h-screen-mobile bg-gradient-to-b from-green-50 to-amber-50">
+    <div className="min-h-screen-dynamic bg-gradient-to-b from-green-50 to-amber-50">
       <div className="container mx-auto max-w-4xl p-4">
         <div className="mb-8 flex flex-col items-center">
           <h1 className="mb-4 font-display text-4xl font-bold text-emerald-800">
@@ -224,11 +224,10 @@ export default function AdminPage({ gameState, groupTags }: AdminPageProps) {
             <div className="flex gap-2">
               <Button
                 variant="outline"
-                className={`flex-1 ${
-                  isDirty
+                className={`flex-1 ${isDirty
                     ? "border-red-300 text-red-700 hover:bg-red-50 hover:text-red-800"
                     : "border-emerald-300 text-emerald-700 hover:bg-emerald-50 hover:text-emerald-800"
-                }`}
+                  }`}
                 onClick={handleDiscardAndBack}
                 disabled={isSaving}
               >

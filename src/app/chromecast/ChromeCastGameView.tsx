@@ -19,7 +19,7 @@ export const ChromeCastGameView: FC<GameViewProps> = ({
   }, []);
 
   return (
-    <div className="min-h-screen-mobile bg-gradient-to-b from-green-50 to-amber-50">
+    <div className="min-h-screen bg-gradient-to-b from-green-50 to-amber-50">
       <div className="fixed flex h-full flex-col justify-between p-6">
         <div className="space-y-1">
           <h1 className="font-display text-4xl font-bold text-emerald-800">
@@ -42,7 +42,7 @@ export const ChromeCastGameView: FC<GameViewProps> = ({
         </div>
       </div>
 
-      <div className="min-h-screen-mobile flex w-full items-center justify-center px-8">
+      <div className="min-h-screen flex w-full items-center justify-center px-8">
         <GameView
           gameState={gameData}
           initialState={gameState}

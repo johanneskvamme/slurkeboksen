@@ -74,11 +74,19 @@ body {
 }
 
 @layer utilities {
-  .min-h-screen-mobile {
+  .min-h-screen-dynamic {
     min-height: 100dvh;
   }
 
-  .h-screen-mobile {
+  .h-screen-dynamic {
     height: 100dvh;
+  }
+
+  .min-h-screen {
+    min-height: 100vh;
+  }
+
+  .h-screen {
+    height: 100vh;
   }
 }

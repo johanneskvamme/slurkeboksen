@@ -7,7 +7,7 @@ interface ErrorMessageProps {
 
 export const ErrorMessage: FC<ErrorMessageProps> = ({ message, onRetry }) => {
   return (
-    <div className="min-h-screen-mobile flex flex-col items-center justify-center bg-gray-900 text-white">
+    <div className="min-h-screen flex flex-col items-center justify-center bg-gray-900 text-white">
       <div className="mx-auto max-w-md rounded-lg bg-gray-800 p-6 text-center shadow-lg">
         <div className="mb-4 text-red-500">
           <svg
