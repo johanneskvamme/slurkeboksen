@@ -281,11 +281,10 @@ export function PlayerProfile({
               <div className="mt-6 flex gap-2">
                 <Button
                   variant="outline"
-                  className={`flex-1 ${
-                    isDirty
+                  className={`flex-1 ${isDirty
                       ? "border-red-300 text-red-700 hover:bg-red-50 hover:text-red-800"
                       : "border-emerald-300 text-emerald-700 hover:bg-emerald-50 hover:text-emerald-800"
-                  }`}
+                    }`}
                   onClick={handleDiscardChanges}
                   disabled={isSaving}
                 >

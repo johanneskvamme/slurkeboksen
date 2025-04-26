@@ -2,8 +2,13 @@
 
 import { GameActions } from "@/components/GameActions";
 import { Game, Player } from "@/types/game";
-import { FC } from "react";
 import Image from "next/image";
+import { FC, useState } from "react";
+
+import { createClient } from "@/lib/supabase/client";
+import { useEffect } from "react";
+import { getPlayerDrinkCount } from "@/app/actions/player";
+
 
 interface GameWrapperProps {
   children: React.ReactNode;
@@ -16,8 +21,39 @@ export const GameWrapper: FC<GameWrapperProps> = ({
   children,
   gameState,
   player,
-  drinkCount,
+  drinkCount: initialDrinkCount,
 }) => {
+
+  const [drinkCount, setDrinkCount] = useState(initialDrinkCount);
+
+  useEffect(() => {
+    if (!player) return;
+
+    const supabase = createClient();
+
+    const channel = supabase
+      .channel(`drink_count_${player.id}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "event",
+          filter: `player_id=eq.${player.id}`,
+        },
+        async () => {
+          const drinkCount = await getPlayerDrinkCount(gameState.code, player.id);
+          setDrinkCount(drinkCount);
+        },
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [gameState.code, player?.id]);
+
+
   return (
     <div className="min-h-screen-mobile bg-gradient-to-b from-green-50 to-amber-50">
       <div className="container mx-auto max-w-4xl p-4">
