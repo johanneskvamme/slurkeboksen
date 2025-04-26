@@ -24,7 +24,7 @@ export function QRCode({ value, size = 200, className }: QRCodeProps) {
 
     const options: Partial<Options> = {
       shape: "circle",
-      type: "svg",
+      type: "canvas",
       width: size,
       height: size,
       margin: 0,
