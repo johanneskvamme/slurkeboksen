@@ -104,10 +104,6 @@ export function PlayerProfile({
     };
   }, [gameCode, player.id]);
 
-  const handleTakePhoto = () => {
-    setShowCamera(true);
-  };
-
   const handleJoinGroup = (groupId: number) => {
     const group = allGroups.find((g) => g.id === groupId);
     if (!group) return;
@@ -179,7 +175,7 @@ export function PlayerProfile({
                   variant="outline"
                   size="sm"
                   className="absolute -bottom-2 -right-2 rounded-full border-emerald-300 p-2 text-emerald-700 hover:bg-emerald-50 hover:text-emerald-800"
-                  onClick={handleTakePhoto}
+                  onClick={() => setShowCamera((prevValue) => !prevValue)}
                   disabled={isUploading}
                 >
                   <Camera className="size-4" />
@@ -188,6 +184,16 @@ export function PlayerProfile({
               <h2 className="font-display text-2xl font-bold text-emerald-800">
                 {player.name}
               </h2>
+
+              {showCamera && (<>
+                <h3 className="mb-4 font-display text-lg font-medium text-emerald-800">
+                  Take a Photo
+                </h3>
+                <CameraCapture
+                  onCapture={handleImageUpload}
+                  onCancel={() => setShowCamera(false)}
+                /></>
+              )}
             </div>
           </CardContent>
         </Card>
@@ -310,18 +316,6 @@ export function PlayerProfile({
         >
           Back To Game
         </Button>
-
-        {showCamera && (
-          <div className="mt-8 rounded-xl bg-white p-6 shadow-lg">
-            <h3 className="mb-4 font-display text-lg font-medium text-emerald-800">
-              Take a Photo
-            </h3>
-            <CameraCapture
-              onCapture={handleImageUpload}
-              onCancel={() => setShowCamera(false)}
-            />
-          </div>
-        )}
       </div>
     </div>
   );
