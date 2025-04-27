@@ -29,6 +29,7 @@ export function QRCode({ value, size = 200, className }: QRCodeProps) {
       height: size,
       margin: 0,
       data: value,
+      image: "/aslak.jpeg",
       dotsOptions: {
         type: "dots",
         color: "#000000",
@@ -42,6 +43,10 @@ export function QRCode({ value, size = 200, className }: QRCodeProps) {
       },
       cornersDotOptions: {
         type: "rounded",
+      },
+      imageOptions: {
+        crossOrigin: "anonymous",
+        margin: 0,
       },
     };
 

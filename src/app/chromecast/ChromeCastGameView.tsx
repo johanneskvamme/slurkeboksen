@@ -97,15 +97,11 @@ export const ChromeCastGameView: FC<GameViewProps> = ({
 
         <div className="space-y-4">
           {origin && (
-            <>
-              <p>{origin}</p>
-              <p>{`${origin}/join/${currentGameData.code}`}</p>
-              <QRCode
-                size={150}
-                value={`${origin}/join/${currentGameData.code}`}
-                className="w-fit rounded-full shadow-lg"
-              />
-            </>
+            <QRCode
+              size={150}
+              value={`${origin}/join/${currentGameData.code}`}
+              className="w-fit rounded-full shadow-lg"
+            />
           )}
         </div>
       </div>
