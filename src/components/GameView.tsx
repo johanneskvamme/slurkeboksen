@@ -10,14 +10,14 @@ import { QRCode } from "@/components/QRCode";
 import { WaitingForGameStart } from "@/app/chromecast/WaitingForGameStart";
 
 interface GameViewProps {
-  gameState: Game;
+  gameData: Game;
   initialState: GameState | null;
   theme?: "light" | "dark";
   isChromecast?: boolean;
 }
 
 export default function GameView({
-  gameState,
+  gameData,
   initialState,
   theme = "light",
   isChromecast = false,
@@ -25,7 +25,7 @@ export default function GameView({
   const [currentState, setCurrentState] = useState<GameState | null>(
     initialState,
   );
-  const [localPlayers, setLocalPlayers] = useState(gameState.players);
+  const [localPlayers, setLocalPlayers] = useState(gameData.players);
   const [origin, setOrigin] = useState<string | null>(null);
 
   useEffect(() => {
@@ -36,31 +36,31 @@ export default function GameView({
     const supabase = createClient();
 
     const gameChannel = supabase
-      .channel(`game_in_progress_${gameState.code}`)
+      .channel(`game_in_progress_${gameData.code}`)
       .on(
         "postgres_changes",
         {
           event: "INSERT",
           schema: "public",
           table: "event",
-          filter: `game_id=eq.${gameState.code}`,
+          filter: `game_id=eq.${gameData.code}`,
         },
         async () => {
-          const newGameState = await getGameState(gameState.code);
+          const newGameState = await getGameState(gameData.code);
           setCurrentState(newGameState);
         },
       )
       .subscribe();
 
     const playerChannel = supabase
-      .channel(`game_players_${gameState.code}`)
+      .channel(`game_players_${gameData.code}`)
       .on(
         "postgres_changes",
         {
           event: "UPDATE",
           schema: "public",
           table: "player",
-          filter: `game_id=eq.${gameState.code}`,
+          filter: `game_id=eq.${gameData.code}`,
         },
         (payload) => {
           const updatedPlayer = payload.new as Game["players"][0];
@@ -77,7 +77,7 @@ export default function GameView({
           event: "INSERT",
           schema: "public",
           table: "player",
-          filter: `game_id=eq.${gameState.code}`,
+          filter: `game_id=eq.${gameData.code}`,
         },
         (payload) => {
           const newPlayer = payload.new as Game["players"][0];
@@ -90,13 +90,13 @@ export default function GameView({
       supabase.removeChannel(gameChannel);
       supabase.removeChannel(playerChannel);
     };
-  }, [gameState.code]);
+  }, [gameData.code]);
 
   if (!currentState) {
     return null;
   }
 
-  if (!gameState.is_started) {
+  if (!gameData.is_started) {
     return (
       <div className="min-h-screen-dynamic bg-gradient-to-b from-green-50 to-amber-50">
         <div className="container mx-auto p-4">
@@ -105,7 +105,7 @@ export default function GameView({
               <div className="mb-6 flex justify-center">
                 <div className="text-center">
                   <QRCode
-                    value={`${origin}/join/${gameState.code}`}
+                    value={`${origin}/join/${gameData.code}`}
                     size={200}
                     className="mx-auto mb-2 rounded-xl bg-white p-4 shadow-lg"
                   />

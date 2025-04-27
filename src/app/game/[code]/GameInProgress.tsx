@@ -16,7 +16,7 @@ export default function GameInProgress({
 }: GameInProgressProps) {
   return (
     <GameView
-      gameState={gameState}
+      gameData={gameState}
       initialState={initialState}
       theme={theme}
       isChromecast={false}
