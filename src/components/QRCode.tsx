@@ -15,11 +15,10 @@ export function QRCode({ value, size = 200, className }: QRCodeProps) {
 
   useEffect(() => {
     if (!qrRef.current) return;
-    const qrRefElement = qrRef.current;
 
     // Clear the container
-    if (qrRefElement) {
-      qrRefElement.innerHTML = "";
+    if (qrRef.current) {
+      qrRef.current.innerHTML = "";
     }
 
     const options: Partial<Options> = {
@@ -58,8 +57,8 @@ export function QRCode({ value, size = 200, className }: QRCodeProps) {
     qrCode.append(qrRef.current);
 
     return () => {
-      if (qrRefElement) {
-        qrRefElement.innerHTML = "";
+      if (qrRef.current) {
+        qrRef.current.innerHTML = "";
       }
     };
   }, [size, value]);
