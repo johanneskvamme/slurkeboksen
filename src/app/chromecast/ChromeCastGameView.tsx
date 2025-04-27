@@ -106,7 +106,7 @@ export const ChromeCastGameView: FC<GameViewProps> = ({
         </div>
       </div>
 
-      <div className="min-h-screen flex w-full items-center justify-center px-8">
+      <div className="flex min-h-screen w-full items-center justify-center px-8">
         <GameView
           gameData={currentGameData}
           initialState={gameState}

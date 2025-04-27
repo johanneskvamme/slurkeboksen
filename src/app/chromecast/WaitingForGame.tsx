@@ -2,7 +2,7 @@ import { FC } from "react";
 
 export const WaitingForGame: FC = () => {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-900 text-white">
+    <div className="flex min-h-screen items-center justify-center bg-gray-900 text-white">
       <div className="max-w-md rounded-lg bg-gray-800 p-8 text-center shadow-lg">
         <h1 className="mb-6 text-3xl font-bold">Chromecast Receiver</h1>
         <div className="mb-6">
