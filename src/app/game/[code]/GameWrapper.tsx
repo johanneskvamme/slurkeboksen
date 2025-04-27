@@ -51,7 +51,7 @@ export const GameWrapper: FC<GameWrapperProps> = ({
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [gameState.code, player?.id]);
+  }, [gameState.code, player]);
 
 
   return (
