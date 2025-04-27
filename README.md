@@ -1,6 +1,6 @@
 # Slurkeboksen
 
-deploy
+
 A real-time interactive drinking game application built with Next.js, Supabase, and TypeScript.
 
 ## 🎮 What is Slurkeboksen?
