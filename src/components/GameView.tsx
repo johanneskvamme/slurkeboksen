@@ -6,7 +6,7 @@ import Roulette from "@/components/Roulette";
 import RandomLoadingMessage from "@/components/RandomLoadingMessage";
 import { PlayerAvatar } from "@/components/PlayerAvatar";
 import { Card, CardContent } from "@/components/ui/card";
-import { QRCode } from "@/components/QRCode";
+import { QRCodeSVG } from 'qrcode.react';
 import { WaitingForGameStart } from "@/app/chromecast/WaitingForGameStart";
 
 interface GameViewProps {
@@ -103,11 +103,20 @@ export default function GameView({
           <div className="space-y-6">
             {!isChromecast && origin && (
               <div className="mb-6 flex justify-center">
-                <div className="text-center">
-                  <QRCode
+                <div className="text-center mx-auto mb-2">
+                  <QRCodeSVG
                     value={`${origin}/join/${gameData.code}`}
+                    className="mx-auto mb-2 rounded-xl bg-emerald-700 p-4 shadow-lg"
+                    bgColor="#047857"
+                    fgColor="#ffffff"
                     size={200}
-                    className="mx-auto mb-2 rounded-xl bg-white p-4 shadow-lg"
+                    imageSettings={
+                      {
+                        src: "/aslak.jpeg",
+                        height: 64,
+                        width: 64,
+                        excavate: false
+                      }}
                   />
                   <p className="text-sm text-emerald-700">
                     Scan to join the game

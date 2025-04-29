@@ -1,8 +1,8 @@
 import { FC, useEffect, useState } from "react";
 import { Game, GameState } from "@/types/game";
 import GameView from "@/components/GameView";
-import { QRCode } from "@/components/QRCode";
 import { createClient } from "@/lib/supabase/client";
+import { QRCodeSVG } from "qrcode.react";
 
 interface GameViewProps {
   gameData: Game;
@@ -97,10 +97,19 @@ export const ChromeCastGameView: FC<GameViewProps> = ({
 
         <div className="space-y-4">
           {origin && (
-            <QRCode
-              size={150}
+            <QRCodeSVG
               value={`${origin}/join/${currentGameData.code}`}
-              className="w-fit rounded-full shadow-lg"
+              className="mx-auto mb-2 rounded-xl bg-emerald-700 p-4 shadow-lg"
+              bgColor="#047857"
+              fgColor="#ffffff"
+              size={200}
+              imageSettings={
+                {
+                  src: "/aslak.jpeg",
+                  height: 64,
+                  width: 64,
+                  excavate: false
+                }}
             />
           )}
         </div>

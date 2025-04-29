@@ -204,22 +204,22 @@ export async function updateGameSettings(
   const newDrawTime = calculateDrawTime(minTime, maxTime);
   // Update the draw event with new time
   await supabase
+    .from("scheduled_events")
+    .update({
+      ready_at: newDrawTime.iso,
+    })
+    .eq("id", drawEvent.id);
+
+  if (idleEvent) {
+    const newIdleTime = new Date(newDrawTime.iso);
+    newIdleTime.setSeconds(newIdleTime.getSeconds() + 30);
+
+    await supabase
       .from("scheduled_events")
       .update({
-        ready_at: newDrawTime.iso,
+        ready_at: newIdleTime.toISOString(),
       })
-      .eq("id", drawEvent.id);
-
-    if (idleEvent) {
-      const newIdleTime = new Date(newDrawTime.iso);
-      newIdleTime.setSeconds(newIdleTime.getSeconds() + 30);
-
-      await supabase
-        .from("scheduled_events")
-        .update({
-          ready_at: newIdleTime.toISOString(),
-        })
-        .eq("id", idleEvent.id);
+      .eq("id", idleEvent.id);
   }
 
   revalidatePath(`/game/${code}`);
@@ -372,8 +372,8 @@ export async function getGameState(gameCode: string): Promise<GameState> {
         // Get the players on either side
         const leftPlayer =
           possibleDrawables[
-            (playerIndex - 1 + possibleDrawables.length) %
-              possibleDrawables.length
+          (playerIndex - 1 + possibleDrawables.length) %
+          possibleDrawables.length
           ];
         const rightPlayer =
           possibleDrawables[(playerIndex + 1) % possibleDrawables.length];

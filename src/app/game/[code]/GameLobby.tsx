@@ -2,13 +2,13 @@
 
 import { startGame } from "@/app/actions/game";
 import { PlayerAvatar } from "@/components/PlayerAvatar";
-import { QRCode } from "@/components/QRCode";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { createClient } from "@/lib/supabase/client";
 import { Game, Player } from "@/types/game";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { QRCodeSVG } from "qrcode.react";
 import { useEffect, useState } from "react";
 
 interface GameLobbyProps {
@@ -118,10 +118,19 @@ export default function GameLobby({ gameState, gameCode, currentUserId }: GameLo
             <div className="text-center">
               {origin && (
                 <>
-                  <QRCode
+                  <QRCodeSVG
                     value={`${origin}/join/${gameCode}`}
+                    className="mx-auto mb-2 rounded-xl bg-emerald-700 p-4 shadow-lg"
+                    bgColor="#047857"
+                    fgColor="#ffffff"
                     size={200}
-                    className="mx-auto mb-2 rounded-xl bg-white p-4 shadow-lg"
+                    imageSettings={
+                      {
+                        src: "/aslak.jpeg",
+                        height: 64,
+                        width: 64,
+                        excavate: false
+                      }}
                   />
                   <p className="text-sm text-emerald-700">
                     Scan to join the game
