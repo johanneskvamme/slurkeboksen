@@ -124,13 +124,6 @@ export default function GameLobby({ gameState, gameCode, currentUserId }: GameLo
                     bgColor="#047857"
                     fgColor="#ffffff"
                     size={200}
-                    imageSettings={
-                      {
-                        src: "/aslak.jpeg",
-                        height: 64,
-                        width: 64,
-                        excavate: false
-                      }}
                   />
                   <p className="text-sm text-emerald-700">
                     Scan to join the game

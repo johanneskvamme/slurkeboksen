@@ -103,13 +103,6 @@ export const ChromeCastGameView: FC<GameViewProps> = ({
               bgColor="#047857"
               fgColor="#ffffff"
               size={200}
-              imageSettings={
-                {
-                  src: "/aslak.jpeg",
-                  height: 64,
-                  width: 64,
-                  excavate: false
-                }}
             />
           )}
         </div>
