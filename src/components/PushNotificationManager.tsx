@@ -1,7 +1,6 @@
 import { getSubscribedUser, subscribeUser, unsubscribeUser } from "@/app/actions/web_push"
 import { useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
 
 interface PushNotificationManagerProps {
     gameId: string
@@ -10,16 +9,25 @@ interface PushNotificationManagerProps {
 
 export const PushNotificationManager = ({ gameId, playerId }: PushNotificationManagerProps) => {
     const [isSupported, setIsSupported] = useState<boolean>()
-    const [subscription, setSubscription] = useState<PushSubscription | null>(
-        null
-    )
+    const [subscription, setSubscription] = useState<PushSubscription | null>(null)
 
     useEffect(() => {
+        async function registerServiceWorker() {
+            const registration = await navigator.serviceWorker.register('/sw.js', {
+                scope: '/',
+                updateViaCache: 'none',
+            })
+            const sub = await registration.pushManager.getSubscription()
+            const { subscription: supabaseSub } = await getSubscribedUser(gameId, playerId)
+
+            if (!!sub && !!supabaseSub) setSubscription(sub)
+        }
+
         if ('serviceWorker' in navigator && 'PushManager' in window) {
             setIsSupported(true)
             registerServiceWorker()
         }
-    }, [])
+    }, [gameId, playerId])
 
     function urlBase64ToUint8Array(base64String: string) {
         const padding = '='.repeat((4 - (base64String.length % 4)) % 4)
@@ -32,17 +40,6 @@ export const PushNotificationManager = ({ gameId, playerId }: PushNotificationMa
             outputArray[i] = rawData.charCodeAt(i)
         }
         return outputArray
-    }
-
-    async function registerServiceWorker() {
-        const registration = await navigator.serviceWorker.register('/sw.js', {
-            scope: '/',
-            updateViaCache: 'none',
-        })
-        const sub = await registration.pushManager.getSubscription()
-        const { subscription: supabaseSub } = await getSubscribedUser(gameId, playerId)
-
-        if (!!sub && !!supabaseSub) setSubscription(sub)
     }
 
     async function subscribeToPush() {
