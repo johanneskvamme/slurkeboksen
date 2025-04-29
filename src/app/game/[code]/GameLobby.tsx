@@ -14,9 +14,10 @@ import { useEffect, useState } from "react";
 interface GameLobbyProps {
   gameState: Game;
   gameCode: string;
+  currentUserId?: string;
 }
 
-export default function GameLobby({ gameState, gameCode }: GameLobbyProps) {
+export default function GameLobby({ gameState, gameCode, currentUserId }: GameLobbyProps) {
   const [players, setPlayers] = useState<Player[]>(gameState.players);
   const [origin, setOrigin] = useState<string | null>(null);
   const router = useRouter();
@@ -109,6 +110,9 @@ export default function GameLobby({ gameState, gameCode }: GameLobbyProps) {
     };
   }, [gameCode, router]);
 
+  console.log(currentUserId);
+
+
   return (
     <div className="min-h-screen-dynamic bg-gradient-to-b from-green-50 to-amber-50">
       <div className="container mx-auto p-4">
@@ -125,13 +129,15 @@ export default function GameLobby({ gameState, gameCode }: GameLobbyProps) {
                   <p className="text-sm text-emerald-700">
                     Scan to join the game
                   </p>
-                  or{" "}
-                  <Link
-                    href={`/join/${gameCode}`}
-                    className="text-emerald-600 hover:text-emerald-700 hover:underline"
-                  >
-                    join the game
-                  </Link>
+                  {!currentUserId && <>
+                    <span>or{" "}</span>
+                    <Link
+                      href={`/join/${gameCode}`}
+                      className="text-emerald-600 hover:text-emerald-700 hover:underline"
+                    >
+                      join the game
+                    </Link>
+                  </>}
                 </>
               )}
             </div>

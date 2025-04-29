@@ -17,9 +17,9 @@ export default async function GamePage({
 
   const [player, drinkCount] = currentUserId
     ? await Promise.all([
-        getPlayer(currentUserId),
-        getPlayerDrinkCount(code, currentUserId),
-      ])
+      getPlayer(currentUserId),
+      getPlayerDrinkCount(code, currentUserId),
+    ])
     : [null, 0];
 
   if (!gameState) {
@@ -31,7 +31,7 @@ export default async function GamePage({
       {gameState.is_started ? (
         <GameComponent gameState={gameState} />
       ) : (
-        <GameLobby gameCode={code} gameState={gameState} />
+        <GameLobby gameCode={code} gameState={gameState} currentUserId={currentUserId} />
       )}
     </GameWrapper>
   );
