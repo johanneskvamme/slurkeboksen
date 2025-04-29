@@ -1,4 +1,4 @@
-import { sendNotification, subscribeUser, unsubscribeUser } from "@/app/actions/web_push"
+import { getSubscribedUser, subscribeUser, unsubscribeUser } from "@/app/actions/web_push"
 import { useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -9,11 +9,10 @@ interface PushNotificationManagerProps {
 }
 
 export const PushNotificationManager = ({ gameId, playerId }: PushNotificationManagerProps) => {
-    const [isSupported, setIsSupported] = useState(false)
+    const [isSupported, setIsSupported] = useState<boolean>()
     const [subscription, setSubscription] = useState<PushSubscription | null>(
         null
     )
-    const [message, setMessage] = useState('')
 
     useEffect(() => {
         if ('serviceWorker' in navigator && 'PushManager' in window) {
@@ -41,7 +40,9 @@ export const PushNotificationManager = ({ gameId, playerId }: PushNotificationMa
             updateViaCache: 'none',
         })
         const sub = await registration.pushManager.getSubscription()
-        setSubscription(sub)
+        const { subscription: supabaseSub } = await getSubscribedUser(gameId, playerId)
+
+        if (!!sub && !!supabaseSub) setSubscription(sub)
     }
 
     async function subscribeToPush() {
@@ -63,51 +64,28 @@ export const PushNotificationManager = ({ gameId, playerId }: PushNotificationMa
         await unsubscribeUser(gameId, playerId)
     }
 
-    async function sendTestNotification() {
-        if (subscription) {
-            await sendNotification(message, gameId, playerId)
-            setMessage('')
-        }
-    }
-
-    if (!isSupported) {
+    if (isSupported === false) {
         return <p className="text-sm text-emerald-600">Push notifications are not supported in this browser.</p>
     }
 
     return (
-        <div className="flex flex-col items-center gap-4">
+        <div className="mt-4 flex flex-col items-center gap-4">
             {subscription ? (
                 <>
-                    <p className="text-sm text-emerald-600">You are subscribed to push notifications.</p>
+                    <p className="text-sm text-emerald-600">You are subscribed to push notifications</p>
                     <div className="flex w-full flex-col gap-2">
-                        <Input
-                            type="text"
-                            placeholder="Enter notification message"
-                            value={message}
-                            onChange={(e) => setMessage(e.target.value)}
-                            className="w-full"
-                        />
-                        <div className="flex gap-2">
-                            <Button
-                                onClick={sendTestNotification}
-                                className="flex-1 bg-emerald-800 text-white hover:bg-emerald-900"
-                                disabled={!message}
-                            >
-                                Send Test
-                            </Button>
-                            <Button
-                                onClick={unsubscribeFromPush}
-                                variant="outline"
-                                className="flex-1 border-red-300 text-red-700 hover:bg-red-50 hover:text-red-800"
-                            >
-                                Unsubscribe
-                            </Button>
-                        </div>
+                        <Button
+                            onClick={unsubscribeFromPush}
+                            variant="outline"
+                            className="flex-1 border-red-300 text-red-700 hover:bg-red-50 hover:text-red-800"
+                        >
+                            Unsubscribe
+                        </Button>
                     </div>
                 </>
             ) : (
                 <>
-                    <p className="text-sm text-emerald-600">You are not subscribed to push notifications.</p>
+                    <p className="text-sm text-emerald-600">Subscribe to push notifications to be reminded of when to drink.</p>
                     <Button
                         onClick={subscribeToPush}
                         className="w-full bg-emerald-800 text-white hover:bg-emerald-900"

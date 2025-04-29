@@ -9,8 +9,29 @@ webpush.setVapidDetails(
     process.env.VAPID_PRIVATE_KEY!
 )
 
+export async function getSubscribedUser(gameId: string, playerId: string) {
+    const supabase = await createClient()
+
+    const { data: subscription, error } = await supabase
+        .from('push_subscription')
+        .select('subscription')
+        .eq('game_id', gameId)
+        .eq('player_id', playerId)
+        .single()
+
+    if (error) {
+        console.error('Error getting subscription:', error)
+        return { success: false, error: 'Failed to get subscription' }
+    }
+
+    return { success: true, subscription: subscription }
+}
+
 export async function subscribeUser(sub: PushSubscription, gameId: string, playerId: string) {
     const supabase = await createClient()
+
+    console.log("subscribing", gameId, playerId);
+
 
     const { error } = await supabase
         .from('push_subscription')
@@ -86,6 +107,24 @@ export async function sendDrinkNotification(gameId: string, playerId: string, pl
         `${playerName} needs to drink!`,
         gameId,
         playerId,
-        'Time to Drink!'
+        drinkMessages[Math.floor(Math.random() * drinkMessages.length)]
     )
 }
+
+const drinkMessages = [
+    "Bottoms up!",
+    "Sip it like it’s your ex’s dignity!",
+    "Drink like your crush just texted ‘u up?’",
+    "That mouth better work harder than your liver!",
+    "Take a shot—Jesus died for your sins, don’t waste it!",
+    "You miss 100% of the drinks you don’t chug.",
+    "Hydration? Never heard of her. DRINK!",
+    "Guzzle it like it’s Friday night and you're feeling risky!",
+    "This one’s for every regret you’re about to make!",
+    "Put it in your mouth and swallow—no excuses!",
+    "Lick it, slam it, suck it—then act like a lady.",
+    "Drink until your standards match your Tinder matches!",
+    "Your liver called—it said ‘YOLO.’",
+    "Time to tongue-punch that cuphole!",
+    "Slurp it like it owes you money!"
+];
