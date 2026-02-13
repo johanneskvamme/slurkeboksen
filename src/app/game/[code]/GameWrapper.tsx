@@ -23,7 +23,6 @@ export const GameWrapper: FC<GameWrapperProps> = ({
   player,
   drinkCount: initialDrinkCount,
 }) => {
-
   const [drinkCount, setDrinkCount] = useState(initialDrinkCount);
 
   useEffect(() => {
@@ -53,19 +52,18 @@ export const GameWrapper: FC<GameWrapperProps> = ({
     };
   }, [gameState.code, player]);
 
-
   return (
-    <div className="min-h-screen-dynamic bg-gradient-to-b from-green-50 to-amber-50">
+    <div className="heineken-page-bg min-h-screen-dynamic">
       <div className="container mx-auto max-w-4xl p-4">
         <div className="mb-8 flex flex-col items-center">
           <div className="relative mb-4 flex w-full justify-center">
-            <h1 className="font-display text-4xl font-bold text-emerald-800">
+            <h1 className="heineken-title text-4xl">
               Slurkeboksen
             </h1>
           </div>
           {player && (
             <div className="mb-4 flex justify-center">
-              <div className="flex items-center gap-1 rounded-full bg-amber-100 px-3 py-1 shadow-sm">
+              <div className="flex items-center gap-1 rounded-full bg-secondary px-3 py-1 shadow-sm">
                 <Image
                   src={"/slurpcoin.png"}
                   width={5}
@@ -75,16 +73,16 @@ export const GameWrapper: FC<GameWrapperProps> = ({
                   priority
                   quality={5}
                 />
-                <span className="font-mono font-bold text-amber-900">
+                <span className="font-mono font-bold text-secondary-foreground">
                   {drinkCount} Slurpcoin
                 </span>
               </div>
             </div>
           )}
-          <div className="flex w-full items-center justify-between rounded-xl bg-white p-4 shadow-lg">
+          <div className="heineken-panel flex w-full items-center justify-between p-4">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-body text-emerald-700">Game Code:</span>
-              <span className="font-mono text-lg font-bold text-emerald-900">
+              <span className="font-body text-primary/90">Game Code:</span>
+              <span className="font-mono text-lg font-bold text-primary">
                 {gameState.code}
               </span>
             </div>

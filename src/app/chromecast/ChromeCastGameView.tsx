@@ -83,25 +83,25 @@ export const ChromeCastGameView: FC<GameViewProps> = ({
   }, [gameData.code]);
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-green-50 to-amber-50">
+    <div className="heineken-page-bg min-h-screen">
       <div className="fixed flex h-full flex-col justify-between p-6">
         <div className="space-y-1">
-          <h1 className="font-display text-4xl font-bold text-emerald-800">
+          <h1 className="heineken-title text-4xl">
             Slurkeboksen
           </h1>
-          <h2 className="text-xl font-bold text-emerald-800">
+          <h2 className="text-xl font-bold text-primary">
             Game: {currentGameData.code}
           </h2>
-          <p className="text-emerald-700">Players: {currentGameData.players.length}</p>
+          <p className="text-primary/90">Players: {currentGameData.players.length}</p>
         </div>
 
         <div className="space-y-4">
           {origin && (
             <QRCodeSVG
               value={`${origin}/join/${currentGameData.code}`}
-              className="mx-auto mb-2 rounded-xl bg-emerald-700 p-4 shadow-lg"
-              bgColor="#047857"
-              fgColor="#ffffff"
+              className="mx-auto mb-2 rounded-xl bg-white p-4 shadow-lg ring-2 ring-primary/20"
+              bgColor="#FFFFFF"
+              fgColor="#005B2E"
               size={200}
             />
           )}

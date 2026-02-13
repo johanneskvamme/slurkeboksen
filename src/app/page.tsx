@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { DualRangeSlider } from "@/components/ui/dualSlider";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { AlertCircle, ArrowRight, Plus } from "lucide-react";
+import { AlertCircle, ArrowRight, Plus, Star } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -36,35 +36,39 @@ export default function HomePage() {
   };
 
   return (
-    <div className="min-h-screen-dynamic bg-gradient-to-b from-green-50 to-amber-50">
+    <div className="heineken-page-bg min-h-screen-dynamic">
       <div className="container mx-auto p-4">
         <div className="mb-16 flex justify-center pt-8">
-          <Image
-            src={"/slurkeboksen_logo_full.png"}
-            width={100}
-            height={100}
-            alt="Slurkeboksen"
-            className="h-40 w-auto drop-shadow-lg"
-            priority
-            quality={100}
-          />
+          <div className="text-center">
+            <Image
+              src={"/slurkeboksen_logo_full.png"}
+              width={100}
+              height={100}
+              alt="Slurkeboksen"
+              className="mx-auto h-40 w-auto drop-shadow-lg"
+              priority
+              quality={100}
+            />
+            <div className="mx-auto mt-4 inline-flex items-center gap-2 rounded-full border border-accent/30 bg-white/90 px-4 py-1 text-sm font-semibold text-primary shadow-sm">
+              <Star className="size-3.5 fill-accent text-accent" />
+              Heineken Edition
+            </div>
+          </div>
         </div>
 
         <div className="flex flex-col items-center gap-12  lg:flex-row lg:justify-center">
-          <div className="w-80 rounded-xl bg-white p-6 shadow-lg">
-            <h2 className="mb-6 font-display text-2xl font-bold text-emerald-800">
+          <div className="heineken-panel w-80 p-6">
+            <h2 className="heineken-title mb-6 text-2xl">
               Create a New Game
             </h2>
             <div className="space-y-4">
               <div className="space-y-2">
                 <div className="space-y-2">
-                  <h4 className="font-body font-medium text-emerald-700">
+                  <h4 className="font-body font-medium text-primary/90">
                     Choose time interval (minutes):
                   </h4>
                   <DualRangeSlider
-                    label={(value) => (
-                      <span className="text-emerald-700">{value}</span>
-                    )}
+                    label={(value) => <span className="text-primary/90">{value}</span>}
                     value={time}
                     onValueChange={setTime}
                     min={1}
@@ -78,7 +82,7 @@ export default function HomePage() {
                 loading={isCreateLoading}
                 disabled={isCreateLoading}
                 loadingText="Creating..."
-                className="mt-6 w-full bg-emerald-600 font-semibold shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:bg-emerald-700 hover:shadow-lg"
+                className="mt-6 w-full bg-primary font-semibold text-primary-foreground shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:bg-primary/90 hover:shadow-lg"
                 size="lg"
               >
                 <Plus className="mr-2 size-4" />
@@ -88,19 +92,19 @@ export default function HomePage() {
           </div>
 
           <div className="relative hidden lg:block">
-            <div className="h-[300px] w-[3px] bg-gradient-to-b from-transparent via-[#8B4513] to-transparent opacity-40" />
+            <div className="h-[300px] w-[3px] bg-gradient-to-b from-transparent via-primary/40 to-transparent opacity-60" />
           </div>
-          <div className="h-px w-[300px] bg-gradient-to-r from-transparent via-[#8B4513] to-transparent opacity-40 lg:hidden" />
+          <div className="h-px w-[300px] bg-gradient-to-r from-transparent via-primary/40 to-transparent opacity-60 lg:hidden" />
 
-          <div className="w-80 rounded-xl bg-white p-6 shadow-lg">
-            <h2 className="mb-6 font-display text-2xl font-bold text-emerald-800">
+          <div className="heineken-panel w-80 p-6">
+            <h2 className="heineken-title mb-6 text-2xl">
               Join a Game
             </h2>
             <div className="space-y-4">
               <div className="space-y-2">
                 <Label
                   htmlFor="gameCode"
-                  className="font-body font-medium text-emerald-700"
+                  className="font-body font-medium text-primary/90"
                 >
                   Game Code
                 </Label>
@@ -110,7 +114,7 @@ export default function HomePage() {
                   onChange={(e) => setGameCode(e.target.value)}
                   placeholder="Enter game code"
                   required
-                  className="border-emerald-900 bg-white font-body text-emerald-900 placeholder:text-emerald-900 focus:border-emerald-900 focus:ring-emerald-900"
+                  className="border-primary/40 bg-white font-body text-primary placeholder:text-primary/70 focus:border-primary focus:ring-primary"
                 />
               </div>
               <Button
@@ -118,7 +122,7 @@ export default function HomePage() {
                 loading={isJoinLoading}
                 disabled={isJoinLoading}
                 loadingText="Joining..."
-                className="mt-6 w-full bg-emerald-600 font-semibold shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:bg-emerald-700 hover:shadow-lg"
+                className="mt-6 w-full bg-primary font-semibold text-primary-foreground shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:bg-primary/90 hover:shadow-lg"
                 size="lg"
               >
                 Continue
@@ -126,7 +130,7 @@ export default function HomePage() {
               </Button>
 
               {joinError && (
-                <div className="mt-4 flex items-start rounded border-2 border-red-200 bg-red-50/50 px-4 py-3 font-body text-sm text-red-700">
+                <div className="mt-4 flex items-start rounded border-2 border-accent/20 bg-accent/5 px-4 py-3 font-body text-sm text-accent">
                   <AlertCircle className="mr-2 mt-0.5 size-4 shrink-0" />
                   <p>{joinError}</p>
                 </div>

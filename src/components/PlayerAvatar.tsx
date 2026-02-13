@@ -45,15 +45,15 @@ export function PlayerAvatar({
 
   const playerColor = useMemo(() => {
     const colors = [
-      "bg-red-500",
-      "bg-blue-500",
-      "bg-green-500",
-      "bg-yellow-500",
-      "bg-purple-500",
-      "bg-pink-500",
-      "bg-indigo-500",
-      "bg-teal-500",
-      "bg-orange-500",
+      "bg-primary",
+      "bg-accent",
+      "bg-[#0E6E37]",
+      "bg-green-800",
+      "bg-[#148648]",
+      "bg-red-700",
+      "bg-lime-700",
+      "bg-green-700",
+      "bg-rose-700",
     ];
     return colors[Math.floor(Math.random() * colors.length)];
   }, []);

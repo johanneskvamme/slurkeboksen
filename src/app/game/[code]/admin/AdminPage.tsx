@@ -136,28 +136,28 @@ export default function AdminPage({ gameState, groupTags }: AdminPageProps) {
   };
 
   return (
-    <div className="min-h-screen-dynamic bg-gradient-to-b from-green-50 to-amber-50">
+    <div className="heineken-page-bg min-h-screen-dynamic">
       <div className="container mx-auto max-w-4xl p-4">
         <div className="mb-8 flex flex-col items-center">
-          <h1 className="mb-4 font-display text-4xl font-bold text-emerald-800">
+          <h1 className="heineken-title mb-4 text-4xl">
             Game Settings
           </h1>
-          <div className="flex w-full items-center justify-between rounded-xl bg-white p-4 shadow-lg">
+          <div className="heineken-panel flex w-full items-center justify-between p-4">
             <div className="flex items-center gap-2">
-              <span className="font-body text-emerald-700">Game Code:</span>
-              <span className="font-mono text-lg font-bold text-emerald-900">
+              <span className="font-body text-primary/90">Game Code:</span>
+              <span className="font-mono text-lg font-bold text-primary">
                 {gameState.code}
               </span>
             </div>
           </div>
         </div>
 
-        <div className="rounded-xl bg-white p-6 shadow-lg">
+        <div className="heineken-panel p-6">
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {players.map((player) => (
               <Card
                 key={player.id}
-                className="rounded-xl bg-white shadow-lg transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl"
+                className="rounded-xl border-primary/10 bg-white/95 shadow-lg transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl"
               >
                 <CardContent className="flex items-center justify-between p-4">
                   <div className="flex min-w-0 items-center gap-3">
@@ -165,7 +165,7 @@ export default function AdminPage({ gameState, groupTags }: AdminPageProps) {
                       imageUrl={player.image_url}
                       playerName={player.name}
                     />
-                    <span className="truncate font-medium text-emerald-900">
+                    <span className="truncate font-medium text-primary">
                       {player.name}
                     </span>
                   </div>
@@ -174,7 +174,7 @@ export default function AdminPage({ gameState, groupTags }: AdminPageProps) {
                       variant="ghost"
                       size="sm"
                       onClick={() => handleKick(player.id)}
-                      className="text-emerald-700 hover:bg-emerald-50 hover:text-emerald-800"
+                      className="text-primary hover:bg-primary/10 hover:text-primary"
                     >
                       Kick
                     </Button>
@@ -190,7 +190,7 @@ export default function AdminPage({ gameState, groupTags }: AdminPageProps) {
               max={30}
               value={[minTime / 60, maxTime / 60]}
               label={(value) => (
-                <span className="text-emerald-700">{value}</span>
+                <span className="text-primary/90">{value}</span>
               )}
               onValueChange={handleTimeChange}
             />
@@ -198,7 +198,7 @@ export default function AdminPage({ gameState, groupTags }: AdminPageProps) {
             <Input
               type="text"
               placeholder="Add a group tag, press enter to submit"
-              className="border-emerald-900 bg-white font-body text-emerald-900 placeholder:text-emerald-900 focus:border-emerald-900 focus:ring-emerald-900"
+              className="border-primary/40 bg-white font-body text-primary placeholder:text-primary/70 focus:border-primary focus:ring-primary"
               onKeyUp={(e) => {
                 if (e.key === "Enter") {
                   const target = e.currentTarget;
@@ -219,14 +219,14 @@ export default function AdminPage({ gameState, groupTags }: AdminPageProps) {
                 </Chip>
               ))}
             </div>
-            {tagError && <div className="text-red-500">{tagError}</div>}
+            {tagError && <div className="text-accent">{tagError}</div>}
 
             <div className="flex gap-2">
               <Button
                 variant="outline"
                 className={`flex-1 ${isDirty
-                    ? "border-red-300 text-red-700 hover:bg-red-50 hover:text-red-800"
-                    : "border-emerald-300 text-emerald-700 hover:bg-emerald-50 hover:text-emerald-800"
+                    ? "border-accent/40 text-accent hover:bg-accent/10 hover:text-accent"
+                    : "border-primary/40 text-primary hover:bg-primary/10 hover:text-primary"
                   }`}
                 onClick={handleDiscardAndBack}
                 disabled={isSaving}
@@ -234,7 +234,7 @@ export default function AdminPage({ gameState, groupTags }: AdminPageProps) {
                 {isDirty ? "Discard Changes" : "Cancel"}
               </Button>
               <Button
-                className="flex-1 bg-emerald-800 text-white hover:bg-emerald-900"
+                className="flex-1 bg-primary text-primary-foreground hover:bg-primary/90"
                 onClick={handleSaveAndBack}
                 disabled={!isDirty || isSaving}
                 loading={isSaving}

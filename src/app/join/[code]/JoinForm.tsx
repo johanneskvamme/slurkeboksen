@@ -57,7 +57,7 @@ export default function JoinForm({ gameCode }: JoinFormProps) {
     <div className="space-y-6">
       {showCamera ? (
         <div className="my-8">
-          <h3 className="mb-4 font-display text-lg font-medium text-emerald-800">
+          <h3 className="mb-4 font-display text-lg font-medium text-primary">
             Take a Photo
           </h3>
           <CameraCapture
@@ -68,7 +68,7 @@ export default function JoinForm({ gameCode }: JoinFormProps) {
       ) : (
         <form onSubmit={handleSubmit} className="space-y-6">
           <div className="space-y-2">
-            <Label htmlFor="playerName" className="font-body text-emerald-700">
+            <Label htmlFor="playerName" className="font-body text-primary/90">
               Your Name
             </Label>
             <Input
@@ -77,7 +77,7 @@ export default function JoinForm({ gameCode }: JoinFormProps) {
               onChange={(e) => setName(e.target.value)}
               placeholder="Enter your name"
               required
-              className="border-emerald-900 bg-white font-body text-emerald-900 placeholder:text-emerald-900 focus:border-emerald-900 focus:ring-emerald-900"
+              className="border-primary/40 bg-white font-body text-primary placeholder:text-primary/70 focus:border-primary focus:ring-primary"
             />
           </div>
 
@@ -89,7 +89,7 @@ export default function JoinForm({ gameCode }: JoinFormProps) {
               onClick={() => setShowCamera(true)}
               loading={uploadingImage}
               disabled={uploadingImage}
-              className="border-emerald-300 text-emerald-700 hover:bg-emerald-50 hover:text-emerald-800"
+              className="border-primary/40 text-primary hover:bg-primary/10 hover:text-primary"
             >
               <Camera className="mr-2 size-4" />
               {imageUrl ? "Retake Photo" : "Take Photo"}
@@ -98,7 +98,7 @@ export default function JoinForm({ gameCode }: JoinFormProps) {
 
           <Button
             type="submit"
-            className="w-full bg-emerald-800 font-semibold text-white shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:bg-emerald-900 hover:shadow-lg disabled:bg-emerald-100 disabled:text-emerald-700 disabled:hover:translate-y-0 disabled:hover:shadow-md"
+            className="w-full bg-primary font-semibold text-primary-foreground shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:bg-primary/90 hover:shadow-lg disabled:bg-primary/20 disabled:text-primary/70 disabled:hover:translate-y-0 disabled:hover:shadow-md"
             loading={isLoading}
             disabled={isLoading}
           >

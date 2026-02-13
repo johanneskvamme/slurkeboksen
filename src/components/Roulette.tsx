@@ -54,7 +54,7 @@ const Roulette = ({
     }
   };
 
-  const textColor = theme === "dark" ? "text-white" : "text-emerald-800";
+  const textColor = theme === "dark" ? "text-white" : "text-primary";
 
   const getDrawableName = (drawable: Drawable) => {
     return drawable.name;
@@ -85,7 +85,7 @@ const Roulette = ({
         {getDrawableName(winner)} is the winner!
         {splashPowerUp && (
           <div className="mt-2 text-xl">
-            <span className="text-emerald-500">💦 Splash! </span>
+            <span className="text-accent">★ Splash! </span>
             {affectedPlayers.map((player, index) => (
               <span key={player.id}>
                 {index > 0 && ", "}
@@ -144,12 +144,12 @@ const Roulette = ({
                     <Card
                       className={`size-full transition-all duration-200 ${(isWinner || isAffected) && showWinner
                         ? `border-2 ${theme === "dark"
-                          ? "border-emerald-400 bg-emerald-900 shadow-xl"
-                          : "border-emerald-500 bg-emerald-50 shadow-xl"
+                          ? "border-primary bg-[#0B3B22] shadow-xl"
+                          : "border-primary bg-primary/10 shadow-xl"
                         }`
                         : theme === "dark"
-                          ? "bg-gray-800 shadow-lg hover:shadow-xl"
-                          : "bg-white shadow-lg hover:shadow-xl"
+                          ? "bg-[#102616] shadow-lg hover:shadow-xl"
+                          : "border border-primary/10 bg-white/95 shadow-lg hover:shadow-xl"
                         }`}
                     >
                       <CardContent className="flex h-full items-center justify-center p-6">
@@ -163,7 +163,7 @@ const Roulette = ({
                           <p
                             className={`break-words text-center font-body text-xl font-medium ${theme === "dark"
                               ? "text-white"
-                              : "text-emerald-900"
+                              : "text-primary"
                               }`}
                           >
                             {getDrawableName(drawable)}

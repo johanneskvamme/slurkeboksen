@@ -53,7 +53,7 @@ const RandomLoadingMessage = () => {
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: -10 }}
         transition={{ duration: 0.3 }}
-        className="text-center text-2xl font-medium italic text-gray-400 md:text-3xl"
+        className="text-center text-2xl font-medium italic text-primary/65 md:text-3xl"
       >
         {loadingMessages[messageIndex]}
       </motion.div>

@@ -7,9 +7,9 @@ interface ErrorMessageProps {
 
 export const ErrorMessage: FC<ErrorMessageProps> = ({ message, onRetry }) => {
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-gray-900 text-white">
-      <div className="mx-auto max-w-md rounded-lg bg-gray-800 p-6 text-center shadow-lg">
-        <div className="mb-4 text-red-500">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-[#062614] text-white">
+      <div className="mx-auto max-w-md rounded-lg border border-accent/40 bg-[#0B3420] p-6 text-center shadow-lg">
+        <div className="mb-4 text-accent">
           <svg
             xmlns="http://www.w3.org/2000/svg"
             className="mx-auto size-16"
@@ -26,11 +26,11 @@ export const ErrorMessage: FC<ErrorMessageProps> = ({ message, onRetry }) => {
           </svg>
         </div>
         <h1 className="mb-4 text-2xl font-bold">Error</h1>
-        <p className="mb-6 text-gray-300">{message}</p>
+        <p className="mb-6 text-white/75">{message}</p>
 
         {onRetry && (
           <button
-            className="rounded-md bg-blue-600 px-6 py-2 text-white transition-colors hover:bg-blue-700"
+            className="rounded-md bg-primary px-6 py-2 text-primary-foreground transition-colors hover:bg-primary/90"
             onClick={onRetry}
           >
             Try Again

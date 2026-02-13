@@ -3,63 +3,63 @@
 @tailwind utilities;
 
 body {
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-quicksand), Arial, Helvetica, sans-serif;
 }
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 240 10% 3.9%;
+    --background: 142 33% 95%;
+    --foreground: 145 62% 15%;
     --card: 0 0% 100%;
-    --card-foreground: 240 10% 3.9%;
+    --card-foreground: 145 62% 15%;
     --popover: 0 0% 100%;
-    --popover-foreground: 240 10% 3.9%;
-    --primary: 240 5.9% 10%;
-    --primary-foreground: 0 0% 98%;
-    --secondary: 240 4.8% 95.9%;
-    --secondary-foreground: 240 5.9% 10%;
-    --muted: 240 4.8% 95.9%;
-    --muted-foreground: 240 3.8% 46.1%;
-    --accent: 240 4.8% 95.9%;
-    --accent-foreground: 240 5.9% 10%;
-    --destructive: 0 84.2% 60.2%;
+    --popover-foreground: 145 62% 15%;
+    --primary: 143 88% 28%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 45 81% 88%;
+    --secondary-foreground: 145 62% 15%;
+    --muted: 145 26% 90%;
+    --muted-foreground: 145 25% 33%;
+    --accent: 356 88% 50%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 2 73% 47%;
     --destructive-foreground: 0 0% 98%;
-    --border: 240 5.9% 90%;
-    --input: 240 5.9% 90%;
-    --ring: 240 10% 3.9%;
-    --chart-1: 12 76% 61%;
-    --chart-2: 173 58% 39%;
-    --chart-3: 197 37% 24%;
-    --chart-4: 43 74% 66%;
-    --chart-5: 27 87% 67%;
+    --border: 145 30% 82%;
+    --input: 145 30% 82%;
+    --ring: 356 88% 50%;
+    --chart-1: 143 88% 28%;
+    --chart-2: 356 88% 50%;
+    --chart-3: 45 75% 58%;
+    --chart-4: 155 64% 38%;
+    --chart-5: 132 45% 32%;
     --radius: 0.5rem;
   }
 
   .dark {
-    --background: 240 10% 3.9%;
+    --background: 145 45% 8%;
     --foreground: 0 0% 98%;
-    --card: 240 10% 3.9%;
+    --card: 148 38% 12%;
     --card-foreground: 0 0% 98%;
-    --popover: 240 10% 3.9%;
+    --popover: 148 38% 12%;
     --popover-foreground: 0 0% 98%;
-    --primary: 0 0% 98%;
-    --primary-foreground: 240 5.9% 10%;
-    --secondary: 240 3.7% 15.9%;
+    --primary: 143 72% 40%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 145 30% 18%;
     --secondary-foreground: 0 0% 98%;
-    --muted: 240 3.7% 15.9%;
-    --muted-foreground: 240 5% 64.9%;
-    --accent: 240 3.7% 15.9%;
+    --muted: 145 30% 18%;
+    --muted-foreground: 145 10% 75%;
+    --accent: 356 88% 50%;
     --accent-foreground: 0 0% 98%;
-    --destructive: 0 62.8% 30.6%;
+    --destructive: 2 73% 47%;
     --destructive-foreground: 0 0% 98%;
-    --border: 240 3.7% 15.9%;
-    --input: 240 3.7% 15.9%;
-    --ring: 240 4.9% 83.9%;
-    --chart-1: 220 70% 50%;
-    --chart-2: 160 60% 45%;
-    --chart-3: 30 80% 55%;
-    --chart-4: 280 65% 60%;
-    --chart-5: 340 75% 55%;
+    --border: 146 26% 24%;
+    --input: 146 26% 24%;
+    --ring: 356 88% 50%;
+    --chart-1: 143 72% 40%;
+    --chart-2: 356 88% 50%;
+    --chart-3: 45 75% 58%;
+    --chart-4: 155 64% 38%;
+    --chart-5: 132 45% 32%;
   }
 }
 
@@ -74,6 +74,18 @@ body {
 }
 
 @layer utilities {
+  .heineken-page-bg {
+    background-color: hsl(var(--background));
+    background-image:
+      radial-gradient(circle at 10% -5%, hsl(143 88% 28% / 0.25), transparent 36%),
+      radial-gradient(circle at 92% 6%, hsl(356 88% 50% / 0.14), transparent 30%),
+      linear-gradient(180deg, hsl(142 33% 95%) 0%, hsl(138 28% 94%) 52%, hsl(45 64% 90%) 100%);
+  }
+
+  .heineken-title {
+    @apply font-display font-bold tracking-tight text-primary;
+  }
+
   .min-h-screen-dynamic {
     min-height: 100dvh;
   }

@@ -13,7 +13,7 @@ const quicksand = Quicksand({
 });
 
 export const viewport: Viewport = {
-  themeColor: "#FEFCE8",
+  themeColor: "#005B2E",
   width: "device-width",
   initialScale: 1,
   maximumScale: 1,
@@ -21,7 +21,7 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   title: "Slurkeboksen",
-  description: "A box made for slurking",
+  description: "A Heineken-inspired party game experience",
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,

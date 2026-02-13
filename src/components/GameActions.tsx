@@ -25,7 +25,6 @@ export const GameActions: FC<GameActionsProps> = ({
     setIsCasting(casting);
   };
 
-
   return (
     <div className={`flex items-center justify-end space-x-3 ${className}`}>
       {player && (
@@ -33,8 +32,8 @@ export const GameActions: FC<GameActionsProps> = ({
           variant="outline"
           size="sm"
           onClick={() => router.push(`/game/${gameId}/player`)}
-        className="border-emerald-300 text-emerald-700 hover:bg-emerald-50 hover:text-emerald-800"
-      >
+          className="border-primary/40 text-primary hover:bg-primary/10 hover:text-primary"
+        >
           {player.name}
         </Button>
       )}
@@ -42,7 +41,7 @@ export const GameActions: FC<GameActionsProps> = ({
         variant="outline"
         size="sm"
         onClick={() => router.push(`/game/${gameId}/admin`)}
-        className="border-emerald-300 text-emerald-700 hover:bg-emerald-50 hover:text-emerald-800"
+        className="border-primary/40 text-primary hover:bg-primary/10 hover:text-primary"
       >
         Admin
       </Button>
@@ -50,8 +49,8 @@ export const GameActions: FC<GameActionsProps> = ({
       <ChromecastButton gameId={gameId} onCastingChange={handleCastingChange} />
 
       {isCasting && (
-        <div className="flex items-center text-sm text-emerald-600">
-          <span className="mr-1 size-2 animate-pulse rounded-full bg-emerald-500"></span>
+        <div className="flex items-center text-sm text-primary/90">
+          <span className="mr-1 size-2 animate-pulse rounded-full bg-primary"></span>
           Connected to TV
         </div>
       )}

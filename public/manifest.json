@@ -1,11 +1,11 @@
 {
   "name": "Slurkeboksen",
   "short_name": "Slurkeboksen",
-  "description": "A modern web application",
+  "description": "A Heineken-inspired party game experience",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#FEFCE8",
-  "theme_color": "#FEFCE8",
+  "background_color": "#E8F5EA",
+  "theme_color": "#005B2E",
   "icons": [
     {
       "src": "/icons/icon-192x192.png",
