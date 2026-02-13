@@ -1,6 +1,7 @@
 import { getSubscribedUser, subscribeUser, unsubscribeUser } from "@/app/actions/web_push"
 import { useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
+import { PUBLIC_VAPID_KEY } from "@/lib/vapid"
 
 interface PushNotificationManagerProps {
     gameId: string
@@ -47,7 +48,7 @@ export const PushNotificationManager = ({ gameId, playerId }: PushNotificationMa
         const sub = await registration.pushManager.subscribe({
             userVisibleOnly: true,
             applicationServerKey: urlBase64ToUint8Array(
-                process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY!
+                PUBLIC_VAPID_KEY
             ),
         })
         setSubscription(sub)
