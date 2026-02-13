@@ -57,7 +57,7 @@ export default function HomePage() {
         </div>
 
         <div className="flex flex-col items-center gap-12  lg:flex-row lg:justify-center">
-          <div className="heineken-panel w-80 p-6">
+          <div className="w-80 rounded-xl border border-primary/10 bg-white/95 p-6 shadow-lg backdrop-blur-sm">
             <h2 className="heineken-title mb-6 text-2xl">
               Create a New Game
             </h2>
@@ -96,7 +96,7 @@ export default function HomePage() {
           </div>
           <div className="h-px w-[300px] bg-gradient-to-r from-transparent via-primary/40 to-transparent opacity-60 lg:hidden" />
 
-          <div className="heineken-panel w-80 p-6">
+          <div className="w-80 rounded-xl border border-primary/10 bg-white/95 p-6 shadow-lg backdrop-blur-sm">
             <h2 className="heineken-title mb-6 text-2xl">
               Join a Game
             </h2>

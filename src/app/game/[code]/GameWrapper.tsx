@@ -79,7 +79,7 @@ export const GameWrapper: FC<GameWrapperProps> = ({
               </div>
             </div>
           )}
-          <div className="heineken-panel flex w-full items-center justify-between p-4">
+          <div className="flex w-full items-center justify-between rounded-xl border border-primary/10 bg-white/95 p-4 shadow-lg backdrop-blur-sm">
             <div className="flex flex-wrap items-center gap-2">
               <span className="font-body text-primary/90">Game Code:</span>
               <span className="font-mono text-lg font-bold text-primary">

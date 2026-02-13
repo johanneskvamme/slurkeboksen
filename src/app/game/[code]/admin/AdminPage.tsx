@@ -142,7 +142,7 @@ export default function AdminPage({ gameState, groupTags }: AdminPageProps) {
           <h1 className="heineken-title mb-4 text-4xl">
             Game Settings
           </h1>
-          <div className="heineken-panel flex w-full items-center justify-between p-4">
+          <div className="flex w-full items-center justify-between rounded-xl border border-primary/10 bg-white/95 p-4 shadow-lg backdrop-blur-sm">
             <div className="flex items-center gap-2">
               <span className="font-body text-primary/90">Game Code:</span>
               <span className="font-mono text-lg font-bold text-primary">
@@ -152,7 +152,7 @@ export default function AdminPage({ gameState, groupTags }: AdminPageProps) {
           </div>
         </div>
 
-        <div className="heineken-panel p-6">
+        <div className="rounded-xl border border-primary/10 bg-white/95 p-6 shadow-lg backdrop-blur-sm">
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {players.map((player) => (
               <Card

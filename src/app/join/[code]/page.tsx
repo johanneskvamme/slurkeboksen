@@ -28,7 +28,7 @@ export default async function JoinPage({
           <h1 className="heineken-title mb-4 text-4xl">
             Join Game
           </h1>
-          <div className="heineken-panel flex w-full items-center justify-center p-4">
+          <div className="flex w-full items-center justify-center rounded-xl border border-primary/10 bg-white/95 p-4 shadow-lg backdrop-blur-sm">
             <div className="flex items-center gap-2">
               <span className="font-body text-primary/90">Game Code:</span>
               <span className="font-mono text-lg font-bold text-primary">
@@ -37,7 +37,7 @@ export default async function JoinPage({
             </div>
           </div>
         </div>
-        <div className="heineken-panel p-6">
+        <div className="rounded-xl border border-primary/10 bg-white/95 p-6 shadow-lg backdrop-blur-sm">
           <JoinForm gameCode={code} />
         </div>
       </div>
