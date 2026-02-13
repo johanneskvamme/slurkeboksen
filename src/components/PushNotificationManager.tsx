@@ -1,6 +1,7 @@
 import { getSubscribedUser, subscribeUser, unsubscribeUser } from "@/app/actions/web_push"
 import { useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
+import { PUBLIC_VAPID_KEY } from "@/lib/vapid"
 
 interface PushNotificationManagerProps {
     gameId: string
@@ -47,7 +48,7 @@ export const PushNotificationManager = ({ gameId, playerId }: PushNotificationMa
         const sub = await registration.pushManager.subscribe({
             userVisibleOnly: true,
             applicationServerKey: urlBase64ToUint8Array(
-                process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY!
+                PUBLIC_VAPID_KEY
             ),
         })
         setSubscription(sub)
@@ -62,19 +63,19 @@ export const PushNotificationManager = ({ gameId, playerId }: PushNotificationMa
     }
 
     if (isSupported === false) {
-        return <p className="text-sm text-emerald-600">Push notifications are not supported in this browser.</p>
+        return <p className="text-sm text-primary/80">Push notifications are not supported in this browser.</p>
     }
 
     return (
         <div className="mt-4 flex flex-col items-center gap-4">
             {subscription ? (
                 <>
-                    <p className="text-sm text-emerald-600">You are subscribed to push notifications</p>
+                    <p className="text-sm text-primary/80">You are subscribed to push notifications</p>
                     <div className="flex w-full flex-col gap-2">
                         <Button
                             onClick={unsubscribeFromPush}
                             variant="outline"
-                            className="flex-1 border-red-300 text-red-700 hover:bg-red-50 hover:text-red-800"
+                            className="flex-1 border-accent/40 text-accent hover:bg-accent/10 hover:text-accent"
                         >
                             Unsubscribe
                         </Button>
@@ -82,10 +83,10 @@ export const PushNotificationManager = ({ gameId, playerId }: PushNotificationMa
                 </>
             ) : (
                 <>
-                    <p className="text-sm text-emerald-600">Subscribe to push notifications to be reminded of when to drink.</p>
+                    <p className="text-sm text-primary/80">Subscribe to push notifications to be reminded of when to drink.</p>
                     <Button
                         onClick={subscribeToPush}
-                        className="w-full bg-emerald-800 text-white hover:bg-emerald-900"
+                        className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
                     >
                         Subscribe to Notifications
                     </Button>

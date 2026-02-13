@@ -65,7 +65,11 @@ Create a `.env.local` file with the following variables:
 NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
 SUPABASE_SERVICE_ROLE_KEY=your_supabase_service_role_key
+NEXT_PUBLIC_VAPID_PUBLIC_KEY=BFLH8QjFq-PDybCKeCSquGu5VnsSs_V8JqyNYBy3cE-cVIPUo1cWq9YM2PAHs9ABXpxe1NYYzz1eO-qOFE_C4eU
+VAPID_PRIVATE_KEY=your_private_vapid_key
 ```
+
+Only the public VAPID key should be committed. Keep `VAPID_PRIVATE_KEY` in your deployment/runtime secrets.
 
 4. Run the development server:
 

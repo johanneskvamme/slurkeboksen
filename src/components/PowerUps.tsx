@@ -67,16 +67,16 @@ export const PowerUps: FC<PowerUpsProps> = ({
   return (
     <div className="space-y-4">
       {POWER_UPS.map((powerUp) => (
-        <Card key={powerUp.id} className="bg-white shadow-sm">
+        <Card key={powerUp.id} className="border-primary/10 bg-white/95 shadow-sm">
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center space-x-3">
                 <span className="text-2xl">{powerUp.icon}</span>
                 <div>
-                  <h3 className="font-display text-lg font-bold text-emerald-800">
+                  <h3 className="font-display text-lg font-bold text-primary">
                     {powerUp.name}
                   </h3>
-                  <p className="text-sm text-emerald-600">
+                  <p className="text-sm text-primary/80">
                     {powerUp.description}
                   </p>
                 </div>
@@ -86,7 +86,7 @@ export const PowerUps: FC<PowerUpsProps> = ({
                 disabled={slurpcoins < powerUp.cost}
                 className={`flex items-center gap-1 ${
                   slurpcoins >= powerUp.cost
-                    ? "bg-emerald-800 text-white hover:bg-emerald-900"
+                    ? "bg-primary text-primary-foreground hover:bg-primary/90"
                     : "bg-gray-200 text-gray-500"
                 }`}
               >

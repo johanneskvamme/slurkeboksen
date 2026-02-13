@@ -20,15 +20,15 @@ export function DrinkAnimation() {
         }}
       >
         <motion.h1
-          className="text-8xl font-bold text-red-500 drop-shadow-lg"
+          className="text-8xl font-bold text-accent drop-shadow-lg"
           style={{
-            textShadow: "0 0 10px rgba(255,0,0,0.5)",
+            textShadow: "0 0 14px rgba(227, 6, 19, 0.55)",
           }}
         >
           DRINK!
         </motion.h1>
         <motion.div
-          className="absolute -inset-4 bg-red-500/20 blur-3xl"
+          className="absolute -inset-4 bg-accent/25 blur-3xl"
           initial={{ scale: 0.5 }}
           animate={{ scale: 1.5 }}
           transition={{

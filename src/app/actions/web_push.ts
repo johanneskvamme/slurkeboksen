@@ -2,12 +2,29 @@
 
 import webpush, { PushSubscription } from 'web-push'
 import { createClient } from '@/lib/supabase/server'
+import { PUBLIC_VAPID_KEY } from '@/lib/vapid'
 
-webpush.setVapidDetails(
-    'https://slurkeboksen-secret.vercel.app',
-    process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY!,
-    process.env.VAPID_PRIVATE_KEY!
-)
+const vapidPublicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? PUBLIC_VAPID_KEY
+const vapidPrivateKey = process.env.VAPID_PRIVATE_KEY
+let vapidIsConfigured = false
+
+function configureVapidDetails() {
+    if (vapidIsConfigured) {
+        return true
+    }
+
+    if (!vapidPrivateKey) {
+        return false
+    }
+
+    webpush.setVapidDetails(
+        'https://slurkeboksen-secret.vercel.app',
+        vapidPublicKey,
+        vapidPrivateKey
+    )
+    vapidIsConfigured = true
+    return true
+}
 
 export async function getSubscribedUser(gameId: string, playerId: string) {
     const supabase = await createClient()
@@ -67,6 +84,13 @@ export async function unsubscribeUser(gameId: string, playerId: string) {
 }
 
 export async function sendNotification(message: string, gameId: string, playerId: string, title: string = 'Test Notification') {
+    if (!configureVapidDetails()) {
+        return {
+            success: false,
+            error: 'VAPID_PRIVATE_KEY is not configured on the server'
+        }
+    }
+
     const supabase = await createClient()
 
     const { data: subscription, error } = await supabase

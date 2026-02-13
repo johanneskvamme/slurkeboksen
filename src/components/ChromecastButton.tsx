@@ -62,8 +62,8 @@ export const ChromecastButton: FC<ChromecastButtonProps> = ({
       <button
         onClick={toggleCast}
         disabled={!isCastAvailable || !sdkInitialized}
-        className={`flex items-center space-x-2 rounded-md bg-gray-800 px-4 py-2 transition-colors hover:bg-gray-700 ${
-          isCasting ? "text-blue-400" : "text-white"
+        className={`flex items-center space-x-2 rounded-md border border-primary/30 bg-white px-4 py-2 transition-colors hover:bg-primary/10 ${
+          isCasting ? "text-accent" : "text-primary"
         } ${!isCastAvailable || !sdkInitialized ? "cursor-not-allowed opacity-50" : "cursor-pointer"} ${className}`}
         title={isCasting ? "Disconnect from Chromecast" : "Cast to TV"}
       >
@@ -78,7 +78,7 @@ export const ChromecastButton: FC<ChromecastButtonProps> = ({
         <span>{isCasting ? "Disconnect" : "Cast"}</span>
       </button>
 
-      {error && <div className="mt-2 text-sm text-red-500">{error}</div>}
+      {error && <div className="mt-2 text-sm text-accent">{error}</div>}
     </>
   );
 };

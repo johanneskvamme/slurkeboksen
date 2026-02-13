@@ -111,7 +111,7 @@ export default function GameLobby({ gameState, gameCode, currentUserId }: GameLo
   }, [gameCode, router]);
 
   return (
-    <div className="min-h-screen-dynamic bg-gradient-to-b from-green-50 to-amber-50">
+    <div className="heineken-page-bg min-h-screen-dynamic">
       <div className="container mx-auto p-4">
         <div className="space-y-6">
           <div className="mb-6 flex justify-center">
@@ -120,23 +120,25 @@ export default function GameLobby({ gameState, gameCode, currentUserId }: GameLo
                 <>
                   <QRCodeSVG
                     value={`${origin}/join/${gameCode}`}
-                    className="mx-auto mb-2 rounded-xl bg-emerald-700 p-4 shadow-lg"
-                    bgColor="#047857"
-                    fgColor="#ffffff"
+                    className="mx-auto mb-2 rounded-xl bg-white p-4 shadow-lg ring-2 ring-primary/20"
+                    bgColor="#FFFFFF"
+                    fgColor="#005B2E"
                     size={200}
                   />
-                  <p className="text-sm text-emerald-700">
+                  <p className="text-sm text-primary/90">
                     Scan to join the game
                   </p>
-                  {!currentUserId && <>
-                    <span>or{" "}</span>
-                    <Link
-                      href={`/join/${gameCode}`}
-                      className="text-emerald-600 hover:text-emerald-700 hover:underline"
-                    >
-                      join the game
-                    </Link>
-                  </>}
+                  {!currentUserId && (
+                    <>
+                      <span>or </span>
+                      <Link
+                        href={`/join/${gameCode}`}
+                        className="text-primary hover:text-primary/90 hover:underline"
+                      >
+                        join the game
+                      </Link>
+                    </>
+                  )}
                 </>
               )}
             </div>
@@ -146,7 +148,7 @@ export default function GameLobby({ gameState, gameCode, currentUserId }: GameLo
             {players.map((player) => (
               <Card
                 key={player.id}
-                className="rounded-xl bg-white shadow-lg transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl"
+                className="rounded-xl border-primary/10 bg-white/95 shadow-lg transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl"
               >
                 <CardContent className="flex items-center justify-between p-4">
                   <div className="flex min-w-0 items-center gap-3">
@@ -154,7 +156,7 @@ export default function GameLobby({ gameState, gameCode, currentUserId }: GameLo
                       imageUrl={player.image_url}
                       playerName={player.name}
                     />
-                    <span className="truncate font-medium text-emerald-900">
+                    <span className="truncate font-medium text-primary">
                       {player.name}
                     </span>
                   </div>
@@ -167,7 +169,7 @@ export default function GameLobby({ gameState, gameCode, currentUserId }: GameLo
             onClick={handleStartGame}
             disabled={players.length < 2 || isStartingGame}
             loading={isStartingGame}
-            className="w-full bg-emerald-800 font-semibold text-white shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:bg-emerald-900 hover:shadow-lg disabled:bg-emerald-100 disabled:text-emerald-700 disabled:hover:translate-y-0 disabled:hover:shadow-md"
+            className="w-full bg-primary font-semibold text-primary-foreground shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:bg-primary/90 hover:shadow-lg disabled:bg-primary/20 disabled:text-primary/70 disabled:hover:translate-y-0 disabled:hover:shadow-md"
             size="lg"
           >
             Start Game

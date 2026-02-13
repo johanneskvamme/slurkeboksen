@@ -156,15 +156,15 @@ export function PlayerProfile({
   };
 
   return (
-    <div className="min-h-screen-dynamic bg-gradient-to-b from-green-50 to-amber-50">
+    <div className="heineken-page-bg min-h-screen-dynamic">
       <div className="container mx-auto max-w-md p-4">
         <div className="mb-8 flex flex-col items-center">
-          <h1 className="mb-4 font-display text-4xl font-bold text-emerald-800">
+          <h1 className="heineken-title mb-4 text-4xl">
             Player Profile
           </h1>
         </div>
 
-        <Card className="rounded-xl bg-white shadow-lg">
+        <Card className="rounded-xl border-primary/10 bg-white/95 shadow-lg">
           <CardContent className="p-6">
             <div className="flex flex-col items-center space-y-4">
               <div className="relative">
@@ -176,19 +176,19 @@ export function PlayerProfile({
                 <Button
                   variant="outline"
                   size="sm"
-                  className="absolute -bottom-2 -right-2 rounded-full border-emerald-300 p-2 text-emerald-700 hover:bg-emerald-50 hover:text-emerald-800"
+                  className="absolute -bottom-2 -right-2 rounded-full border-primary/40 p-2 text-primary hover:bg-primary/10 hover:text-primary"
                   onClick={() => setShowCamera((prevValue) => !prevValue)}
                   disabled={isUploading}
                 >
                   <Camera className="size-4" />
                 </Button>
               </div>
-              <h2 className="font-display text-2xl font-bold text-emerald-800">
+              <h2 className="font-display text-2xl font-bold text-primary">
                 {player.name}
               </h2>
 
               {showCamera && (<>
-                <h3 className="mb-4 font-display text-lg font-medium text-emerald-800">
+                <h3 className="mb-4 font-display text-lg font-medium text-primary">
                   Take a Photo
                 </h3>
                 <CameraCapture
@@ -204,18 +204,18 @@ export function PlayerProfile({
         </AnimatePresence>
 
         <div className="my-8 flex flex-col items-center">
-          <h1 className="mb-4 font-display text-4xl font-bold text-emerald-800">
+          <h1 className="heineken-title mb-4 text-4xl">
             Power-Ups
           </h1>
         </div>
         <Card>
           <CardContent>
             <div className="flex flex-col items-center gap-2 text-center">
-              <p className="font-body text-lg font-medium text-emerald-700">
+              <p className="font-body text-lg font-medium text-primary/90">
                 Slurpcoins
               </p>
               <div className="flex items-center gap-1">
-                <p className="font-display text-3xl font-bold text-emerald-900">
+                <p className="font-display text-3xl font-bold text-primary">
                   {drinkCount}
                 </p>
                 <Image
@@ -235,7 +235,7 @@ export function PlayerProfile({
           </CardContent>
         </Card>
         <div className="my-8 flex flex-col items-center">
-          <h1 className="mb-4 font-display text-4xl font-bold text-emerald-800">
+          <h1 className="heineken-title mb-4 text-4xl">
             Notifications
           </h1>
         </div>
@@ -245,13 +245,13 @@ export function PlayerProfile({
           </CardContent>
         </Card>
         <div className="my-8 flex flex-col items-center">
-          <h1 className="mb-4 font-display text-4xl font-bold text-emerald-800">
+          <h1 className="heineken-title mb-4 text-4xl">
             Groups
           </h1>
         </div>
         <Card>
           <CardContent>
-            <h2 className="mt-4 font-display text-2xl font-bold text-emerald-800">
+            <h2 className="mt-4 font-display text-2xl font-bold text-primary">
               Your groups
             </h2>
             <div className="my-4 flex min-h-10 flex-row flex-wrap items-center gap-2">
@@ -260,20 +260,20 @@ export function PlayerProfile({
                   <Chip
                     key={group.id}
                     onClick={() => handleLeaveGroup(group.id)}
-                    className="cursor-pointer transition-all duration-200 hover:bg-red-50 hover:text-red-700"
+                    className="cursor-pointer transition-all duration-200 hover:bg-accent/10 hover:text-accent"
                   >
                     {group.name}
                     <span className="ml-2 text-xs">×</span>
                   </Chip>
                 ))
               ) : (
-                <span className="text-sm text-emerald-600">
+                <span className="text-sm text-primary/80">
                   You haven&apos;t joined any groups yet
                 </span>
               )}
             </div>
 
-            <h2 className="font-display text-2xl font-bold text-emerald-800">
+            <h2 className="font-display text-2xl font-bold text-primary">
               Available groups
             </h2>
             <div className="mt-4 flex min-h-10 flex-row flex-wrap items-center gap-2">
@@ -282,14 +282,14 @@ export function PlayerProfile({
                   <Chip
                     key={group.id}
                     onClick={() => handleJoinGroup(group.id)}
-                    className="cursor-pointer transition-all duration-200 hover:bg-emerald-50 hover:text-emerald-800"
+                    className="cursor-pointer transition-all duration-200 hover:bg-primary/10 hover:text-primary"
                   >
                     {group.name}
                     <span className="ml-2 text-xs">+</span>
                   </Chip>
                 ))
               ) : (
-                <span className="text-sm text-emerald-600">
+                <span className="text-sm text-primary/80">
                   No available groups
                 </span>
               )}
@@ -300,8 +300,8 @@ export function PlayerProfile({
                 <Button
                   variant="outline"
                   className={`flex-1 ${isDirty
-                    ? "border-red-300 text-red-700 hover:bg-red-50 hover:text-red-800"
-                    : "border-emerald-300 text-emerald-700 hover:bg-emerald-50 hover:text-emerald-800"
+                    ? "border-accent/40 text-accent hover:bg-accent/10 hover:text-accent"
+                    : "border-primary/40 text-primary hover:bg-primary/10 hover:text-primary"
                     }`}
                   onClick={handleDiscardChanges}
                   disabled={isSaving}
@@ -309,7 +309,7 @@ export function PlayerProfile({
                   {isDirty ? "Discard Changes" : "Cancel"}
                 </Button>
                 <Button
-                  className="flex-1 bg-emerald-800 text-white hover:bg-emerald-900"
+                  className="flex-1 bg-primary text-primary-foreground hover:bg-primary/90"
                   onClick={handleSaveGroups}
                   disabled={!isDirty || isSaving}
                   loading={isSaving}
@@ -323,7 +323,7 @@ export function PlayerProfile({
 
         <Button
           onClick={() => router.push(`/game/${gameCode}`)}
-          className="mt-4 w-full bg-emerald-800 font-semibold text-white shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:bg-emerald-900 hover:shadow-lg disabled:bg-emerald-100 disabled:text-emerald-700 disabled:hover:translate-y-0 disabled:hover:shadow-md"
+          className="mt-4 w-full bg-primary font-semibold text-primary-foreground shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:bg-primary/90 hover:shadow-lg disabled:bg-primary/20 disabled:text-primary/70 disabled:hover:translate-y-0 disabled:hover:shadow-md"
           size="lg"
         >
           Back To Game

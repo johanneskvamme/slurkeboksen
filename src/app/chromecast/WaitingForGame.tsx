@@ -2,13 +2,13 @@ import { FC } from "react";
 
 export const WaitingForGame: FC = () => {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gray-900 text-white">
-      <div className="max-w-md rounded-lg bg-gray-800 p-8 text-center shadow-lg">
+    <div className="flex min-h-screen items-center justify-center bg-[#062614] text-white">
+      <div className="max-w-md rounded-lg border border-primary/35 bg-[#0B3420] p-8 text-center shadow-lg">
         <h1 className="mb-6 text-3xl font-bold">Chromecast Receiver</h1>
         <div className="mb-6">
           <svg
             xmlns="http://www.w3.org/2000/svg"
-            className="mx-auto size-16 text-blue-500"
+            className="mx-auto size-16 text-primary"
             fill="none"
             viewBox="0 0 24 24"
             stroke="currentColor"
@@ -22,12 +22,12 @@ export const WaitingForGame: FC = () => {
           </svg>
         </div>
         <p className="mb-4 text-lg">Ready and waiting for a game to connect</p>
-        <p className="mb-6 text-sm text-gray-400">
+        <p className="mb-6 text-sm text-white/70">
           Cast your game from a device to start playing
         </p>
 
-        <div className="mb-6 rounded-md bg-gray-700 p-4 text-left">
-          <h3 className="mb-2 font-medium text-blue-400">How to connect:</h3>
+        <div className="mb-6 rounded-md border border-primary/20 bg-[#114329] p-4 text-left">
+          <h3 className="mb-2 font-medium text-primary">How to connect:</h3>
           <ol className="list-inside list-decimal space-y-2 text-sm">
             <li>Open the game on your mobile device or computer</li>
             <li>Look for the Chromecast icon in the game interface</li>
@@ -36,9 +36,9 @@ export const WaitingForGame: FC = () => {
           </ol>
         </div>
 
-        <div className="text-sm text-gray-400">
+        <div className="text-sm text-white/70">
           <p>
-            Connection Status: <span className="text-green-500">Ready</span>
+            Connection Status: <span className="text-primary">Ready</span>
           </p>
         </div>
       </div>

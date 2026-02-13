@@ -83,7 +83,7 @@ export function CameraCapture({ onCapture, onCancel }: CameraCaptureProps) {
 
   if (camera.cameraError) {
     return (
-      <div className="rounded border border-red-200 bg-red-50 p-4 text-red-700">
+      <div className="rounded border border-accent/30 bg-accent/10 p-4 text-accent">
         <p>{camera.cameraError}</p>
         <Button variant="outline" className="mt-2" onClick={onCancel}>
           Cancel
